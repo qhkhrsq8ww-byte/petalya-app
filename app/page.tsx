@@ -38,6 +38,11 @@ export default function Home() {
 
   const stageIndex = useMemo(() => SUNFLOWER_VISUAL_STAGES.indexOf(stage), [stage])
   const currentPosture = postureLabels[posture]
+  const postureArtwork: Record<PlantPosture, string> = {
+    flourishing: '/art/sunflower/living-states/sunflower-06-flourishing.png',
+    poised: '/art/sunflower/living-states/sunflower-06-poised.png',
+    resting: '/art/sunflower/living-states/sunflower-06-resting.png',
+  }
 
   return (
     <main className="app-frame">
@@ -98,14 +103,13 @@ export default function Home() {
                   <div><span className="status-kicker">A MOMENT IN YOUR GARDEN</span><span className="live-dot" /></div>
                   <span className="day-count">STAGE {String(stageIndex + 1).padStart(2, '0')} <i>/ 08</i></span>
                 </div>
-                <div className="artwork-stage" aria-label="植物艺术资产展示区域">
-                  <div className="artwork-wash wash-one" />
-                  <div className="artwork-wash wash-two" />
-                  <div className="artwork-placeholder">
-                    <Flower2 size={30} strokeWidth={1} />
-                    <span>BOTANICAL ARTWORK</span>
-                    <small>Sunflower · Blooming · Asset slot</small>
-                  </div>
+                <div className="artwork-stage" aria-label={`向日葵生命状态：${currentPosture.en}`}>
+                  <img
+                    key={posture}
+                    className="sunflower-artwork"
+                    src={postureArtwork[posture]}
+                    alt={`Sunflower 06 · ${currentPosture.en}`}
+                  />
                   <span className="artwork-caption">HELIANTHUS ANNUUS</span>
                 </div>
                 <div className="garden-card-bottom">
