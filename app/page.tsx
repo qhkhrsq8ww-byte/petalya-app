@@ -35,6 +35,7 @@ export default function Home() {
   const [posture, setPosture] = useState<PlantPosture>(DEFAULT_POSTURE)
   const [stage, setStage] = useState<SunflowerVisualStage>('blooming')
   const [showStagePicker, setShowStagePicker] = useState(false)
+  const [artworkMissing, setArtworkMissing] = useState(false)
 
   const stageIndex = useMemo(() => SUNFLOWER_VISUAL_STAGES.indexOf(stage), [stage])
   const currentPosture = postureLabels[posture]
@@ -109,7 +110,10 @@ export default function Home() {
                     className="sunflower-artwork"
                     src={postureArtwork[posture]}
                     alt={`Sunflower 06 · ${currentPosture.en}`}
+                    onError={() => setArtworkMissing(true)}
+                    hidden={artworkMissing}
                   />
+                  {artworkMissing && <div className="artwork-pending"><Flower2 size={28} strokeWidth={1} /><span>BOTANICAL ARTWORK</span><small>正式透明素材待入库</small></div>}
                   <span className="artwork-caption">HELIANTHUS ANNUUS</span>
                 </div>
                 <div className="garden-card-bottom">
@@ -129,7 +133,7 @@ export default function Home() {
                   </div>
                   <div className="posture-options">
                     {PLANT_POSTURES.map((item) => (
-                      <button key={item} onClick={() => setPosture(item)} className={posture === item ? `posture-option ${item} chosen` : `posture-option ${item}`}>
+                      <button key={item} onClick={() => { setPosture(item); setArtworkMissing(false) }} className={posture === item ? `posture-option ${item} chosen` : `posture-option ${item}`}>
                         <span className="posture-symbol">{item === 'flourishing' ? '✳' : item === 'poised' ? '◌' : '⌁'}</span>
                         <span><strong>{postureLabels[item].zh}</strong><small>{postureLabels[item].en}</small></span>
                         {posture === item && <span className="selected-mark">✓</span>}
