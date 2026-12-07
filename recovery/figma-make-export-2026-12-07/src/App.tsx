@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 import { Exhibition } from './petalya/Exhibition'
 import { LangContext, type Lang } from './petalya/i18n'
@@ -6,10 +8,11 @@ import { StoreProvider } from './petalya/store'
 
 function useWide() {
   const q = '(min-width: 760px)'
-  const [wide, setWide] = useState(() => window.matchMedia(q).matches)
+  const [wide, setWide] = useState(false)
   useEffect(() => {
     const mq = window.matchMedia(q)
     const on = () => setWide(mq.matches)
+    on()
     mq.addEventListener('change', on)
     return () => mq.removeEventListener('change', on)
   }, [])
@@ -19,6 +22,9 @@ function useWide() {
 export default function App() {
   const wide = useWide()
   const [lang, setLang] = useState<Lang>('zh')
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+  }, [lang])
   return (
     <LangContext.Provider value={lang}>
       <StoreProvider scenario="new" lang={lang} setLang={setLang}>

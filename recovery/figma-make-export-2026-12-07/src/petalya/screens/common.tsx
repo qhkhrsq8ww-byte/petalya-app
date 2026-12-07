@@ -78,7 +78,12 @@ export function StagePicture({
   children?: ReactNode
 }) {
   const d = useLight()
-  const art = artFor(species, stage)
+  const baseArt = artFor(species, stage)
+  // Only the sixth sunflower visual stage has approved posture-specific PNGs.
+  // All other lifecycle stages keep their own original artwork unchanged.
+  const art = baseArt && species.id === 'sunflower' && stage === 5
+    ? { ...baseArt, cutout: `/art/sunflower/living-states/sunflower-06-${posture}.png`, ink: undefined }
+    : baseArt
   if (art) {
     return (
       <PlantStage art={art} daylight={d} posture={posture} look={lookOf(complete, frozen)} scale={scale} dy={dy} mist={mist} onPlant={onPlant} label={label} arrive={arrive}>
