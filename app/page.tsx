@@ -96,7 +96,7 @@ export default function Home() {
               <div className="garden-card">
                 <div className="garden-card-top">
                   <div><span className="status-kicker">A MOMENT IN YOUR GARDEN</span><span className="live-dot" /></div>
-                  <span className="day-count">DAY {stageIndex < 5 ? [3, 7, 13, 19, 26][stageIndex] : [35, 48, 85][stageIndex - 5]} <i>/ 85</i></span>
+                  <span className="day-count">STAGE {String(stageIndex + 1).padStart(2, '0')} <i>/ 08</i></span>
                 </div>
                 <div className="artwork-stage" aria-label="植物艺术资产展示区域">
                   <div className="artwork-wash wash-one" />
@@ -104,7 +104,7 @@ export default function Home() {
                   <div className="artwork-placeholder">
                     <Flower2 size={30} strokeWidth={1} />
                     <span>BOTANICAL ARTWORK</span>
-                    <small>Approved sunflower illustration will appear here</small>
+                    <small>Sunflower · Blooming · Asset slot</small>
                   </div>
                   <span className="artwork-caption">HELIANTHUS ANNUUS</span>
                 </div>
