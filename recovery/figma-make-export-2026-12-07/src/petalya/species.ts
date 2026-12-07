@@ -33,6 +33,7 @@ export type Species = {
   latin: string
   art: Art
   cycle: CycleKind
+  /** Eight visual milestones shown by the UI; distinct from the six logical Stage_IDs. */
   stages: Stage[]
   /**
    * Artwork per lifecycle stage, when a species has stage-specific art.
@@ -231,8 +232,8 @@ export const CYCLE_TEXT: Record<CycleKind, Text> = {
 }
 
 export const stageCountText = (sp: Species): Text => ({
-  zh: `${['', '', '', '', '四', '五', '六', '七', '八'][sp.stages.length] ?? sp.stages.length}个阶段`,
-  en: `${sp.stages.length} stages`,
+  zh: `${['', '', '', '', '四', '五', '六', '七', '八'][sp.stages.length] ?? sp.stages.length}个视觉阶段`,
+  en: `${sp.stages.length} visual stages`,
 })
 
 /** Day counts exist only where they are confirmed (the sunflower). */

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useLight } from '../daylight'
-import { dayOf, hesitationLeft, isComplete, lookOf, progressOf, stageOf, type Sown } from '../lifecycle'
+import { dayOf, hesitationLeft, isComplete, logicalStageOf, lookOf, progressOf, visualStageOf, type Sown } from '../lifecycle'
 import { useT, zhNumber, type Text } from '../i18n'
 import { postureById, type PostureId } from '../postures'
 import { Air, ArtDetail, Mist, PlantStage, Vignette, Wall } from '../Scene'
@@ -303,11 +303,13 @@ export function useLife(g: Sown, frozenAt?: number) {
   const real = useNow()
   // a closed window stops the picture where it was
   const now = frozenAt !== undefined ? Math.min(real, frozenAt) : real
-  const stage = stageOf(g, now)
+  const stage = visualStageOf(g, now)
   const complete = isComplete(g, now)
   return {
     now,
     stage,
+    visualStage: stage,
+    logicalStage: logicalStageOf(g, now),
     complete,
     day: dayOf(g, now),
     progress: progressOf(g, now),
