@@ -126,6 +126,13 @@ function BotanicalArt({ species, stage, posture, large = false }: { species: Spe
   const petal = colors[species]
   const scale = stage < 2 ? .48 : stage < 4 ? .7 : 1
   const droop = posture === 'resting' ? 13 : posture === 'flourishing' ? -5 : 0
+  if (species === 'sunflower' && stage === 5) {
+    return <img
+      className={`${large ? styles.botanicalLarge : styles.botanical} ${styles.sunflowerStateArt}`}
+      src={`/art/sunflower/living-states/sunflower-06-${posture}.png`}
+      alt={`Sunflower in ${postures[posture].en} posture`}
+    />
+  }
   return <svg className={large ? styles.botanicalLarge : styles.botanical} viewBox="0 0 360 520" role="img" aria-label={plants[species].en}>
     <defs><radialGradient id="disk"><stop stopColor="#694d32"/><stop offset=".65" stopColor="#8a6339"/><stop offset="1" stopColor="#b18a50"/></radialGradient><linearGradient id="leaf" x2="1" y2="1"><stop stopColor="#829477"/><stop offset="1" stopColor="#536d58"/></linearGradient><filter id="soft"><feGaussianBlur stdDeviation="12"/></filter></defs>
     <ellipse cx="180" cy="486" rx="82" ry="12" fill="#8e947d" opacity=".12" filter="url(#soft)"/>
