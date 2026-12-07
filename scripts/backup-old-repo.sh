@@ -1,21 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Run on a Mac with Git installed and authenticated access to the private repo.
-# This creates a complete Git mirror (all refs visible to Git) and a portable bundle.
+# Run from any directory on a Mac with Git and authenticated GitHub access.
 REPO_URL="${1:-https://github.com/qhkhrsq8ww-byte/petalya-rx.git}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 NAME="petalya-rx-backup-${STAMP}"
+BACKUP_ROOT="${PETALYA_BACKUP_DIR:-"$HOME/Backups/petalya-rx"}"
+MIRROR_PATH="${BACKUP_ROOT}/${NAME}.git"
+BUNDLE_PATH="${BACKUP_ROOT}/${NAME}.bundle"
+REFS_PATH="${BACKUP_ROOT}/${NAME}-refs.txt"
 
-git clone --mirror "$REPO_URL" "${NAME}.git"
-git --git-dir="${NAME}.git" bundle create "${NAME}.bundle" --all
-git --git-dir="${NAME}.git" show-ref > "${NAME}-refs.txt"
+mkdir -p "$BACKUP_ROOT"
+
+git clone --mirror "$REPO_URL" "$MIRROR_PATH"
+
+# Fetch Git LFS objects too when Git LFS is installed and the repository uses it.
+if command -v git-lfs >/dev/null 2>&1; then
+  git --git-dir="$MIRROR_PATH" lfs fetch --all
+fi
+
+git --git-dir="$MIRROR_PATH" bundle create "$BUNDLE_PATH" --all
+git --git-dir="$MIRROR_PATH" show-ref > "$REFS_PATH"
+git bundle verify "$BUNDLE_PATH"
 
 echo
-echo "Backup created:"
-echo "  ${NAME}.git"
-echo "  ${NAME}.bundle"
-echo "  ${NAME}-refs.txt"
+echo "Backup created and bundle verified:"
+echo "  $MIRROR_PATH"
+echo "  $BUNDLE_PATH"
+echo "  $REFS_PATH"
 echo
-echo "Keep these outside the new app repository. Verify the bundle with:"
-echo "  git bundle verify ${NAME}.bundle"
+echo "GitHub-only metadata remains on the original repository."
