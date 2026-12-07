@@ -25,3 +25,9 @@ jobs:
           node-version: 22
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm build
+      - name: Smoke-test the production app and artwork routes
+        run: |
+          pnpm start --hostname 127.0.0.1 --port 3000 > /tmp/petalya-next.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          node tests/runtime-smoke.mjs
