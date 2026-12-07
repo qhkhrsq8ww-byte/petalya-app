@@ -2,7 +2,7 @@ name: Petalya quality checks
 
 on:
   push:
-    branches: [main, 'work/**']
+    branches: [main, 'work/**', 'demo/**']
   pull_request:
   workflow_dispatch:
 
