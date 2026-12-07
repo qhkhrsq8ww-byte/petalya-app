@@ -96,3 +96,22 @@ h2 { margin:0; font:20px var(--serif); font-weight:400; }
   .mobile-link { border:0; background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#a0a59a; font-size:9px; }.mobile-link.active { color:#5d7357; }
   .simple-page { min-height:calc(100dvh - 190px); padding-top:12px; }.empty-journal { margin-top:40px; }
 }
+
+
+/* Sunflower 06 living-state artwork */
+.artwork-stage { background: #f5f3ed; }
+.sunflower-artwork {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: multiply;
+  transition: opacity .35s ease;
+}
+@media (max-width: 640px) {
+  .sunflower-artwork { max-height: 100%; max-width: 100%; }
+}
