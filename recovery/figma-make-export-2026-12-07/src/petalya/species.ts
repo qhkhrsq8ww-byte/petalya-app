@@ -114,11 +114,11 @@ export const SPECIES: Record<SpeciesId, Species> = {
     stages: [
       s('germination', '种子萌发', 'Germination', '种子吸水膨胀，种皮裂开，胚根出现。', 'The seed swells with water, its coat splits, the first root appears.'),
       s('emergence', '出土展叶', 'Emergence', '嫩芽破土，子叶展开，幼苗建立。', 'The shoot breaks ground, seed leaves open, a seedling takes hold.'),
-      s('leaves', '真叶生长', 'Leaf Development', '真叶渐次出现、增多、展开，植株逐渐丰满。', 'True leaves appear, multiply and unfold; the plant fills out.'),
-      s('stem', '茎秆伸长', 'Stem Elongation', '茎秆明显长高，叶片持续生长，主体结构成形。', 'The stem rises, leaves keep growing, the plant takes its shape.'),
-      s('bud', '花蕾形成', 'Bud Formation', '顶端花序出现，花蕾渐大，外围花瓣开始显现。', 'A flower head forms at the top; the bud swells and outer petals begin to show.'),
-      s('bloom', '盛放', 'Blooming', '花蕾打开，花瓣展开，花盘完整盛放。', 'The bud opens, petals spread, the head in full bloom.'),
-      s('seed', '结籽', 'Seed Development', '花瓣渐渐凋谢，花盘内的种子形成并充实。', 'Petals fade; seeds form and fill within the head.'),
+      s('leaf-development', '真叶生长', 'Leaf Development', '真叶渐次出现、增多、展开，植株逐渐丰满。', 'True leaves appear, multiply and unfold; the plant fills out.'),
+      s('stem-elongation', '茎秆伸长', 'Stem Elongation', '茎秆明显长高，叶片持续生长，主体结构成形。', 'The stem rises, leaves keep growing, the plant takes its shape.'),
+      s('bud-formation', '花蕾形成', 'Bud Formation', '顶端花序出现，花蕾渐大，外围花瓣开始显现。', 'A flower head forms at the top; the bud swells and outer petals begin to show.'),
+      s('blooming', '盛放', 'Blooming', '花蕾打开，花瓣展开，花盘完整盛放。', 'The bud opens, petals spread, the head in full bloom.'),
+      s('seed-development', '结籽', 'Seed Development', '花瓣渐渐凋谢，花盘内的种子形成并充实。', 'Petals fade; seeds form and fill within the head.'),
       s('maturation', '成熟', 'Maturation', '种子成熟，花盘与苞片转黄变褐，植株自然衰老。', 'Seeds ripen; head and bracts turn yellow, then brown, as the plant ages naturally.'),
     ],
     /* eight final approved stages · Poised */
