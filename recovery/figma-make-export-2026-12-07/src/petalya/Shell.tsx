@@ -467,14 +467,14 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
       const any = Object.values(s.health.types).some(Boolean)
       return (
         <>
-          <Title sub={t('只读取你开启的项目。', 'Only what you turn on is read.')}>{t('建立健康链接', 'Link health data')}</Title>
+          <Title sub={t('演示版只模拟授权状态，不会连接或读取真实健康数据。', 'The demo only simulates permission status; it does not connect to or read real health data.')}>{t('演示健康链接', 'Demo health link')}</Title>
           {HEALTH_TYPES.map((h) => (
             <Row key={h.id} label={t(h.name)} right={<Toggle label={t(h.name)} on={s.health.types[h.id]} onChange={(v) => a.setHealthType(h.id, v)} />} />
           ))}
           <HealthPromises className="mt-5" />
           <Actions>
             <InkButton disabled={!any} onClick={a.connectHealth}>
-              {t('允许读取', 'Allow')}
+              {t('确认演示授权', 'Simulate permission')}
             </InkButton>
             <Quiet onClick={close}>{t('暂不', 'Not now')}</Quiet>
           </Actions>
@@ -484,7 +484,7 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
     case 'revoke':
       return (
         <>
-          <Title sub={t('撤销后不再读取任何健康数据。植物的生命阶段与相伴天数保持不变，姿态回到舒展。', 'No health data will be read. Stages and days stay exactly as they are; postures return to Poised.')}>{t('撤销健康链接？', 'Revoke health access?')}</Title>
+          <Title sub={t('撤销后会清除本地演示链接状态，植物的生命阶段与相伴天数保持不变，姿态回到舒展。', 'This clears the local demo link state. The plant’s stage and days stay unchanged; its posture returns to Poised.')}>{t('撤销演示链接？', 'Revoke demo link?')}</Title>
           <Actions>
             <InkButton onClick={a.revokeHealth}>{t('撤销', 'Revoke')}</InkButton>
             <Quiet onClick={close}>{t('保留', 'Keep')}</Quiet>
