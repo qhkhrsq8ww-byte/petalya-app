@@ -1,0 +1,52 @@
+name: Promote sunflower living-state artwork
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/promote-sunflower-states.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote-sunflower-living-states
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and hydrate Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 0
+
+      - name: Hydrate approved Round 2 artwork
+        run: |
+          git lfs pull --include="recovery/figma-make-export-2026-12-07/art/sunflower/living-states/round-2/states/*.png"
+          test -s recovery/figma-make-export-2026-12-07/art/sunflower/living-states/round-2/states/sunflower-06-flourishing.png
+          test -s recovery/figma-make-export-2026-12-07/art/sunflower/living-states/round-2/states/sunflower-06-poised.png
+          test -s recovery/figma-make-export-2026-12-07/art/sunflower/living-states/round-2/states/sunflower-06-resting.png
+          file recovery/figma-make-export-2026-12-07/art/sunflower/living-states/round-2/states/*.png
+
+      - name: Promote images into the app public directory
+        run: |
+          mkdir -p public/art/sunflower/living-states
+          cp recovery/figma-make-export-2026-12-07/art/sunflower/living-states/round-2/states/sunflower-06-flourishing.png public/art/sunflower/living-states/
+          cp recovery/figma-make-export-2026-12-07/art/sunflower/living-states/round-2/states/sunflower-06-poised.png public/art/sunflower/living-states/
+          cp recovery/figma-make-export-2026-12-07/art/sunflower/living-states/round-2/states/sunflower-06-resting.png public/art/sunflower/living-states/
+
+      - name: Commit app-ready assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/art/sunflower/living-states/*.png
+          if git diff --cached --quiet; then
+            echo "No asset changes to promote."
+            exit 0
+          fi
+          git commit -m "feat: integrate sunflower living-state artwork"
+          git push
