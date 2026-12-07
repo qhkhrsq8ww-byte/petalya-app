@@ -9,6 +9,7 @@ import {
   visualStageOf,
 } from '../recovery/figma-make-export-2026-12-07/src/petalya/lifecycle.ts'
 import assert from 'node:assert/strict'
+import { SPECIES } from '../recovery/figma-make-export-2026-12-07/src/petalya/species.ts'
 import {
   DEFAULT_POSTURE,
   PLANT_POSTURES,
@@ -20,6 +21,7 @@ import {
 
 test('sunflower exposes eight visual key stages', () => {
   assert.equal(SUNFLOWER_VISUAL_STAGES.length, 8)
+  assert.deepEqual(SPECIES.sunflower.stages.map((stage) => stage.id), SUNFLOWER_VISUAL_STAGES)
 })
 
 test('plant posture contract contains exactly the three frozen states', () => {
