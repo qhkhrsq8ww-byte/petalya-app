@@ -20,11 +20,11 @@ export function Health() {
         title={t('健康链接', 'Health link')}
         sub={h.connected && h.since ? t(`自${formatDate(h.since, lang)}起已链接`, `Linked since ${formatDate(h.since, lang)}`) : t('尚未链接，植物循自己的节律生长。', 'Not linked — your plants keep their own rhythm.')}
       />
-      <Section title={t('读取的数据', 'Data read')} className="mt-8">
+      <Section title={t('演示授权项目', 'Demo permission settings')} className="mt-8">
         {HEALTH_TYPES.map((x) => (
           <Row key={x.id} label={t(x.name)} hint={t(x.hint)} right={<Toggle label={t(x.name)} on={h.types[x.id]} onChange={(v) => a.setHealthType(x.id, v)} />} />
         ))}
-        <Note>{h.connected ? t('关闭某一项后，将不再读取它。', 'Turn one off and it will no longer be read.') : t('授权时只会读取开启的项目。', 'Only the items turned on will be read when you allow access.')}</Note>
+        <Note>{t('这些开关只改变本地演示状态，不会实际读取或上传健康数据。', 'These toggles only change the local demo state. No health data is actually read or uploaded.')}</Note>
       </Section>
       <Section title={t('我们承诺', 'Our promise')} className="mt-8">
         <HealthPromises />
@@ -32,10 +32,10 @@ export function Health() {
       <div className="mt-auto px-8 pb-[max(40px,5cqh)] pt-10">
         {h.connected ? (
           <button type="button" onClick={() => a.sheet({ kind: 'revoke' })} className="py-2 text-[13px] font-light tracking-[0.24em] text-umber transition duration-700 hover:text-ink [:lang(en)_&]:tracking-[0.04em]">
-            {t('撤销链接', 'Revoke access')}
+            {t('撤销演示链接', 'Revoke demo link')}
           </button>
         ) : (
-          <InkButton onClick={() => a.sheet({ kind: 'permission' })}>{t('建立链接', 'Link health data')}</InkButton>
+          <InkButton onClick={() => a.sheet({ kind: 'permission' })}>{t('模拟建立链接', 'Simulate link')}</InkButton>
         )}
       </div>
     </PaperGround>
