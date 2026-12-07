@@ -9,7 +9,7 @@ import {
   visualStageOf,
 } from '../recovery/figma-make-export-2026-12-07/src/petalya/lifecycle.ts'
 import assert from 'node:assert/strict'
-import { SPECIES } from '../recovery/figma-make-export-2026-12-07/src/petalya/species.ts'
+import { readFile } from 'node:fs/promises'
 import {
   DEFAULT_POSTURE,
   PLANT_POSTURES,
@@ -19,9 +19,12 @@ import {
   SUNFLOWER_VISUAL_STAGES,
 } from '../lib/product-contract.ts'
 
-test('sunflower exposes eight visual key stages', () => {
+test('sunflower exposes eight visual key stages with the canonical IDs', async () => {
   assert.equal(SUNFLOWER_VISUAL_STAGES.length, 8)
-  assert.deepEqual(SPECIES.sunflower.stages.map((stage) => stage.id), SUNFLOWER_VISUAL_STAGES)
+  const source = await readFile(new URL('../recovery/figma-make-export-2026-12-07/src/petalya/species.ts', import.meta.url), 'utf8')
+  const sunflower = source.split('  sunflower: {')[1].split('  cosmos: {')[0]
+  const stageIds = [...sunflower.matchAll(/s\('([^']+)'/g)].map((match) => match[1])
+  assert.deepEqual(stageIds, SUNFLOWER_VISUAL_STAGES)
 })
 
 test('plant posture contract contains exactly the three frozen states', () => {
