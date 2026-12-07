@@ -76,7 +76,7 @@ export default function DemoPage() {
     </section>}
 
     {screen === 'connection' && <section className={styles.connection}>
-      <div className={styles.connectionVisual}><div className={styles.orbit orbitOne}/><div className={styles.orbit orbitTwo}/><div className={styles.connectionPlant}><BotanicalArt species={species} stage={0} posture="resting"/></div><span className={styles.connectionDot}/></div>
+      <div className={styles.connectionVisual}><div className={`${styles.orbit} ${styles.orbitOne}`}/><div className={`${styles.orbit} ${styles.orbitTwo}`}/><div className={styles.connectionPlant}><BotanicalArt species={species} stage={0} posture="resting"/></div><span className={styles.connectionDot}/></div>
       <div className={styles.connectionCopy}>
         <p className={styles.kicker}>A GENTLE CONNECTION</p>
         <h1>{t('让生命，\n彼此感知。','Let two lives\nfeel each other.')}</h1>
