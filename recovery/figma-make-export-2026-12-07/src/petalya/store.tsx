@@ -199,8 +199,58 @@ export const capacityOf = (s: State) => FREE_SLOTS + s.purchases.filter((p) => p
 export const usedOf = (s: State) => s.plants.length + s.window.length
 export const hasRoom = (s: State) => usedOf(s) < capacityOf(s)
 
+const STORAGE_KEY = 'petalya.demo.state.v1'
+
 function useStoreValue(scenario: Scenario) {
   const [s, set] = useState<State>(() => initial(scenario))
+  const [hydrated, setHydrated] = useState(false)
+
+  // Restore only this browser's demo state. Transient overlays and the review
+  // clock are deliberately reset; the plant's sowing timestamps are preserved.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY)
+      if (raw) {
+        const saved = JSON.parse(raw) as { version?: number; state?: Partial<State> }
+        const value = saved.state
+        const valid =
+          saved.version === 1 &&
+          value &&
+          typeof value.onboarded === 'boolean' &&
+          Array.isArray(value.plants) &&
+          Array.isArray(value.window) &&
+          Array.isArray(value.porch) &&
+          Array.isArray(value.archives) &&
+          Array.isArray(value.purchases)
+        if (valid) {
+          set((current) => ({
+            ...current,
+            ...value,
+            tick: Date.now(),
+            offset: 0,
+            stack: [],
+            sheet: null,
+            moment: null,
+            toast: null,
+          }))
+        }
+      }
+    } catch {
+      // A blocked or malformed local store must never prevent the demo opening.
+    } finally {
+      setHydrated(true)
+    }
+  }, [scenario])
+
+  useEffect(() => {
+    if (!hydrated) return
+    const { stack: _stack, sheet: _sheet, moment: _moment, toast: _toast, tick: _tick, offset: _offset, ...durable } = s
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, state: durable }))
+    } catch {
+      // Private browsing / storage quota failures leave the in-memory demo usable.
+    }
+  }, [s, hydrated])
 
   useEffect(() => {
     const id = window.setInterval(() => set((p) => ({ ...p, tick: Date.now() })), 20_000)
