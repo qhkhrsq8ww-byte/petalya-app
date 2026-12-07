@@ -186,10 +186,13 @@ function Link() {
       <PageHead title={t('建立链接', 'Link health data')} sub={t('由你决定是否授权，以及授权哪些。', 'You decide whether to share, and what.')} onBack={() => a.step('rhythm')} />
       <Section className="mt-8">
         <p className="text-[13.5px] font-light leading-[2] tracking-[0.04em] text-ink-soft">
-          {t('授权后，Petalya 会读取下列数据的大致节律，让植物的姿态随你的日子轻轻变化。', 'With your permission, Petalya reads the broad rhythm of the data below, so your plant’s posture can shift gently with your days.')}
+          {t('正式版本经你授权后，会读取下列数据的大致节律，让植物的姿态随你的日子轻轻变化。', 'In a connected release, Petalya would use the broad rhythm of the data below to let your plant’s posture shift gently with your days.')}
         </p>
       </Section>
-      <Section title={t('可读取', 'May read')} className="mt-7">
+      <Section className="mt-3">
+        <p className="text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-umber">{t('当前演示版只模拟授权流程与状态变化，不会连接 Apple Health、Health Connect 或读取任何真实健康数据。', 'This demo only simulates the permission flow and posture changes. It does not connect to Apple Health, Health Connect, or read real health data.')}</p>
+      </Section>
+      <Section title={t('演示授权项目', 'Demo permission settings')} className="mt-7">
         {HEALTH_TYPES.map((h) => (
           <Row key={h.id} label={t(h.name)} hint={t(h.hint)} right={<Toggle label={t(h.name)} on={s.health.types[h.id]} onChange={(v) => a.setHealthType(h.id, v)} />} />
         ))}
@@ -205,7 +208,7 @@ function Link() {
             a.step('growth')
           }}
         >
-          {t('允许读取', 'Allow')}
+          {t('确认演示授权', 'Simulate permission')}
         </InkButton>
         <button type="button" onClick={() => a.step('growth')} className="pb-3 text-[12.5px] font-light tracking-[0.28em] text-ink-faint transition duration-700 hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
           {t('跳过', 'Skip')}
