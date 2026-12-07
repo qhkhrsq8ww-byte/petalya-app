@@ -17,8 +17,8 @@ export function Health() {
   return (
     <PaperGround>
       <PageHead
-        title={t('健康链接', 'Health link')}
-        sub={h.connected && h.since ? t(`自${formatDate(h.since, lang)}起已链接`, `Linked since ${formatDate(h.since, lang)}`) : t('尚未链接，植物循自己的节律生长。', 'Not linked — your plants keep their own rhythm.')}
+        title={t('演示健康链接', 'Demo health link')}
+        sub={h.connected && h.since ? t(`演示链接 · 自${formatDate(h.since, lang)}起`, `Demo link · since ${formatDate(h.since, lang)}`) : t('演示状态：尚未链接，植物循自己的节律生长。', 'Demo status: not linked — your plants keep their own rhythm.')}
       />
       <Section title={t('演示授权项目', 'Demo permission settings')} className="mt-8">
         {HEALTH_TYPES.map((x) => (
