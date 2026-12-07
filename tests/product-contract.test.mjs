@@ -13,6 +13,8 @@ import {
   DEFAULT_POSTURE,
   PLANT_POSTURES,
   SUNFLOWER_CYCLES,
+  SUNFLOWER_LOGICAL_STAGES,
+  SUNFLOWER_VISUAL_STAGE_TO_LOGICAL as CONTRACT_VISUAL_STAGE_TO_LOGICAL,
   SUNFLOWER_VISUAL_STAGES,
 } from '../lib/product-contract.ts'
 
@@ -30,9 +32,10 @@ test('35/85 day reference cycles are scoped to sunflower', () => {
 })
 
 test('six logical lifecycle states remain distinct from eight visual milestones', () => {
-  assert.deepEqual(LOGICAL_STAGE_IDS, ['SEED', 'SPROUTING', 'GROWING', 'BUDDING', 'BLOOMING', 'MATURATION'])
+  assert.deepEqual(LOGICAL_STAGE_IDS, SUNFLOWER_LOGICAL_STAGES)
   assert.equal(SUNFLOWER_VISUAL_STAGES.length, 8)
   assert.equal(SUNFLOWER_VISUAL_STAGE_TO_LOGICAL.length, 8)
+  assert.deepEqual(SUNFLOWER_VISUAL_STAGE_TO_LOGICAL, CONTRACT_VISUAL_STAGE_TO_LOGICAL)
   assert.deepEqual([...new Set(SUNFLOWER_VISUAL_STAGE_TO_LOGICAL)], [...LOGICAL_STAGE_IDS])
 })
 
