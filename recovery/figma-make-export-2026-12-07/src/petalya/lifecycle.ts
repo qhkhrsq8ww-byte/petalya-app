@@ -27,7 +27,7 @@ export const SLOT_PRICE: Text = { zh: '¥12', en: '$1.99' }
 export const CYCLE_DAYS: Record<Mode, number> = { virtual: 35, natural: 85 }
 
 /**
- * Where each of the sunflower's eight stages begins, as a share of its life.
+ * Where each of the sunflower's eight visual milestones begins, as a share of its life.
  * Virtual (35 days) passes quickly through germination, early growth and
  * seeding, and lingers in bloom. Natural (85 days) follows a real sunflower:
  *   germination ~5d · emergence ~7d · leaves ~12d · stem ~15d ·
@@ -84,7 +84,9 @@ export function logicalStageOf(g: Sown, now: number): LogicalStageId {
 /** @deprecated Use visualStageOf; the returned number is a visual milestone index. */
 export const stageOf = visualStageOf
 
-export const visualStageStart = (g: Sown, i: number) => g.sownAt + BOUNDS[g.mode][i] * lifespan(g)
+export const visualStageStart = (g: Sown, i: number) => g.sownAt + VISUAL_STAGE_BOUNDS[g.mode][i] * lifespan(g)
+/** @deprecated Use visualStageStart. */
+export const stageStart = visualStageStart
 
 export function dayOf(g: Sown, now: number) {
   const end = Math.min(now, completedAt(g))
@@ -93,7 +95,7 @@ export function dayOf(g: Sown, now: number) {
 
 export const hesitationLeft = (g: Sown, now: number) => Math.max(0, g.sownAt + HESITATION - now)
 
-/** Day on which a stage begins and ends (1-based, inclusive), for a mode. */
+/** Day on which a visual milestone begins and ends (1-based, inclusive), for a mode. */
 export function visualStageDays(mode: Mode, i: number) {
   const n = CYCLE_DAYS[mode]
   const b = VISUAL_STAGE_BOUNDS[mode]
