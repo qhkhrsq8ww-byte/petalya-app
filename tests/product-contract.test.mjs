@@ -61,3 +61,39 @@ test('logical lifecycle projection follows the mapped visual milestone in both m
     }
   }
 })
+
+
+test('onboarding uses the approved Petalya brand and product language', async () => {
+  const source = await readFile(new URL('../recovery/figma-make-export-2026-12-07/src/petalya/screens/Onboarding.tsx', import.meta.url), 'utf8')
+  for (const copy of [
+    '认识花时',
+    '花时 · Petalya',
+    '万物有时',
+    'Your Life. Your Bloom.',
+    '养花，照见自己',
+    '赠花，安静关心',
+    '选择你的本命植物',
+    '从你喜欢的植物开始，关注自己的身心状态。',
+    '只作映照，不作评判；观察你的身心状态。',
+    '接入健康数据',
+    '我们读取什么',
+    '花时如何判断',
+    'Demo 数据说明',
+    '当前演示使用模拟健康数据',
+    '连接 Apple 健康',
+    '稍后连接',
+    '你好，',
+    '进入花园',
+  ]) {
+    assert.ok(source.includes(copy), `onboarding copy should include: ${copy}`)
+  }
+})
+
+test('dedicated sunflower posture artwork remains limited to Blooming stage 06', async () => {
+  const source = await readFile(new URL('../recovery/figma-make-export-2026-12-07/src/petalya/species.ts', import.meta.url), 'utf8')
+  const block = source.slice(source.indexOf('postureArt:'), source.indexOf('days:', source.indexOf('postureArt:')))
+  assert.match(block, /flourishing:\s*\{\s*5:/)
+  assert.match(block, /poised:\s*\{\s*5:/)
+  assert.match(block, /resting:\s*\{\s*5:/)
+  assert.equal((source.match(/sunflower-06-(?:flourishing|poised|resting)\.png/g) ?? []).length, 3)
+})
