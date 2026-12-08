@@ -150,7 +150,6 @@ export function Settings() {
   const { t } = useT()
   const now = nowOf(s)
   const waiting = s.porch.filter((i) => now < i.arrivedAt + PORCH).length
-  const offset = s.offset
   return (
     <PaperGround>
       <PageHead title={t('设置', 'Settings')} />
@@ -172,16 +171,6 @@ export function Settings() {
         <Row label={t('语言', 'Language')} right={<LangSwitch />} />
         <Row label={t('账户', 'Account')} onClick={() => a.push({ name: 'account' })} />
         <Row label={t('生长约定', 'How Petalya grows')} hint={t('犹豫期、种植位、门廊与谢幕', 'Hesitation, places, porch and curtain call')} onClick={() => a.push({ name: 'rules' })} />
-      </Section>
-      <Section title={t('演示', 'Demo')} className="mt-10">
-        <Row label="Sunflower Asset Review" hint={t('内部验收 · 正式素材与 App 实际效果', 'Internal review · formal assets and live App rendering')} onClick={() => a.push({ name: 'lab' })} />
-        <Row label={t('初次来访', 'A first visit')} tone="quiet" onClick={() => a.reset('new')} />
-        <Row label={t('刚刚播种（犹豫期）', 'Just sown (hesitation)')} tone="quiet" onClick={() => a.reset('sown')} />
-        <Row label={t('示例花园', 'The sample garden')} tone="quiet" onClick={() => a.reset('returning')} />
-        <DemoClock />
-        <DemoReceive />
-        <Row label={t('窗台显示为空', 'Show an empty window')} tone="quiet" right={<Toggle label="empty" on={s.windowHidden} onChange={(v) => a.patch({ windowHidden: v })} />} />
-        {offset > 0 && <Note>{t(`模拟时间已前进 ${Math.floor(offset / DAY)} 日 ${Math.floor((offset % DAY) / HOUR)} 小时`, `Simulated time +${Math.floor(offset / DAY)}d ${Math.floor((offset % DAY) / HOUR)}h`)}</Note>}
       </Section>
       <p className="mt-auto px-8 pb-[max(36px,4.4cqh)] pt-10 font-latin text-[13px] italic text-ink-faint">Petalya V1.2</p>
     </PaperGround>
