@@ -334,7 +334,7 @@ function ReceiveSheet() {
         </div>
       </div>
       {inv.note && <p className="mt-5 text-[15px] font-light leading-[1.8] tracking-[0.06em] text-ink">“{t(inv.note)}”</p>}
-      <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('你将只读观看它的生长阶段与生命姿态；植物仍属于它的主人。', 'You’ll watch its stage and posture, read-only; the plant stays its owner’s.')}</p>
+      <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('接收后，你可以透过植物的生长与姿态，感受对方近期的身心状态；不会看到具体健康数据，植物仍属于主人。', 'Once accepted, you can sense the owner’s recent well-being through the plant’s growth and posture. You will never see their specific health data; the plant remains theirs.')}</p>
 
       {room ? (
         <>
