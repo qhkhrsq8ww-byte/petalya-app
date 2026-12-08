@@ -59,7 +59,7 @@ export function Privacy() {
         {items.map((x) => (
           <Row key={x.k} label={x.label} right={<Toggle label={x.label} on={s.privacy[x.k]} onChange={(v) => a.patch((p) => ({ privacy: { ...p.privacy, [x.k]: v } }))} />} />
         ))}
-        <Note>{t('健康数据本身从不分享给任何人；观看者至多看到姿态的名字。', 'Your health data is never shared with anyone; viewers see at most the name of a posture.')}</Note>
+        <Note>{t('健康数据只在本地处理，用于植物状态演算。分享时只同步植物姿态，不会公开步数、睡眠、心率等具体健康数据或隐私记录。', 'Health data is processed locally for plant-state calculations. Sharing reflects it only through plant posture; specific activity, sleep, heart-rate data and private records are never made public.')}</Note>
       </Section>
     </PaperGround>
   )
@@ -110,7 +110,10 @@ export function Sharing() {
   const waiting = s.porch.filter((i) => now < i.arrivedAt + PORCH).length
   return (
     <PaperGround>
-      <PageHead title={t('分享与窗台', 'Sharing & window')} sub={t('没有好友列表。每次分享，都是为一株植物打开的一扇独立的窗。', 'No friend lists. Each share is one window, opened onto one plant.')} />
+      <PageHead title={t('分享与窗台', 'Sharing & window')} sub={t('让关心，有一种安静的表达。', 'A quiet way to show you care.')} />
+      <Section className="mt-4">
+        <Note>{t('窗台支持独立的单向分享。植物随主人的睡眠、活动与心率趋势自动变化；健康数据只转化为植物姿态，不同步具体健康数据或隐私记录。', 'Each window is an independent, one-way share. A plant changes with its owner’s sleep, activity and heart-rate trends; health data is reflected only in the plant’s posture. Specific health data and private records are never shared.')}</Note>
+      </Section>
       <Section title={t('我打开的窗', 'Windows I opened')} className="mt-8">
         {s.plants.map((p) => (
           <Row
@@ -139,7 +142,7 @@ export function Sharing() {
         <Row label={t('待安放邀请', 'Waiting invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
       </Section>
       <div className="px-8 pb-[max(40px,5cqh)] pt-2">
-        <Note>{t('观看者只能看到生长阶段与生命姿态，看不到任何健康数据。分享的人可以随时关窗，观看的人可以随时移除。', 'Viewers see only stage and posture — never health data. The sharer can close a window, and the viewer can remove it, at any time.')}</Note>
+        <Note>{t('观看者可以通过植物的生长与姿态感受分享者近期的身心状态，但看不到具体健康数据或隐私记录。分享的人可以随时关窗，观看的人可以随时移除。', 'Viewers can sense the sharer’s recent well-being through the plant’s growth and posture, but never see specific health data or private records. The sharer can close a window, and the viewer can remove it, at any time.')}</Note>
       </div>
     </PaperGround>
   )
