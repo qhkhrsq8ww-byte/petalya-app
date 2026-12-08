@@ -18,7 +18,7 @@ export function Health() {
     <PaperGround>
       <PageHead
         title={t('演示健康链接', 'Demo health link')}
-        sub={h.connected && h.since ? t(`演示链接 · 自${formatDate(h.since, lang)}起`, `Demo link · since ${formatDate(h.since, lang)}`) : t('演示状态：尚未链接，植物循自己的节律生长。', 'Demo status: not linked — your plants keep their own rhythm.')}
+        sub={h.connected && h.since ? t(`演示链接 · 自${formatDate(h.since, lang)}起`, `Demo link · since ${formatDate(h.since, lang)}`) : t('演示状态：尚未链接，植物继续自然生长。', 'Demo status: not linked — your plants continue to grow naturally.')}
       />
       <Section title={t('演示授权项目', 'Demo permission settings')} className="mt-8">
         {HEALTH_TYPES.map((x) => (
@@ -46,8 +46,8 @@ export function Privacy() {
   const { s, a } = useStore()
   const { t } = useT()
   const items = [
-    { k: 'stage' as const, label: t('生命阶段', 'Life stage') },
-    { k: 'posture' as const, label: t('生命姿态', 'Posture') },
+    { k: 'stage' as const, label: t('生长阶段', 'Growth stage') },
+    { k: 'posture' as const, label: t('植物姿态', 'Plant posture') },
     { k: 'days' as const, label: t('相伴天数', 'Days together') },
     { k: 'notes' as const, label: t('附言', 'Notes') },
   ]
