@@ -142,7 +142,7 @@ export function Composer({ id }: { id: string }) {
         />
       </div>
 
-      <Fine className="mt-4">{t('对方只能看到植物姿态，不会看到你的步数、睡眠、心率等具体健康数据或隐私记录。你随时可以关闭这扇窗。', 'They can see only the plant’s posture, never your steps, sleep, heart-rate data or private records. You can close this window at any time.')}</Fine>
+      <Fine className="mt-4">{t('你的睡眠、活动与心率趋势只转化为植物姿态，不会向对方展示具体健康数据或健康记录。你可管理分享内容，也可以随时关闭这扇窗。', 'Your sleep, activity and heart-rate trends are reflected only through plant posture; specific health data and health records are never shown. You can manage what is shared or close this window at any time.')}</Fine>
 
       <div className="mt-6 flex items-end justify-between gap-4">
         {gift && !confirmGift ? (
