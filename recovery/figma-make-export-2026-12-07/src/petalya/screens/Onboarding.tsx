@@ -181,28 +181,33 @@ function Link() {
   return (
     <PaperGround>
       <PageHead title={t('接入健康数据', 'Connect health data')} sub={t('让植物的生长与姿态，呈现你日常身心状态的变化。', 'Let your plant’s growth and posture reflect changes in your everyday mind and body.')} onBack={() => a.step('rhythm')} />
-      <Section className="mt-8">
-        <p className="text-[13.5px] font-light leading-[2] tracking-[0.04em] text-ink-soft">
+      <Section title={t('我们读取什么', 'What we read')} className="mt-8">
+        <p className="mb-3 text-[13.5px] font-light leading-[2] tracking-[0.04em] text-ink-soft">
           {t('经你授权后，花时会参考以下数据，观察日常身心状态的变化。', 'With your permission, Petalya uses the following data to observe changes in your everyday mind and body.')}
         </p>
-      </Section>
-      <Section className="mt-3">
-        <p className="text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-umber">{t('当前演示使用模拟健康数据，展示身心状态变化如何影响植物的生长与姿态。本演示不会读取你的真实健康记录。', 'This demo uses simulated health data to show how changes in well-being affect plant growth and posture. It does not read your real health records.')}</p>
-      </Section>
-      <Section title={t('我们读取的数据', 'Health data used')} className="mt-7">
         {HEALTH_TYPES.map((h) => (
           <Row key={h.id} label={t(h.name)} hint={t(h.hint)} right={<Toggle label={t(h.name)} on={s.health.types[h.id]} onChange={(v) => a.setHealthType(h.id, v)} />} />
         ))}
       </Section>
-      <Section title={t('植物如何变化', 'How the plant changes')} className="mt-8">\n        {POSTURES.map((x) => (\n          <Row key={x.id} label={t(x.name, x.en)} hint={t(x.line, x.lineEn)} />\n        ))}\n      </Section>\n      <Section title={t('花时如何判断', 'How Petalya interprets the data')} className="mt-8">
+      <Section title={t('植物如何变化', 'How the plant changes')} className="mt-8">
+        {POSTURES.map((x) => (
+          <Row key={x.id} label={t(x.name, x.en)} hint={t(x.line, x.lineEn)} />
+        ))}
+      </Section>
+      <Section title={t('花时如何判断', 'How Petalya interprets the data')} className="mt-8">
         <p className="text-[13px] font-light leading-[1.95] tracking-[0.04em] text-ink-soft">
-          {t('花时综合观察连续多日的睡眠、活动与心率变化，以个人近期数据作为参考，经过趋势平滑处理，影响植物的生长速度与日常姿态。', 'Petalya looks at sleep, activity and heart-rate trends across multiple days, using your recent personal patterns as a reference. After smoothing short-term fluctuations, these trends influence your plant’s growth pace and posture.')}
+          {t('花时综合观察连续多日的睡眠、活动与心率变化，以个人近期数据作为参考，经过趋势平滑处理后，影响植物的生长速度与日常姿态。', 'Petalya observes sleep, activity and heart-rate trends across multiple days, using your recent personal patterns as a reference. After smoothing short-term fluctuations, these trends influence your plant’s growth pace and posture.')}
         </p>
         <p className="mt-2 text-[12px] font-light leading-[1.85] tracking-[0.04em] text-ink-faint">
           {t('不以单日波动判断状态，也不为健康打分。', 'A single day never determines your state, and no health score is given.')}
         </p>
       </Section>
-      <Section title={t('隐私承诺', 'Privacy promise')} className="mt-8">
+      <Section title={t('Demo 数据说明', 'Demo data')} className="mt-6">
+        <p className="text-[11.5px] font-light leading-[1.85] tracking-[0.04em] text-umber">
+          {t('当前演示使用模拟健康数据，展示身心状态变化如何影响植物的生长与姿态。本演示不会读取你的真实健康记录。', 'This demo uses simulated health data to show how changes in well-being affect plant growth and posture. It does not read your real health records.')}
+        </p>
+      </Section>
+      <Section title={t('隐私承诺', 'Privacy promise')} className="mt-7">
         <HealthPromises />
       </Section>
       <div className="mt-auto flex items-end justify-between px-8 pb-[max(40px,4.8cqh)] pt-10">
