@@ -42,27 +42,27 @@ function Brand() {
     <PlantStage art={SPECIES.sunflower.art} daylight={d} posture="poised" mist={52}>
       <LangSwitch className="pt-arrive-late absolute right-[22px] top-[max(52px,6.2cqh)]" />
       <div className="pt-arrive-late absolute left-8 top-[max(96px,11.5cqh)]">
-        <p className="font-latin text-[46px] italic leading-none tracking-[0.01em] text-ink">Petalya</p>
+        <p className="font-latin text-[42px] italic leading-none tracking-[0.01em] text-ink">花时 · Petalya</p>
         <p className="mt-4 text-[13px] font-light tracking-[0.32em] text-ink-soft [:lang(en)_&]:tracking-[0.06em]">
-          {t('花时 · 万物有时', 'Your Life. Your Bloom.')}
+          {t('万物有时', 'Your Life. Your Bloom.')}
         </p>
         <p className="mt-5 max-w-[270px] text-[12px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">
-          {t('植物会持续生长，接入健康数据后，会随你的身心状态呈现不同姿态。不需要浇水、施肥或打卡，让它自然生长，偶尔看看它的变化。', 'Your plant keeps growing and, when connected to health data, reflects changes in your well-being through its posture. No watering, feeding or check-ins — let it grow naturally, and visit from time to time.')}
+          {t('植物会持续生长，接入你的健康数据后，会随你的身心状态呈现不同姿态。不需要浇水、施肥或打卡。让它自然生长，偶尔看看它的变化。', 'Your plant keeps growing and, when connected to your health data, reflects changes in your well-being through its posture. No watering, feeding or check-ins. Let it grow naturally, and visit from time to time.')}
         </p>
       </div>
       <div className="pt-arrive-late absolute bottom-[max(44px,5.4cqh)] left-8 right-8">
         <dl className="mb-9 space-y-3 text-[12.5px] font-light tracking-[0.08em] text-ink-soft [:lang(en)_&]:tracking-normal">
           <div className="flex gap-4">
             <dt className="w-[4.5em] shrink-0 text-ink">{t('花园', 'Garden')}</dt>
-            <dd>{t('看看植物一路以来的生长变化', 'Follow your plant’s growth over time')}</dd>
+            <dd>{t('养花，照见自己', 'Tend a plant, see yourself')}</dd>
           </div>
           <div className="flex gap-4">
             <dt className="w-[4.5em] shrink-0 text-ink">{t('窗台', 'Windowsill')}</dt>
-            <dd>{t('透过植物，关心亲友近况', 'Stay close to loved ones through their plants')}</dd>
+            <dd>{t('赠花，安静关心', 'Gift a plant, care quietly')}</dd>
           </div>
         </dl>
         <div className="flex items-end justify-between">
-          <InkButton onClick={() => a.step('seed')}>{t('开始', 'Begin')}</InkButton>
+          <InkButton onClick={() => a.step('seed')}>{t('继续', 'Continue')}</InkButton>
           <button type="button" onClick={() => a.reset('returning')} className="pb-3 text-[11.5px] font-light tracking-[0.2em] text-ink-faint transition duration-700 hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
             {t('已有花园', 'I have a garden')}
           </button>
@@ -85,7 +85,7 @@ function Seed() {
       <p className="pointer-events-none absolute right-8 top-[max(64px,7.6cqh)] text-[10px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('图为盛放', 'Pictured: Blooming')}</p>
       <div className="pointer-events-none absolute left-8 right-8 top-[max(108px,12.8cqh)]">
         <h1 className="text-[22px] font-light tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('选择本命植物', 'Choose your plant')}</h1>
-        <p className="mt-2 text-[12px] font-light tracking-[0.12em] text-ink-soft [:lang(en)_&]:tracking-normal">{t('从你喜欢的植物开始，开启一段与它相伴的时光。', 'Begin with a plant you love, and spend time growing alongside it.')}</p>
+        <p className="mt-2 text-[12px] font-light tracking-[0.12em] text-ink-soft [:lang(en)_&]:tracking-normal">{t('从你喜欢的植物开始，关注自己的身心状态。', 'Begin with a plant you love, and pay attention to your own well-being.')}</p>
       </div>
       <div className="absolute bottom-[max(40px,4.8cqh)] left-8 right-8">
         <p className="flex items-baseline gap-3">
@@ -130,7 +130,7 @@ function Rhythm() {
           {t('同一株植物，也有不同的姿态。', 'One plant can take on different postures.')}
         </p>
         <p className="mt-2 text-[12.5px] font-light tracking-[0.14em] text-ink-soft [:lang(en)_&]:tracking-normal">
-          {t('只作映照，不作评判；也不改变它的生长阶段。', 'A reflection, never a judgement — and it never changes the stage.')}
+          {t('只作映照，不作评判；观察你的身心状态。', 'A reflection, never a judgement — a way to observe your well-being.')}
         </p>
 
         <div className="mt-[max(30px,4.2cqh)] flex gap-7" role="radiogroup" aria-label={t('三种植物姿态', 'Three plant postures')}>
@@ -160,7 +160,7 @@ function Rhythm() {
         </p>
 
         <div className="mt-[max(34px,4.8cqh)] flex flex-col items-start gap-3">
-          <InkButton onClick={() => a.step('link')}>{t('建立身心连接', 'Connect mind and body')}</InkButton>
+          <InkButton onClick={() => a.step('link')}>{t('接入健康数据', 'Connect health data')}</InkButton>
           <button type="button" onClick={() => a.step('growth')} className="py-1 text-[12.5px] font-light tracking-[0.28em] text-ink-faint transition duration-700 hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
             {t('稍后再说', 'Not now')}
           </button>
@@ -178,21 +178,21 @@ function Link() {
   const anyType = Object.values(s.health.types).some(Boolean)
   return (
     <PaperGround>
-      <PageHead title={t('建立身心连接', 'Connect mind and body')} sub={t('让植物的生长与姿态，呈现你日常身心状态的变化。', 'Let your plant’s growth and posture reflect changes in your everyday mind and body.')} onBack={() => a.step('rhythm')} />
+      <PageHead title={t('接入健康数据', 'Connect health data')} sub={t('让植物的生长与姿态，呈现你日常身心状态的变化。', 'Let your plant’s growth and posture reflect changes in your everyday mind and body.')} onBack={() => a.step('rhythm')} />
       <Section className="mt-8">
         <p className="text-[13.5px] font-light leading-[2] tracking-[0.04em] text-ink-soft">
           {t('经你授权后，花时会参考以下数据，观察日常身心状态的变化。', 'With your permission, Petalya uses the following data to observe changes in your everyday mind and body.')}
         </p>
       </Section>
       <Section className="mt-3">
-        <p className="text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-umber">{t('当前演示版只模拟授权流程与状态变化，不会连接 Apple Health、Health Connect 或读取任何真实健康数据。', 'This demo only simulates the permission flow and posture changes. It does not connect to Apple Health, Health Connect, or read real health data.')}</p>
+        <p className="text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-umber">{t('当前演示使用模拟健康数据，展示身心状态变化如何影响植物的生长与姿态。本演示不会读取你的真实健康记录。', 'This demo uses simulated health data to show how changes in well-being affect plant growth and posture. It does not read your real health records.')}</p>
       </Section>
       <Section title={t('我们读取的数据', 'Health data used')} className="mt-7">
         {HEALTH_TYPES.map((h) => (
           <Row key={h.id} label={t(h.name)} hint={t(h.hint)} right={<Toggle label={t(h.name)} on={s.health.types[h.id]} onChange={(v) => a.setHealthType(h.id, v)} />} />
         ))}
       </Section>
-      <Section title={t('数据如何影响植物', 'How data shapes the plant')} className="mt-8">
+      <Section title={t('植物如何变化', 'How the plant changes')} className="mt-8">\n        {POSTURES.map((x) => (\n          <Row key={x.id} label={t(x.name, x.en)} hint={t(x.line, x.lineEn)} />\n        ))}\n      </Section>\n      <Section title={t('花时如何判断', 'How Petalya interprets the data')} className="mt-8">
         <p className="text-[13px] font-light leading-[1.95] tracking-[0.04em] text-ink-soft">
           {t('花时综合观察连续多日的睡眠、活动与心率变化，以个人近期数据作为参考，经过趋势平滑处理，影响植物的生长速度与日常姿态。', 'Petalya looks at sleep, activity and heart-rate trends across multiple days, using your recent personal patterns as a reference. After smoothing short-term fluctuations, these trends influence your plant’s growth pace and posture.')}
         </p>
@@ -211,10 +211,10 @@ function Link() {
             a.step('growth')
           }}
         >
-          {t('确认演示授权', 'Simulate permission')}
+          {t('连接 Apple 健康', 'Connect Apple Health')}
         </InkButton>
         <button type="button" onClick={() => a.step('growth')} className="pb-3 text-[12.5px] font-light tracking-[0.28em] text-ink-faint transition duration-700 hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
-          {t('跳过', 'Skip')}
+          {t('稍后连接', 'Connect later')}
         </button>
       </div>
     </PaperGround>
@@ -330,12 +330,12 @@ function Meet() {
       <div className="pt-arrive-late absolute bottom-[max(40px,4.8cqh)] left-8 right-8">
         <p className="text-[19px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t(`你好，${sp.name.zh}。`, `Hello, ${sp.name.en.toLowerCase()}.`)}</p>
         <p className="mt-3 text-[13px] font-light leading-[1.9] tracking-[0.06em] text-ink-soft">{t(sp.intro)}</p>
-        <p className="text-[13px] font-light leading-[1.9] tracking-[0.06em] text-ink-soft">{t('播下之后，它会从一粒种子开始，走完自己的一生。', 'Once sown, it begins as a seed and lives its whole life.')}</p>
+        <p className="text-[13px] font-light leading-[1.9] tracking-[0.06em] text-ink-soft">{t('从现在开始，它将伴随你的日常，缓缓经历自己的生长。去花园看看它吧。', 'From now on, it will accompany your days, growing at its own gentle pace. Visit it in your garden.')}</p>
         <p className="mt-4 border-l border-umber/30 pl-3 text-[11.5px] font-light leading-[1.8] tracking-[0.05em] text-ink-faint">
-          {t(`前 ${HESITATION / 3600000} 小时是萌芽犹豫期，可以收回种子重新选择；之后它将正式扎根，陪你直至自然完成。`, 'For the first 24 hours you may take the seed back and choose again. After that it takes root and stays until its life completes.')}
+          
         </p>
         <div className="mt-7">
-          <InkButton onClick={a.finishOnboarding}>{t('播下种子', 'Sow the seed')}</InkButton>
+          <InkButton onClick={a.finishOnboarding}>{t('进入花园', 'Enter the garden')}</InkButton>
         </div>
       </div>
     </PlantStage>
