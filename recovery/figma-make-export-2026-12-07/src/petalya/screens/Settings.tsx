@@ -260,7 +260,7 @@ export function Rules() {
     { h: t('谢幕', 'Curtain call'), b: t('窗台上的植物自然完成后，定格停留 48 小时，然后自动离开，空出种植位；也可以提前释放。', 'When a watched plant completes, it stays still for 48 hours, then leaves by itself and frees the place — or free it sooner.') },
     { h: t('生命档案', 'Life archive'), b: t('每一株植物的档案永久保留，不占用种植位。', 'Every plant’s archive is kept forever and uses no place.') },
     { h: t('一株一窗', 'One plant, one window'), b: t('没有好友关系。每次分享都为当前这株植物生成一个独立的一次性邀请；植物仍属于主人，观看者只读。', 'No friends system. Each share creates one independent, one-off invitation for that plant; the plant stays its owner’s and the viewer only watches.') },
-    { h: t('关窗', 'Closing the window'), b: t('双向平等：分享的人可以随时关闭某扇窗，观看的人可以随时移除。', 'Equal both ways: the sharer may close any window, and the viewer may remove it, at any time.') },
+    { h: t('关窗', 'Closing the window'), b: t('各自可控：分享的人可以随时关闭某扇窗，观看的人可以随时移除。', 'Each side stays in control: the sharer may close a window, and the viewer may remove it at any time.') },
     { h: t('健康数据', 'Health data'), b: t('由你主动授权，可跳过、管理或撤销；只映照为姿态，不让植物跳过、倒退或重置阶段，也不呈现分数或诊断。', 'Only with your permission; skip, manage or revoke it any time. It is only reflected as posture — never skipping, reversing or restarting a stage, never a score or diagnosis.') },
   ]
   return (
