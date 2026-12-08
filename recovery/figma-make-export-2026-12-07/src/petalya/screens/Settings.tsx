@@ -59,7 +59,7 @@ export function Privacy() {
         {items.map((x) => (
           <Row key={x.k} label={x.label} right={<Toggle label={x.label} on={s.privacy[x.k]} onChange={(v) => a.patch((p) => ({ privacy: { ...p.privacy, [x.k]: v } }))} />} />
         ))}
-        <Note>{t('分享时只呈现植物的生长与姿态，不同步步数、睡眠、心率等具体健康数据，也不分享其他隐私记录。', 'Sharing shows only the plant’s growth and posture. Specific data such as steps, sleep and heart rate, as well as other private records, are never shared.')}</Note>
+        <Note>{t('窗台支持独立的单向分享。植物随主人的睡眠、活动与心率趋势自动变化；分享时只同步植物姿态，不分享任何具体健康数据或隐私记录。', 'Windowsill supports independent, one-way sharing. A plant changes with its owner’s sleep, activity and heart-rate trends; only the plant’s posture is shared. No specific health data or private records are shared.')}</Note>
       </Section>
     </PaperGround>
   )
@@ -112,7 +112,7 @@ export function Sharing() {
     <PaperGround>
       <PageHead title={t('分享与窗台', 'Sharing & window')} sub={t('让关心，有一种安静的表达。', 'A quiet way to show you care.')} />
       <Section className="mt-4">
-        <Note>{t('窗台支持独立的单向分享。植物随主人的睡眠、活动与心率趋势自动变化；分享时只呈现植物的生长与姿态，不同步具体健康数据或隐私记录。', 'Each window is an independent, one-way share. A plant changes with its owner’s sleep, activity and heart-rate trends. Sharing shows only the plant’s growth and posture, never specific health data or private records.')}</Note>
+        <Note>{t('窗台支持独立的单向分享。植物随主人的睡眠、活动与心率趋势自动变化；分享时只同步植物姿态，不分享任何具体健康数据或隐私记录。', 'Windowsill supports independent, one-way sharing. A plant changes with its owner’s sleep, activity and heart-rate trends; only the plant’s posture is shared. No specific health data or private records are shared.')}</Note>
       </Section>
       <Section title={t('我打开的窗', 'Windows I opened')} className="mt-8">
         {s.plants.map((p) => (
