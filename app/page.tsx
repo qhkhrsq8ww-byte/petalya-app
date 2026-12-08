@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import {
-  Archive, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, CircleUserRound,
+  Archive, ChevronDown, ChevronLeft, ChevronRight, CircleUserRound,
   Flower2, Heart, Leaf, LockKeyhole, Settings2, Sprout, Users, Wind, X,
 } from 'lucide-react'
 import {
