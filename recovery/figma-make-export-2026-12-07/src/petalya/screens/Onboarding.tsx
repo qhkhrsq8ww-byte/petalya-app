@@ -57,8 +57,8 @@ function Brand() {
             <dd>{t('看看植物一路以来的生长变化', 'Follow your plant’s growth over time')}</dd>
           </div>
           <div className="flex gap-4">
-            <dt className="w-[4.5em] shrink-0 text-ink">{t('窗台', 'Window')}</dt>
-            <dd>{t('关注亲友的身心状态', 'Stay close to the well-being of loved ones')}</dd>
+            <dt className="w-[4.5em] shrink-0 text-ink">{t('窗台', 'Windowsill')}</dt>
+            <dd>{t('透过植物，关心亲友近况', 'Stay close to loved ones through their plants')}</dd>
           </div>
         </dl>
         <div className="flex items-end justify-between">
