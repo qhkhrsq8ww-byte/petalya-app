@@ -94,7 +94,7 @@ function GardenFoot({ plant, count, index }: { plant: OwnedPlant; count: number;
               {t(`${plant.shares.length} 扇窗`, `${plant.shares.length} open`)}
             </button>
           )}
-          <IconButton label={t('分享此植物（打开一扇窗）', 'Share this plant (open a window)')} onClick={() => a.sheet({ kind: 'composer', id: plant.id })} className="-mr-2">
+          <IconButton label={t('赠送植物', 'Gift a plant')} onClick={() => a.sheet({ kind: 'composer', id: plant.id })} className="-mr-2">
             <Icon.share />
           </IconButton>
         </div>
