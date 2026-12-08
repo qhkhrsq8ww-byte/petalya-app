@@ -130,7 +130,7 @@ function Rhythm() {
       <p className="pointer-events-none absolute right-8 top-[max(64px,7.6cqh)] text-[10px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('图为盛放 · 姿态预览', 'Pictured: Blooming · posture preview')}</p>
 
       <div className="pt-arrive-late absolute left-8 right-8 top-[max(112px,13.4cqh)]">
-        <h1 className="text-[28px] font-light leading-none tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('植物的三种姿态', 'Three plant postures')}</h1>
+        <h1 className="text-[28px] font-light leading-none tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('三种姿态', 'Three postures')}</h1>
         <p className="mt-[max(24px,3.2cqh)] text-[15px] font-light leading-[2.1] tracking-[0.06em] text-ink [:lang(en)_&]:tracking-normal">
           {t('同一株植物，也有不同的姿态。', 'One plant can take on different postures.')}
         </p>
