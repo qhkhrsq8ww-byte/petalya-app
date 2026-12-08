@@ -104,14 +104,14 @@ function weekday(at: number): Text {
   return { zh: '日一二三四五六'[d.getDay()], en: d.toLocaleDateString('en-GB', { weekday: 'narrow' }) }
 }
 
-function Timeline({ species, g, stage, complete }: { species: Species; g: Sown; stage: number; complete: boolean }) {
+function Timeline({ species, g, stage, complete, posture = 'poised' }: { species: Species; g: Sown; stage: number; complete: boolean; posture?: PostureId }) {
   const { t, lang } = useT()
   return (
     <ol className="relative mt-8 px-8">
       <span aria-hidden className="absolute bottom-6 left-[39px] top-2 w-px bg-gradient-to-b from-ink/20 via-ink/15 to-transparent" />
       {species.stages.map((st, i) => {
         const state = complete || i < stage ? 'past' : i === stage ? 'now' : 'later'
-        const art = artFor(species, i)
+        const art = artFor(species, i, posture)
         // a close-up from another stage's painting, labelled as such
         const partial = !art && state !== 'later' ? species.details?.[i] : undefined
         return (
@@ -132,7 +132,7 @@ function Timeline({ species, g, stage, complete }: { species: Species; g: Sown; 
                     <figcaption className="mt-1.5 text-[10px] font-light leading-snug tracking-[0.06em] text-ink-faint">{t('花蕾特写，取自盛放画作；整株画作待补', 'Bud close-up from the Blooming painting; whole-plant artwork pending')}</figcaption>
                   </figure>
                 ) : (
-                  <StageThumb species={species} stage={i} className="mt-3 aspect-square w-[30%] rounded-[2px]" />
+                  <StageThumb species={species} stage={i} posture={posture} className="mt-3 aspect-square w-[30%] rounded-[2px]" />
                 ))}
             </div>
           </li>
@@ -193,7 +193,7 @@ function GrowingArchive({ id }: { id: string }) {
           {t(`${modeName(plant.mode).zh} · 约${zhNumber(CYCLE_DAYS[plant.mode])}日一生`, `${modeName(plant.mode).en} · about ${CYCLE_DAYS[plant.mode]} days in all`)}
         </p>
       </div>
-      <Timeline species={sp} g={plant} stage={life.stage} complete={false} />
+      <Timeline species={sp} g={plant} stage={life.stage} complete={false} posture={postureOf(plant, s.health)} />
       {s.health.connected && (
         <Section title={t('这几日的姿态', 'Postures lately')}>
           <PostureWords postures={week} end={life.now} current />
@@ -208,9 +208,10 @@ function CompletedArchive({ entry }: { entry: ArchiveEntry }) {
   const { t, lang } = useT()
   const sp = SPECIES[entry.species]
   const days = CYCLE_DAYS[entry.mode]
+  const posture = entry.postures[entry.postures.length - 1] ?? 'poised'
   return (
     <PaperGround>
-      <Hero species={sp} stage={sp.stages.length - 1} posture="poised" complete height={46} />
+      <Hero species={sp} stage={sp.stages.length - 1} posture={posture} complete height={46} />
       <div className="relative z-10 -mt-6 px-8">
         <p className="text-[11px] font-light tracking-[0.3em] text-ink-faint [:lang(en)_&]:tracking-[0.06em]">{t('生命档案 · 已自然完成', 'Life archive · completed')}</p>
         <p className="mt-2 text-[24px] font-light tracking-[0.24em] text-ink [:lang(en)_&]:font-latin [:lang(en)_&]:text-[30px] [:lang(en)_&]:italic [:lang(en)_&]:tracking-normal">{t(sp.name)}</p>
@@ -218,7 +219,7 @@ function CompletedArchive({ entry }: { entry: ArchiveEntry }) {
           {formatDate(entry.sownAt, lang)} — {formatDate(entry.completedAt, lang)} · {t(`完整的${zhNumber(days)}日`, `${days} whole days`)} · {t(modeName(entry.mode))}
         </p>
       </div>
-      <Timeline species={sp} g={entry} stage={5} complete />
+      <Timeline species={sp} g={entry} stage={5} complete posture={posture} />
       <Section title={t('最后几日的姿态', 'Its last days')}>
         <PostureWords postures={entry.postures} end={entry.completedAt} />
       </Section>
@@ -258,7 +259,7 @@ export function ArchiveList() {
             const sp = SPECIES[e.species]
             return (
               <button key={e.id} type="button" onClick={() => a.push({ name: 'archive', id: e.id })} className="pt-hair relative flex w-full items-center gap-5 py-4 text-left transition-opacity duration-500 hover:opacity-75">
-                <StageThumb species={sp} stage={sp.stages.length - 1} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
+                <StageThumb species={sp} stage={sp.stages.length - 1} posture={e.postures[e.postures.length - 1] ?? 'poised'} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.02em]">{t(sp.name)}</span>
                   <span className="mt-1 block text-[11.5px] font-light tracking-[0.06em] text-ink-soft">
@@ -284,7 +285,7 @@ function GrowingRow({ id }: { id: string }) {
   const sp = SPECIES[plant.species]
   return (
     <button type="button" onClick={() => a.push({ name: 'archive', id })} className="pt-hair relative flex w-full items-center gap-5 py-4 text-left transition-opacity duration-500 hover:opacity-75">
-      <StageThumb species={sp} stage={life.stage} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
+      <StageThumb species={sp} stage={life.stage} posture={postureOf(plant, s.health)} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
       <span className="min-w-0 flex-1">
         <span className="block text-[16px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.02em]">{t(sp.name)}</span>
         <span className="mt-1 block text-[11.5px] font-light tracking-[0.06em] text-ink-soft">
