@@ -62,7 +62,8 @@ export function PlantDetail({ id }: { id: string }) {
         </Section>
       )}
 
-      <Section title={t('生命轨迹', 'Life')} className="mt-9">
+      <Section title={t('向日葵的旅程', 'The sunflower’s journey')} className="mt-9">
+        <p className="mb-4 text-[12.5px] font-light leading-[1.8] tracking-[0.05em] text-ink-soft">{t('看看它此刻的模样，也回望一路以来的身心变化。', 'See how it looks today, and look back on how you have been along the way.')}</p>
         <LifeTrack species={sp} stage={life.stage} round={1} />
         <p className="mt-5 text-[12.5px] font-light leading-[1.8] tracking-[0.05em] text-ink">{t(sp.stages[life.stage].line)}</p>
         <LifeThread progress={life.progress} className="mt-6" />
@@ -74,11 +75,6 @@ export function PlantDetail({ id }: { id: string }) {
 
       <Section title={t('此刻的姿态', 'Posture today')} className="mt-9">
         <PostureLine id={posture} />
-        <Note className="mt-2">
-          {s.health.connected
-            ? t('姿态映照你身体的节律，与生长阶段相互独立，也不是评分。', 'Posture reflects your body’s rhythm. It is separate from the stage, and never a score.')
-            : t('尚未建立链接，它循自己的节律舒展。', 'Not linked — it keeps its own rhythm.')}
-        </Note>
       </Section>
 
       <Section title={t('分享', 'Sharing')} className="mt-9">
@@ -248,7 +244,7 @@ export function ArchiveList() {
   const { t, lang } = useT()
   return (
     <PaperGround>
-      <PageHead title={t('生命档案', 'Life archive')} sub={t('永久保留，不占用种植位。', 'Kept forever, using no place.')} />
+      <PageHead title={t('回看植物的生长', 'Look back on its growth')} sub={t('回望这一段与你相伴的时光。', 'Look back on the time you spent together.')} />
       {s.plants.length > 0 && (
         <Section title={t('正在书写', 'Being written')} className="mt-8">
           {s.plants.map((p) => (
@@ -273,7 +269,7 @@ export function ArchiveList() {
             )
           })
         ) : (
-          <Note className="py-4">{t('还没有完成的档案。每一株自然完成的植物，都会在这里留下完整的一生。', 'No completed archives yet. Every plant that completes its life is kept here, whole.')}</Note>
+          <Note className="py-4">{t('这里还没有生长记录。随着植物不断生长，属于它的记录会留在这里。', 'There are no growth records yet. As your plant continues to grow, its story will be kept here.')}</Note>
         )}
       </Section>
     </PaperGround>
