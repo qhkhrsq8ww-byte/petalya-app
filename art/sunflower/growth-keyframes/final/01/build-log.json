@@ -1,0 +1,83 @@
+{
+  "sources": {
+    "flourishing": {
+      "file": "public/assets/sunflower-01-flourishing.png",
+      "sha256": "a9cd85b3f49092373891061a9b90cd28ec5985309519fc6b08c3844ab5400139"
+    },
+    "poised": {
+      "file": "public/assets/sunflower-01-germination.png",
+      "sha256": "1b7dfcfeea2cb2c0b30e9c10f2d9a98d2546a781c558c17f75c0e01e40989dd7"
+    },
+    "resting": {
+      "file": "public/assets/sunflower-01-resting.png",
+      "sha256": "ae45fbaa1fed985534158d705b115033e2d9dfbd8707c79d9210e702648350e0"
+    }
+  },
+  "method": "posture paintings only \u00b7 continuous growth deformation \u00b7 stem guard",
+  "keyframes": {
+    "k1": {
+      "length": 0.52,
+      "thickness": 0.88
+    },
+    "k2": {
+      "length": 0.76,
+      "thickness": 0.95
+    }
+  },
+  "outputs": {
+    "sunflower-01-k1-flourishing.png": {
+      "sha256": "329123ad4d705187c1b859630f6a8d4d734fe04718d51193ccf9b64ff8ba1bd1",
+      "alpha_bbox": [
+        449,
+        501,
+        683,
+        1050
+      ]
+    },
+    "sunflower-01-k2-flourishing.png": {
+      "sha256": "d68212b23ff30fa02431e57330a57f81108f6f3f510c1e72e82a1514dc724456",
+      "alpha_bbox": [
+        449,
+        501,
+        684,
+        1177
+      ]
+    },
+    "sunflower-01-k1-poised.png": {
+      "sha256": "acd18f465460d4498cf7c53eec45bd30d6c0ad5fff23aa2ff9afea83057b2647",
+      "alpha_bbox": [
+        449,
+        501,
+        691,
+        1040
+      ]
+    },
+    "sunflower-01-k2-poised.png": {
+      "sha256": "eca8a20cb2b893ffa146f229e724d3af3261c5271c64ce6bd7dc27c3787936d6",
+      "alpha_bbox": [
+        449,
+        501,
+        693,
+        1164
+      ]
+    },
+    "sunflower-01-k1-resting.png": {
+      "sha256": "c8c64b159ad6d134dd61f526feb1c17d41bbf0fd7ef1bcba06c287b30b33b556",
+      "alpha_bbox": [
+        449,
+        501,
+        703,
+        1031
+      ]
+    },
+    "sunflower-01-k2-resting.png": {
+      "sha256": "e8a6b27a3eff87b11a84fafedffa8f8b96849d938a1366e0cc2ca458b796ce8e",
+      "alpha_bbox": [
+        449,
+        501,
+        706,
+        1151
+      ]
+    }
+  }
+}

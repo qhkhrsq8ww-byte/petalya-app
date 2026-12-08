@@ -1,0 +1,50 @@
+{
+  "formal": "public/assets/sunflower-01-germination.png",
+  "formal_sha256": "1b7dfcfeea2cb2c0b30e9c10f2d9a98d2546a781c558c17f75c0e01e40989dd7",
+  "method": "approved painting pixels only \u00b7 continuous root mesh \u00b7 fixed seed coat",
+  "anchor": [
+    615,
+    772
+  ],
+  "parameters": {
+    "flourishing": {
+      "straighten": 0.42,
+      "reach": 1.035,
+      "sway": -8
+    },
+    "resting": {
+      "straighten": -0.34,
+      "reach": 0.965,
+      "sway": 18
+    }
+  },
+  "alpha_bbox": {
+    "poised": [
+      449,
+      501,
+      694,
+      1287
+    ],
+    "flourishing": [
+      449,
+      501,
+      685,
+      1306
+    ],
+    "resting": [
+      449,
+      501,
+      708,
+      1270
+    ]
+  },
+  "outputs": {
+    "sunflower-01-flourishing-paper.png": "ff7d369d634b905634f6e54f5c8ec951a3d5b9510e3849e364a7ba0c78701bdf",
+    "sunflower-01-flourishing.png": "a9cd85b3f49092373891061a9b90cd28ec5985309519fc6b08c3844ab5400139",
+    "sunflower-01-poised-paper.png": "b0dd18f0a4d903f55554e842fd99c3e0a429861edbe6976c05678888cfee6fc0",
+    "sunflower-01-poised.png": "1b7dfcfeea2cb2c0b30e9c10f2d9a98d2546a781c558c17f75c0e01e40989dd7",
+    "sunflower-01-resting-paper.png": "53d79c3fc1ce65879f20f52694e9d02f54cbbef4f4a8b8896216e764b11bbe35",
+    "sunflower-01-resting.png": "ae45fbaa1fed985534158d705b115033e2d9dfbd8707c79d9210e702648350e0",
+    "sunflower-01-three-states.png": "3c261dcadf6b952c410a5c5e50d76b037c4fb0f2aba92d4e6822e27412319fcf"
+  }
+}

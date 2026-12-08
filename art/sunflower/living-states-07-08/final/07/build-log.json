@@ -1,0 +1,147 @@
+{
+  "formal": "public/assets/sunflower-07-seed.png",
+  "formal_sha256_before": "762fc4d5292d8e2df30deef7605b540f5455977799543fbb904a6401370f1992",
+  "formal_sha256_after": "762fc4d5292d8e2df30deef7605b540f5455977799543fbb904a6401370f1992",
+  "method": "approved painting pixels only \u00b7 continuous mesh deformation \u00b7 stem guard",
+  "base_anchor": [
+    577,
+    1499
+  ],
+  "parts": {
+    "main_head": {
+      "pivot": [
+        612,
+        565
+      ]
+    },
+    "side_branch": {
+      "pivot": [
+        566,
+        690
+      ]
+    },
+    "big_l": {
+      "pivot": [
+        578,
+        875
+      ]
+    },
+    "mid_r": {
+      "pivot": [
+        608,
+        900
+      ]
+    },
+    "big_r": {
+      "pivot": [
+        606,
+        1065
+      ]
+    },
+    "lower_l": {
+      "pivot": [
+        573,
+        1125
+      ]
+    },
+    "bottom_l": {
+      "pivot": [
+        576,
+        1250
+      ]
+    },
+    "small_r": {
+      "pivot": [
+        603,
+        1236
+      ]
+    },
+    "bottom_r": {
+      "pivot": [
+        601,
+        1336
+      ]
+    }
+  },
+  "poses": {
+    "flourishing": {
+      "angles": {
+        "main_head": -6.5,
+        "side_branch": 6.0,
+        "big_l": 7.0,
+        "mid_r": -8.0,
+        "big_r": -6.0,
+        "lower_l": 8.0,
+        "bottom_l": 6.0,
+        "small_r": -6.0,
+        "bottom_r": -7.0
+      },
+      "scale": 1.02,
+      "lean": -0.4,
+      "mood": {
+        "saturation": 1.07,
+        "brightness": 1.02,
+        "contrast": 1.02,
+        "balance": [
+          1.02,
+          1.01,
+          0.985
+        ]
+      }
+    },
+    "resting": {
+      "angles": {
+        "main_head": 6.0,
+        "side_branch": -4.5,
+        "big_l": -3.5,
+        "mid_r": 6.5,
+        "big_r": 3.0,
+        "lower_l": 2.5,
+        "bottom_l": -4.5,
+        "small_r": 4.0,
+        "bottom_r": 5.0
+      },
+      "scale": 0.985,
+      "lean": 0.9,
+      "mood": {
+        "saturation": 0.91,
+        "brightness": 0.99,
+        "contrast": 0.975,
+        "balance": [
+          0.99,
+          1.0,
+          1.02
+        ]
+      }
+    }
+  },
+  "alpha_bbox": {
+    "poised": [
+      274,
+      336,
+      976,
+      1500
+    ],
+    "flourishing": [
+      282,
+      316,
+      981,
+      1500
+    ],
+    "resting": [
+      279,
+      352,
+      978,
+      1500
+    ]
+  },
+  "outputs": {
+    "sunflower-07-flourishing-paper.png": "7bba8a771e1d297e1b89b8281e108e3df644fb1af4bff6fdc57cdfd5fbcaaeac",
+    "sunflower-07-flourishing.png": "42409ceefb7518a166cd6d0a9a6adba692c98c0cb2c736f760b4c1e4ec64d077",
+    "sunflower-07-poised-paper.png": "0b7ca6374c43148dc9b8c7af537ecabc51f1c1e44a573586c62141fd811a597b",
+    "sunflower-07-poised.png": "762fc4d5292d8e2df30deef7605b540f5455977799543fbb904a6401370f1992",
+    "sunflower-07-resting-paper.png": "9ff3edd3c39fa1daefef234bb34a5c8ea9e241f638efffe852792da799505735",
+    "sunflower-07-resting.png": "87b2e3a96b09bfd8b7aed5302ba62adf99c3cd7c465af7fb3245c907d983c24e",
+    "sunflower-07-three-states.png": "596a514f37f97ceef2c568175199c6f72a4ade9555cbf3f231702b9b49317ee2"
+  }
+}

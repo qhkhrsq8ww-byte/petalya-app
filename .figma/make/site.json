@@ -1,0 +1,10 @@
+{
+  "description": "A tranquil digital garden for people to accompany plants through time, explore growth rhythms, and build a gentle connection between personal wellbeing and plant life.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

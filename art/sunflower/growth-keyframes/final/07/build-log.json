@@ -1,0 +1,91 @@
+{
+  "sources": {
+    "flourishing": {
+      "file": "public/assets/sunflower-07-flourishing.png",
+      "sha256": "42409ceefb7518a166cd6d0a9a6adba692c98c0cb2c736f760b4c1e4ec64d077"
+    },
+    "poised": {
+      "file": "public/assets/sunflower-07-seed.png",
+      "sha256": "762fc4d5292d8e2df30deef7605b540f5455977799543fbb904a6401370f1992"
+    },
+    "resting": {
+      "file": "public/assets/sunflower-07-resting.png",
+      "sha256": "87b2e3a96b09bfd8b7aed5302ba62adf99c3cd7c465af7fb3245c907d983c24e"
+    }
+  },
+  "method": "posture paintings only \u00b7 continuous growth deformation \u00b7 stem guard",
+  "keyframes": {
+    "k1": {
+      "height": 0.975,
+      "scale": 0.97,
+      "scales": {
+        "main_head": 0.82,
+        "side": 0.86
+      }
+    },
+    "k2": {
+      "height": 0.99,
+      "scale": 0.99,
+      "scales": {
+        "main_head": 0.91,
+        "side": 0.93
+      }
+    }
+  },
+  "outputs": {
+    "sunflower-07-k1-flourishing.png": {
+      "sha256": "2ad5ed94728f7cc45024af4fac8a0aa49f5d7cf18f3e06298dc61a9eea785030",
+      "alpha_bbox": [
+        314,
+        374,
+        973,
+        1500
+      ]
+    },
+    "sunflower-07-k2-flourishing.png": {
+      "sha256": "556a46f09797c6e16102c11b192a749610dd059f92d185e0c2335eaf3397cb00",
+      "alpha_bbox": [
+        301,
+        342,
+        979,
+        1500
+      ]
+    },
+    "sunflower-07-k1-poised.png": {
+      "sha256": "125fda83cb814aaf2b2c203ae71f8a85041bb44c25c7292f5258199641940f97",
+      "alpha_bbox": [
+        309,
+        393,
+        966,
+        1500
+      ]
+    },
+    "sunflower-07-k2-poised.png": {
+      "sha256": "0049f122ce9c96a5fe972ad40113772fdb2ec20a49cf4cd4af792031d5494e76",
+      "alpha_bbox": [
+        291,
+        362,
+        974,
+        1500
+      ]
+    },
+    "sunflower-07-k1-resting.png": {
+      "sha256": "dc31f7a4a41c2dee8539c1b32255f2a7bec3613aa2bb1e23d92780e3fe95c55e",
+      "alpha_bbox": [
+        308,
+        407,
+        968,
+        1500
+      ]
+    },
+    "sunflower-07-k2-resting.png": {
+      "sha256": "1c419ee2c23052cbf609cd6265212be3ac0e16bdffe9429ffd00e5448501e181",
+      "alpha_bbox": [
+        293,
+        377,
+        975,
+        1500
+      ]
+    }
+  }
+}

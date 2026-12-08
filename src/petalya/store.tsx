@@ -1,0 +1,459 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import type { Lang, Text } from './i18n'
+import { completedAt, CURTAIN, DAY, FREE_SLOTS, HOUR, hesitationLeft, lifespan, type Mode } from './lifecycle'
+import type { PostureId } from './postures'
+import type { SpeciesId } from './species'
+
+export type { Mode }
+
+/** A plant growing in my garden. Its stage is never stored — only when it was sown. */
+export type OwnedPlant = {
+  id: string
+  species: SpeciesId
+  mode: Mode
+  sownAt: number
+  posture: PostureId
+  /** windows opened onto this plant — each a one-off link for one viewer */
+  shares: Share[]
+  /** the rooting moment (24h) has been witnessed */
+  rootedSeen: boolean
+}
+
+/**
+ * One window onto one plant. There is no friends system: every share is an
+ * independent, one-off link. The plant stays its owner's; the viewer only watches.
+ */
+export type Share = {
+  id: string
+  createdAt: number
+  note: string
+  signature: string
+  /** a permanent place was bought and travels with the invitation */
+  gift: boolean
+  status: 'pending' | 'accepted'
+  /** private label for the sender (a name, or the email it was sent to) */
+  label?: string
+  email?: string
+}
+
+/** Who opened a window — only the signature they chose for that invitation. */
+export type Owner = { name: Text; place?: Text }
+
+/** Someone's plant watched on my window (it uses one planting place). */
+export type WindowPlant = {
+  id: string
+  owner: Owner
+  species: SpeciesId
+  mode: Mode
+  sownAt: number
+  posture: PostureId
+  note?: Text
+  placedAt: number
+  /** the owner closed this window; the picture stops where it was */
+  revokedAt?: number
+}
+
+/** An invitation: a still preview until welcomed. On the porch it lasts 72h and uses no place. */
+export type Invite = Omit<WindowPlant, 'placedAt' | 'revokedAt'> & { arrivedAt: number; gift: boolean }
+
+/** Life archives are kept forever and never use a planting place. */
+export type ArchiveEntry = {
+  id: string
+  species: SpeciesId
+  mode: Mode
+  sownAt: number
+  completedAt: number
+  postures: PostureId[]
+  /** how many windows were opened onto it */
+  windows: number
+}
+
+export type Purchase = { id: string; at: number; for: 'me' | 'gift' }
+
+export type Route =
+  | { name: 'plant'; id: string }
+  | { name: 'sit'; id: string }
+  | { name: 'archive'; id: string }
+  | { name: 'archives' }
+  | { name: 'plants' }
+  | { name: 'windowPlant'; id: string }
+  | { name: 'delivery'; plant: string; share: string }
+  | { name: 'shares'; plant: string }
+  | { name: 'porch' }
+  | { name: 'sharing' }
+  | { name: 'slots' }
+  | { name: 'settings' }
+  | { name: 'health' }
+  | { name: 'privacy' }
+  | { name: 'notifications' }
+  | { name: 'account' }
+  | { name: 'rules' }
+  | { name: 'lab' }
+
+export type Sheet =
+  | { kind: 'permission' }
+  | { kind: 'revoke' }
+  | { kind: 'sow' }
+  | { kind: 'retract'; id: string }
+  | { kind: 'composer'; id: string }
+  | { kind: 'closeShare'; plant: string; share: string }
+  | { kind: 'removeView'; id: string }
+  | { kind: 'receive' }
+  | { kind: 'capacity'; reason: 'sow' | 'porch'; invite?: string }
+  | { kind: 'buySelf'; then?: string }
+  | null
+
+export type Moment = { kind: 'rooted' | 'complete'; id: string } | null
+
+export type OnboardingStep = 'brand' | 'seed' | 'rhythm' | 'link' | 'growth' | 'meet'
+
+export type Scenario = 'new' | 'sown' | 'returning'
+
+function initial(scenario: Scenario) {
+  const now = Date.now()
+  const returning = scenario === 'returning'
+  const plants: OwnedPlant[] =
+    scenario === 'returning'
+      ? [
+          {
+            id: 'p-sun',
+            species: 'sunflower',
+            mode: 'virtual',
+            sownAt: now - 23 * DAY - 5 * HOUR,
+            posture: 'poised',
+            rootedSeen: true,
+            shares: [
+              { id: 's-1', createdAt: now - 20 * DAY, note: '它开了，想让你也看看。', signature: '小满', gift: false, status: 'accepted', label: '林夕' },
+              { id: 's-2', createdAt: now - 2 * DAY, note: '给你留了一扇窗。', signature: '小满', gift: true, status: 'pending', label: 'mira@petal.mail', email: 'mira@petal.mail' },
+            ],
+          },
+        ]
+      : scenario === 'sown'
+        ? [{ id: 'p-new', species: 'sunflower', mode: 'virtual', sownAt: now - 3 * HOUR, posture: 'poised', shares: [], rootedSeen: false }]
+        : []
+  const zhouSown = now - 35 * DAY - 10 * HOUR // completed ten hours ago → curtain call
+  return {
+    onboarded: scenario !== 'new',
+    step: 'brand' as OnboardingStep,
+    draft: { mode: null as Mode | null },
+    tab: 'garden' as 'garden' | 'window',
+    stack: [] as Route[],
+    plants,
+    window: returning
+      ? ([
+          { id: 'w-linxi', owner: { name: { zh: '林夕', en: 'Lin Xi' }, place: { zh: '杭州', en: 'Hangzhou' } }, species: 'sunflower', mode: 'natural', sownAt: now - 60 * DAY, posture: 'flourishing', note: { zh: '今早它又转向了窗口。', en: 'It turned to the window again this morning.' }, placedAt: now - 30 * DAY },
+          { id: 'w-zhou', owner: { name: { zh: '周以安', en: 'Zhou Yi’an' } }, species: 'sunflower', mode: 'virtual', sownAt: zhouSown, posture: 'resting', note: { zh: '谢谢你一路看着它。', en: 'Thank you for watching it all the way.' }, placedAt: now - 20 * DAY },
+          { id: 'w-qiu', owner: { name: { zh: '秋禾', en: 'Qiu He' }, place: { zh: '成都', en: 'Chengdu' } }, species: 'sunflower', mode: 'natural', sownAt: now - 30 * DAY, posture: 'poised', placedAt: now - 9 * DAY, revokedAt: now - 5 * HOUR },
+        ] as WindowPlant[])
+      : [],
+    porch: returning
+      ? ([
+          { id: 'i-mira', owner: { name: { zh: 'Mira', en: 'Mira' }, place: { zh: '里斯本', en: 'Lisbon' } }, species: 'sunflower', mode: 'virtual', sownAt: now - 12 * DAY, posture: 'poised', note: { zh: '想让你也看看它。', en: 'I wanted you to see it too.' }, arrivedAt: now - 11 * HOUR, gift: false },
+          { id: 'i-he', owner: { name: { zh: '阿禾', en: 'He' } }, species: 'sunflower', mode: 'natural', sownAt: now - 20 * DAY, posture: 'flourishing', arrivedAt: now - 76 * HOUR, gift: false },
+        ] as Invite[])
+      : [],
+    archives: returning
+      ? ([
+          {
+            id: 'a-first',
+            species: 'sunflower',
+            mode: 'virtual',
+            sownAt: now - 130 * DAY,
+            completedAt: now - 95 * DAY,
+            postures: ['poised', 'flourishing', 'resting', 'poised', 'flourishing'],
+            windows: 1,
+          },
+        ] as ArchiveEntry[])
+      : [],
+    purchases: returning ? ([{ id: 'b-1', at: now - 40 * DAY, for: 'me' }] as Purchase[]) : ([] as Purchase[]),
+    /** permanent places received with invitations */
+    received: returning ? 1 : 0,
+    /** an invitation link just opened (receive modal) */
+    incoming: null as Invite | null,
+    /** the name I sign invitations with, remembered */
+    signature: returning ? '小满' : '',
+    gardenIndex: 0,
+    windowIndex: 0,
+    windowHidden: false,
+    health: {
+      connected: returning,
+      since: returning ? now - 60 * DAY : (null as number | null),
+      types: { activity: true, sleep: true, heart: false },
+    },
+    notify: { stage: true, window: true, porch: true, quiet: true },
+    privacy: { stage: true, posture: true, days: true, notes: true },
+    sheet: null as Sheet,
+    moment: null as Moment,
+    toast: null as { text: Text; key: number } | null,
+    /** real time, refreshed while the app is open */
+    tick: now,
+    /** simulated time for review (demo only) */
+    offset: 0,
+  }
+}
+
+export type State = ReturnType<typeof initial>
+
+export const nowOf = (s: State) => s.tick + s.offset
+export const capacityOf = (s: State) => FREE_SLOTS + s.purchases.filter((p) => p.for === 'me').length + s.received
+export const usedOf = (s: State) => s.plants.length + s.window.length
+export const hasRoom = (s: State) => usedOf(s) < capacityOf(s)
+
+function useStoreValue(scenario: Scenario) {
+  const [s, set] = useState<State>(() => initial(scenario))
+
+  useEffect(() => {
+    const id = window.setInterval(() => set((p) => ({ ...p, tick: Date.now() })), 20_000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const actions = useMemo(() => {
+    const patch = (p: Partial<State> | ((s: State) => Partial<State>)) => set((prev) => ({ ...prev, ...(typeof p === 'function' ? p(prev) : p) }))
+    const toastOf = (zh: string, en: string) => ({ text: { zh, en }, key: Date.now() + Math.random() })
+    const newPlant = (mode: Mode, now: number): OwnedPlant => ({ id: `p-${now}`, species: 'sunflower', mode, sownAt: now, posture: 'poised', shares: [], rootedSeen: false })
+    const place = (inv: Invite, now: number): WindowPlant => {
+      const { arrivedAt: _a, gift: _g, ...rest } = inv
+      return { ...rest, id: `w-${inv.id}`, placedAt: now }
+    }
+
+    return {
+      patch,
+      toast: (text: Text) => patch({ toast: { text, key: Date.now() } }),
+      reset: (sc: Scenario) => set(initial(sc)),
+      push: (r: Route) => patch((p) => ({ stack: [...p.stack, r], sheet: null })),
+      pop: () => patch((p) => ({ stack: p.stack.slice(0, -1) })),
+      setTab: (tab: 'garden' | 'window') => patch({ tab, stack: [] }),
+      sheet: (sheet: Sheet) => patch({ sheet }),
+      step: (step: OnboardingStep) => patch({ step }),
+      draft: (d: Partial<State['draft']>) => patch((p) => ({ draft: { ...p.draft, ...d } })),
+
+      /* ——— sowing, hesitation, rooting ——— */
+      finishOnboarding: () =>
+        patch((p) => {
+          const plant = newPlant(p.draft.mode ?? 'virtual', nowOf(p))
+          return { onboarded: true, plants: [plant, ...p.plants], gardenIndex: 0, tab: 'garden', stack: [], toast: toastOf('种子已播下 · 24 小时内可以收回', 'Seed sown · you can take it back within 24 hours') }
+        }),
+      sow: (mode: Mode) =>
+        patch((p) => {
+          if (!hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'sow' } }
+          const plants = [...p.plants, newPlant(mode, nowOf(p))]
+          return { plants, gardenIndex: plants.length - 1, tab: 'garden', stack: [], sheet: null, toast: toastOf('种子已播下 · 24 小时内可以收回', 'Seed sown · you can take it back within 24 hours') }
+        }),
+      /** Only within the first 24h. Leaves no archive; the place is free again. */
+      retract: (id: string) =>
+        patch((p) => {
+          const plant = p.plants.find((x) => x.id === id)
+          if (!plant || hesitationLeft(plant, nowOf(p)) <= 0) return { sheet: null }
+          const plants = p.plants.filter((x) => x.id !== id)
+          return { plants, gardenIndex: 0, stack: [], tab: 'garden', sheet: { kind: 'sow' }, toast: toastOf('种子已收回，可以重新选择', 'Seed taken back — choose again') }
+        }),
+      markRooted: (id: string) => patch((p) => ({ plants: p.plants.map((x) => (x.id === id ? { ...x, rootedSeen: true } : x)), moment: null })),
+
+      /* ——— natural completion → archive ——— */
+      archive: (id: string) =>
+        patch((p) => {
+          const plant = p.plants.find((x) => x.id === id)
+          if (!plant) return { moment: null }
+          const entry: ArchiveEntry = {
+            id: `a-${plant.id}`,
+            species: plant.species,
+            mode: plant.mode,
+            sownAt: plant.sownAt,
+            completedAt: completedAt(plant),
+            postures: ['poised', plant.posture, 'resting', 'flourishing', plant.posture],
+            windows: plant.shares.length,
+          }
+          const plants = p.plants.filter((x) => x.id !== id)
+          return {
+            plants,
+            archives: [entry, ...p.archives],
+            gardenIndex: 0,
+            moment: null,
+            tab: 'garden',
+            stack: [{ name: 'archive', id: entry.id }],
+            toast: toastOf('已收入生命档案 · 空出一个种植位', 'Kept in your life archive · a place is free'),
+          }
+        }),
+      /** After the 48h curtain call a friend's plant leaves the window by itself. */
+      releaseCurtains: (ids: string[]) =>
+        patch((p) => ({
+          window: p.window.filter((w) => !ids.includes(w.id)),
+          windowIndex: 0,
+          stack: p.stack.filter((r) => !(r.name === 'windowPlant' && ids.includes(r.id))),
+          toast: toastOf('窗台上的一株向日葵已谢幕离开 · 空出一个种植位', 'A sunflower on your window has taken its bow · a place is free'),
+        })),
+
+      /* ——— sending: one window onto one plant ——— */
+      createShare: (plantId: string, d: { note: string; signature: string; gift: boolean }) =>
+        patch((p) => {
+          const now = nowOf(p)
+          const share: Share = { id: `s-${now}`, createdAt: now, note: d.note, signature: d.signature, gift: d.gift, status: 'pending' }
+          return {
+            signature: d.signature,
+            plants: p.plants.map((x) => (x.id === plantId ? { ...x, shares: [...x.shares, share] } : x)),
+            purchases: d.gift ? [...p.purchases, { id: `b-${now}`, at: now, for: 'gift' as const }] : p.purchases,
+            sheet: null,
+            stack: [...p.stack, { name: 'delivery', plant: plantId, share: share.id }],
+          }
+        }),
+      updateShare: (plantId: string, shareId: string, d: Partial<Share>) =>
+        patch((p) => ({ plants: p.plants.map((x) => (x.id === plantId ? { ...x, shares: x.shares.map((sh) => (sh.id === shareId ? { ...sh, ...d } : sh)) } : x)) })),
+      closeShare: (plantId: string, shareId: string) =>
+        patch((p) => ({
+          plants: p.plants.map((x) => (x.id === plantId ? { ...x, shares: x.shares.filter((sh) => sh.id !== shareId) } : x)),
+          sheet: null,
+          toast: toastOf('这扇窗已关上 · 链接随之失效', 'Window closed · the link no longer works'),
+        })),
+
+      /* ——— receiving ——— */
+      acceptIncoming: () =>
+        patch((p) => {
+          const inv = p.incoming
+          if (!inv) return { sheet: null }
+          if (!inv.gift && !hasRoom(p)) return {}
+          return {
+            incoming: null,
+            received: p.received + (inv.gift ? 1 : 0),
+            window: [...p.window, place(inv, nowOf(p))],
+            windowIndex: p.window.length,
+            tab: 'window',
+            stack: [],
+            sheet: null,
+            toast: inv.gift ? toastOf('已迎进窗台 · 附赠的种植位永久属于你', 'Welcomed in · the gifted place is yours forever') : toastOf('已迎进窗台', 'Welcomed onto your window'),
+          }
+        }),
+      declineIncoming: () => patch({ incoming: null, sheet: null, toast: toastOf('暂不接收 · 链接仍然有效', 'Not now · the link still works') }),
+      /** "先放在门廊" or "去腾出空位": the invitation waits as a still preview for 72h */
+      porchIncoming: (thenWindow = false) =>
+        patch((p) => {
+          if (!p.incoming) return { sheet: null }
+          return {
+            porch: [{ ...p.incoming, arrivedAt: nowOf(p) }, ...p.porch],
+            incoming: null,
+            sheet: null,
+            tab: 'window',
+            stack: thenWindow ? [{ name: 'sharing' }] : [],
+            toast: thenWindow
+              ? toastOf('邀请已暂放门廊 · 移除一株植物即可迎入', 'Waiting on the porch · remove a plant to welcome it in')
+              : toastOf('已放在门廊 · 可预览 72 小时', 'On the porch · previewable for 72 hours'),
+          }
+        }),
+      removeView: (id: string) =>
+        patch((p) => ({
+          window: p.window.filter((w) => w.id !== id),
+          windowIndex: 0,
+          sheet: null,
+          stack: p.stack.filter((r) => !(r.name === 'windowPlant' && r.id === id)),
+          toast: toastOf('已从窗台移除 · 空出一个种植位', 'Removed from your window · a place is free'),
+        })),
+
+      /* ——— porch ——— */
+      welcome: (inviteId: string) =>
+        patch((p) => {
+          const inv = p.porch.find((i) => i.id === inviteId)
+          if (!inv) return {}
+          if (!inv.gift && !hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'porch', invite: inviteId } }
+          return {
+            porch: p.porch.filter((i) => i.id !== inviteId),
+            received: p.received + (inv.gift ? 1 : 0),
+            window: [...p.window, place(inv, nowOf(p))],
+            windowIndex: p.window.length,
+            sheet: null,
+            toast: toastOf('已迎入窗台', 'Welcomed onto your window'),
+          }
+        }),
+      dismissInvite: (id: string) => patch((p) => ({ porch: p.porch.filter((i) => i.id !== id), toast: toastOf('已忽略这份邀请', 'Invitation set aside') })),
+
+      /* ——— demo: the other side of the window ——— */
+      demoInvite: (kind: 'room' | 'full' | 'gift') =>
+        patch((p) => {
+          const now = nowOf(p)
+          const inv: Invite = {
+            id: `i-${now}`,
+            owner: kind === 'gift' ? { name: { zh: '阿栀', en: 'Zhi' }, place: { zh: '苏州', en: 'Suzhou' } } : { name: { zh: '南乔', en: 'Nan Qiao' }, place: { zh: '厦门', en: 'Xiamen' } },
+            species: 'sunflower',
+            mode: kind === 'gift' ? 'natural' : 'virtual',
+            sownAt: now - (kind === 'gift' ? 40 : 14) * DAY,
+            posture: 'flourishing',
+            note: kind === 'gift' ? { zh: '给你留了一个位置，和它。', en: 'I saved you a place — and this.' } : { zh: '它今天朝着你的方向。', en: 'It faced your way today.' },
+            arrivedAt: now,
+            gift: kind === 'gift',
+          }
+          // "full": fill every free place first so the porch path shows
+          const extra = kind === 'full' ? Math.max(0, capacityOf(p) - usedOf(p)) : 0
+          const fillers: WindowPlant[] = Array.from({ length: extra }, (_, i) => ({
+            id: `w-fill-${now}-${i}`,
+            owner: { name: { zh: '远山', en: 'Yuan Shan' } },
+            species: 'sunflower',
+            mode: 'natural',
+            sownAt: now - (20 + i * 9) * DAY,
+            posture: 'poised',
+            placedAt: now - DAY,
+          }))
+          const window = kind === 'room' && !hasRoom(p) ? p.window.slice(0, -1) : [...p.window, ...fillers]
+          return { window, incoming: inv, sheet: { kind: 'receive' }, stack: [], tab: 'window' }
+        }),
+      demoClaim: () =>
+        patch((p) => {
+          let done = false
+          const plants = p.plants.map((x) => ({
+            ...x,
+            shares: x.shares.map((sh) => {
+              if (done || sh.status !== 'pending') return sh
+              done = true
+              return { ...sh, status: 'accepted' as const }
+            }),
+          }))
+          return done ? { plants, toast: toastOf('对方已认领你的邀请', 'Your invitation was accepted') } : { toast: toastOf('没有待认领的邀请', 'No invitation is waiting') }
+        }),
+      demoRevoke: () =>
+        patch((p) => {
+          const w = p.window.find((x) => !x.revokedAt)
+          if (!w) return {}
+          return { window: p.window.map((x) => (x.id === w.id ? { ...x, revokedAt: nowOf(p) } : x)), tab: 'window', stack: [], windowIndex: p.window.indexOf(w) }
+        }),
+
+      /* ——— places ——— */
+      buy: (forWhom: 'me' | 'gift') =>
+        patch((p) => ({ purchases: [...p.purchases, { id: `b-${Date.now()}`, at: nowOf(p), for: forWhom }] })),
+
+      /* ——— other ——— */
+      updatePlant: (id: string, d: Partial<OwnedPlant>) => patch((p) => ({ plants: p.plants.map((x) => (x.id === id ? { ...x, ...d } : x)) })),
+      setHealthType: (k: keyof State['health']['types'], v: boolean) => patch((p) => ({ health: { ...p.health, types: { ...p.health.types, [k]: v } } })),
+      connectHealth: () => patch((p) => ({ health: { ...p.health, connected: true, since: nowOf(p) }, sheet: null })),
+      revokeHealth: () =>
+        patch((p) => ({ health: { ...p.health, connected: false, since: null }, sheet: null, toast: toastOf('连接已撤销，植物循自己的节律生长', 'Disconnected. Your plants keep their own rhythm.') })),
+
+      /* ——— demo clock ——— */
+      advance: (ms: number) => patch((p) => ({ offset: p.offset + ms })),
+      /** move one of my plants to the instant it completes */
+      completeNow: (id: string) => patch((p) => ({ plants: p.plants.map((x) => (x.id === id ? { ...x, sownAt: nowOf(p) - lifespan(x) } : x)) })),
+      endCurtains: () => patch((p) => ({ offset: p.offset + CURTAIN })),
+    }
+  }, [])
+  return { s, a: actions }
+}
+
+type Store = ReturnType<typeof useStoreValue> & { lang: Lang; setLang: (l: Lang) => void }
+const StoreContext = createContext<Store | null>(null)
+
+export function StoreProvider({ scenario, children, lang, setLang }: { scenario: Scenario; children: ReactNode; lang: Lang; setLang: (l: Lang) => void }) {
+  const store = useStoreValue(scenario)
+  return <StoreContext.Provider value={{ ...store, lang, setLang }}>{children}</StoreContext.Provider>
+}
+
+/**
+ * The posture shown for one of my plants. Without an authorised link the
+ * plant stays in its everyday posture (舒展 · Poised). Health only ever touches posture.
+ */
+export function postureOf(plant: { posture: PostureId }, health: State['health']): PostureId {
+  return health.connected ? plant.posture : 'poised'
+}
+
+export function useStore() {
+  const v = useContext(StoreContext)
+  if (!v) throw new Error('StoreProvider missing')
+  return v
+}
+
+export const useNow = () => nowOf(useStore().s)

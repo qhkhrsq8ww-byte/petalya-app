@@ -1,0 +1,89 @@
+{
+  "sources": {
+    "flourishing": {
+      "file": "public/assets/sunflower-02-flourishing.png",
+      "sha256": "0b84612dd204dee2719b7622ebd652fa66705d59e93a5b15d2d147986104ec5d"
+    },
+    "poised": {
+      "file": "public/assets/sunflower-02-emergence.png",
+      "sha256": "26139deedc879596edd9b229473d627c2b3ea79603ba239a09c492b0c6005964"
+    },
+    "resting": {
+      "file": "public/assets/sunflower-02-resting.png",
+      "sha256": "cd9042075a6d732a5550905a524bc9d3bcbb8f4363cfed3b153c6e4999d95b3f"
+    }
+  },
+  "method": "posture paintings only \u00b7 continuous growth deformation \u00b7 stem guard",
+  "keyframes": {
+    "k1": {
+      "height": 0.72,
+      "scale": 0.8,
+      "scales": {
+        "bud": 0.72
+      }
+    },
+    "k2": {
+      "height": 0.86,
+      "scale": 0.9,
+      "scales": {
+        "bud": 0.86
+      }
+    }
+  },
+  "outputs": {
+    "sunflower-02-k1-flourishing.png": {
+      "sha256": "514e83af0b0df0dcd4ede7dc10f9896b81c68a347a2fc4e1a5708abef5cb9000",
+      "alpha_bbox": [
+        421,
+        1021,
+        853,
+        1500
+      ]
+    },
+    "sunflower-02-k2-flourishing.png": {
+      "sha256": "fc503f36bac0c3ccc9737c462bf79449583450c3ebbceff24001a1880c7b9e09",
+      "alpha_bbox": [
+        397,
+        935,
+        882,
+        1500
+      ]
+    },
+    "sunflower-02-k1-poised.png": {
+      "sha256": "2d534b93b5aa81ff425cbfaf9f891ee3f039d8c6f1a5bc5ce31e3f6890c6c9da",
+      "alpha_bbox": [
+        411,
+        1057,
+        856,
+        1500
+      ]
+    },
+    "sunflower-02-k2-poised.png": {
+      "sha256": "9266d3fdb391dda5d101a0ca2156c006f4d044c3460ade74dd21f73551b67e8a",
+      "alpha_bbox": [
+        387,
+        978,
+        884,
+        1500
+      ]
+    },
+    "sunflower-02-k1-resting.png": {
+      "sha256": "379c2da1ea3d9465bbab53c42aeb8fcdc049ce2c6e42dd3c3acd281d741e1e94",
+      "alpha_bbox": [
+        423,
+        1065,
+        861,
+        1500
+      ]
+    },
+    "sunflower-02-k2-resting.png": {
+      "sha256": "d0dec6a0b962c2cd99b27bd4c0c93e5072cde1aa3bd378b43774e77ad499fa43",
+      "alpha_bbox": [
+        399,
+        987,
+        879,
+        1500
+      ]
+    }
+  }
+}

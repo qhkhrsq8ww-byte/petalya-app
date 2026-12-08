@@ -1,0 +1,89 @@
+{
+  "sources": {
+    "flourishing": {
+      "file": "public/assets/sunflower-03-flourishing.png",
+      "sha256": "d5574c9c5733d680389b859c922fd1fe60e9771a02faaa65cc21f00147429f19"
+    },
+    "poised": {
+      "file": "public/assets/sunflower-03-leaves.png",
+      "sha256": "7a9747aadfe6a0ddbd9ec70fd5d0270454b5481112f02d47318fa405fd033925"
+    },
+    "resting": {
+      "file": "public/assets/sunflower-03-resting.png",
+      "sha256": "f1630692d555822091b7a3466edc4d817c71ef0debc7f751735d80b2102eabf2"
+    }
+  },
+  "method": "posture paintings only \u00b7 continuous growth deformation \u00b7 stem guard",
+  "keyframes": {
+    "k1": {
+      "height": 0.78,
+      "scale": 0.78,
+      "scales": {
+        "cotyledons": 0.9
+      }
+    },
+    "k2": {
+      "height": 0.9,
+      "scale": 0.9,
+      "scales": {
+        "cotyledons": 0.96
+      }
+    }
+  },
+  "outputs": {
+    "sunflower-03-k1-flourishing.png": {
+      "sha256": "f9394b24f2f4ff04e71871007fe3853649a4661d97a0e8ee6b33f381458381eb",
+      "alpha_bbox": [
+        339,
+        818,
+        823,
+        1500
+      ]
+    },
+    "sunflower-03-k2-flourishing.png": {
+      "sha256": "6f10564207c97b30c8131cf63e8aad158107fb8377747dd36619beb95a7a176d",
+      "alpha_bbox": [
+        308,
+        713,
+        852,
+        1500
+      ]
+    },
+    "sunflower-03-k1-poised.png": {
+      "sha256": "958ca6c878d822fcdcfdab9854748e83bf4a726c636c35c7cf7c9fabe0144435",
+      "alpha_bbox": [
+        376,
+        830,
+        799,
+        1500
+      ]
+    },
+    "sunflower-03-k2-poised.png": {
+      "sha256": "8f61b1741a7b8ba90f3c4a7eb430c218440738da16f978245485c3abd2431d4a",
+      "alpha_bbox": [
+        344,
+        727,
+        831,
+        1500
+      ]
+    },
+    "sunflower-03-k1-resting.png": {
+      "sha256": "dd0590bb39290f2a775072196bd4e8ceae5682891c6a031cbe420d7db4b80547",
+      "alpha_bbox": [
+        393,
+        824,
+        807,
+        1500
+      ]
+    },
+    "sunflower-03-k2-resting.png": {
+      "sha256": "1d309dcd6f5332b97c7f086580919499bb8dac466f72ac768db66fed8140e6d7",
+      "alpha_bbox": [
+        368,
+        720,
+        839,
+        1500
+      ]
+    }
+  }
+}

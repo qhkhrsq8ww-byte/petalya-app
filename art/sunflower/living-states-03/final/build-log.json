@@ -1,0 +1,112 @@
+{
+  "source": "public/assets/sunflower-03-leaves.png",
+  "source_sha256": "7a9747aadfe6a0ddbd9ec70fd5d0270454b5481112f02d47318fa405fd033925",
+  "source_after_sha256": "7a9747aadfe6a0ddbd9ec70fd5d0270454b5481112f02d47318fa405fd033925",
+  "size": [
+    1200,
+    1500
+  ],
+  "alpha_bbox": {
+    "poised": [
+      319,
+      642,
+      858,
+      1500
+    ],
+    "flourishing": [
+      283,
+      626,
+      879,
+      1500
+    ],
+    "resting": [
+      345,
+      634,
+      866,
+      1500
+    ]
+  },
+  "parts": [
+    "cotyledon_l",
+    "cotyledon_r",
+    "lower_l",
+    "lower_r",
+    "middle_l",
+    "middle_r",
+    "top_l",
+    "top_r"
+  ],
+  "parameters": {
+    "flourishing": {
+      "angles": {
+        "cotyledon_l": 3,
+        "cotyledon_r": -3,
+        "lower_l": 11,
+        "lower_r": -11,
+        "middle_l": 9,
+        "middle_r": -9,
+        "top_l": 7,
+        "top_r": -7
+      },
+      "scales": {
+        "lower_l": 1.035,
+        "lower_r": 1.035,
+        "middle_l": 1.025,
+        "middle_r": 1.025,
+        "top_l": 1.02,
+        "top_r": 1.02
+      },
+      "lean": -0.6,
+      "mood": {
+        "saturation": 1.08,
+        "brightness": 1.025,
+        "contrast": 1.025,
+        "balance": [
+          1.025,
+          1.012,
+          0.98
+        ]
+      }
+    },
+    "resting": {
+      "angles": {
+        "cotyledon_l": -2,
+        "cotyledon_r": -4,
+        "lower_l": -7,
+        "lower_r": -2,
+        "middle_l": 4,
+        "middle_r": 8,
+        "top_l": -3,
+        "top_r": -7
+      },
+      "scales": {
+        "lower_l": 0.985,
+        "lower_r": 0.98,
+        "middle_l": 0.99,
+        "middle_r": 0.975,
+        "top_l": 0.99,
+        "top_r": 0.985
+      },
+      "lean": 1.2,
+      "mood": {
+        "saturation": 0.88,
+        "brightness": 0.985,
+        "contrast": 0.96,
+        "balance": [
+          0.985,
+          1.0,
+          1.02
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "sunflower-03-flourishing-paper.png": "a429441419c54cd21925c10004ab3c72dd91a08bf8aa10127dd658e8403aad7b",
+    "sunflower-03-flourishing.png": "d5574c9c5733d680389b859c922fd1fe60e9771a02faaa65cc21f00147429f19",
+    "sunflower-03-poised-paper.png": "ae80d7316ae87e1cae22a96e370b9cb1132f801046885b1344b4cdb9042306a1",
+    "sunflower-03-poised.png": "7a9747aadfe6a0ddbd9ec70fd5d0270454b5481112f02d47318fa405fd033925",
+    "sunflower-03-resting-paper.png": "6f6bc175a3be04945eec076d07b68ebf00181b68c2b49077e4abf5d11b647f75",
+    "sunflower-03-resting.png": "f1630692d555822091b7a3466edc4d817c71ef0debc7f751735d80b2102eabf2",
+    "sunflower-03-three-states.png": "3a61efa7f00dc0218124622a6114305b7aaffff16aef4ccb1a3875692032799b"
+  }
+}

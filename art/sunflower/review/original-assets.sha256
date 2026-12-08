@@ -1,0 +1,11 @@
+# Generated from the protected originals and the frozen 06 display master.
+# Re-run: sha256sum art/sunflower/source/raw-*.png public/assets/f8f28.png public/assets/sunflower-cutout.webp
+85c36ce2c7f40e2ac37d29213e4ede2595b9529498db0fc6bb0ab5cd743a27cc  art/sunflower/source/raw-01.png
+5f6a008efb8817be1423963ee4c4325cbd5af8c54c50e1d75456057a60e56c2c  art/sunflower/source/raw-02.png
+3d5dca05ac4946a3822907ff7cb9fd536c965e50060eca74f07822c1b27172f8  art/sunflower/source/raw-03.png
+cb1470f6a6705882f4b2b06514dbd2e29c5c833ee12014899ecc2967207816b7  art/sunflower/source/raw-04.png
+002114fd4dcbbc28c7762db08c73ec91a527b7c13830b14fb3c13ad41a5f22c7  art/sunflower/source/raw-05.png
+4cf8b65fdeb17c2bca5026ded023b270d40c5e0f3fae8b425fff2403292868bb  art/sunflower/source/raw-07.png
+a141df768bf01cb73342933070a45b7b48b8e851bb08067417a69cf7e88dd5e3  art/sunflower/source/raw-08.png
+4a8e4678bf69a4e934c375756fdeaec850bb3e03f36aee4a0867de39003f8a0b  public/assets/f8f28.png
+dc2f5bece64664570013394afb49ad9db219048a3e728960fec1f1be0b94c815  public/assets/sunflower-cutout.webp

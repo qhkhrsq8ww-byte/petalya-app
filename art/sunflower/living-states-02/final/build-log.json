@@ -1,0 +1,130 @@
+{
+  "formal": "public/assets/sunflower-02-emergence.png",
+  "formal_sha256_before": "26139deedc879596edd9b229473d627c2b3ea79603ba239a09c492b0c6005964",
+  "formal_sha256_after": "26139deedc879596edd9b229473d627c2b3ea79603ba239a09c492b0c6005964",
+  "method": "approved painting pixels only; external AI files are motion references",
+  "node": [
+    627,
+    1022
+  ],
+  "base_anchor": [
+    575,
+    1499
+  ],
+  "parts": [
+    "left cotyledon",
+    "right cotyledon",
+    "central true-leaf bud + main stem"
+  ],
+  "parameters": {
+    "flourishing": {
+      "left": {
+        "angle": 14,
+        "scale": 1.045
+      },
+      "right": {
+        "angle": -14,
+        "scale": 1.045
+      },
+      "lean": -0.4,
+      "mood": {
+        "saturation": 1.08,
+        "brightness": 1.025,
+        "contrast": 1.02,
+        "balance": [
+          1.025,
+          1.012,
+          0.98
+        ]
+      }
+    },
+    "resting": {
+      "left": {
+        "angle": -4,
+        "scale": 0.99
+      },
+      "right": {
+        "angle": 22,
+        "scale": 0.975
+      },
+      "lean": 1.4,
+      "mood": {
+        "saturation": 0.9,
+        "brightness": 0.99,
+        "contrast": 0.97,
+        "balance": [
+          0.99,
+          1.0,
+          1.02
+        ]
+      }
+    }
+  },
+  "references": {
+    "flourishing-black.png": {
+      "sha256": "308ee4cb403db4fbd4f7748a804bee72c50eaa67e9481c7ac2c060db145bb6b2",
+      "format": "PNG",
+      "mode": "RGB",
+      "size": [
+        832,
+        1248
+      ]
+    },
+    "other-ai-board.png": {
+      "sha256": "c9f50f3cc81c51ffa58b830984f1a972933c93883335cf49f2e45b2d6d3bdb02",
+      "format": "PNG",
+      "mode": "RGB",
+      "size": [
+        1346,
+        716
+      ]
+    },
+    "poised-reference.jpg": {
+      "sha256": "ff12f699699a37313bd920e18b097a6a15f1ef4c73e27c741e65431e850f1159",
+      "format": "JPEG",
+      "mode": "RGB",
+      "size": [
+        960,
+        1280
+      ]
+    },
+    "resting-black.png": {
+      "sha256": "bcabadd4861d4fe6dea47cd7f597a2735ac9c2fc10c2b4da71558311258e641c",
+      "format": "PNG",
+      "mode": "RGB",
+      "size": [
+        832,
+        1248
+      ]
+    }
+  },
+  "alpha_bbox": {
+    "poised": [
+      362,
+      898,
+      912,
+      1500
+    ],
+    "flourishing": [
+      372,
+      848,
+      909,
+      1500
+    ],
+    "resting": [
+      374,
+      909,
+      901,
+      1500
+    ]
+  },
+  "outputs": {
+    "sunflower-02-flourishing-paper.png": "9e1f758bc5f794d05d9f87426c9eeb61ba14e4d8ae575da7c5588af62f338ef7",
+    "sunflower-02-flourishing.png": "0b84612dd204dee2719b7622ebd652fa66705d59e93a5b15d2d147986104ec5d",
+    "sunflower-02-poised-paper.png": "32a045946df72f39bc8d02d15063bd25bfcbbdbe7de0df3921e89872e4d62e72",
+    "sunflower-02-poised.png": "26139deedc879596edd9b229473d627c2b3ea79603ba239a09c492b0c6005964",
+    "sunflower-02-resting-paper.png": "0966a649eabd73b1cd8a2c93aef6ebec3cadb07968dfe0400c20817640f7c57f",
+    "sunflower-02-resting.png": "cd9042075a6d732a5550905a524bc9d3bcbb8f4363cfed3b153c6e4999d95b3f",
+    "sunflower-02-three-states.png": "0380c9ca0139a63df4b8a6a94330612cc0737529589f92aac9cd5c68d843de37"
+  }
+}

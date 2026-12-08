@@ -1,0 +1,423 @@
+{
+  "step1_freeze": {
+    "originals_ok": true,
+    "round2_listed_png": 59,
+    "round2_listed_all_match": true,
+    "round2_png_not_in_list": []
+  },
+  "step1_tech_baseline": [
+    [
+      1200,
+      1500,
+      "RGBA",
+      8
+    ]
+  ],
+  "step1_coordinates_final_eq_canvas(stage)": true,
+  "step2_peduncle": {
+    "centre": [
+      530,
+      385
+    ],
+    "drop_px": 18.0,
+    "lean_px": 8.0,
+    "phi_range": [
+      8.0,
+      182.0
+    ],
+    "settings_compared": [
+      "round-2",
+      "lean10/drop20 (knee on left limb)",
+      "lean8/drop18 (chosen)",
+      "lean6/drop20"
+    ],
+    "changed_bbox": [
+      418,
+      301,
+      600,
+      389
+    ],
+    "pixels_changed_outside_arch_mask": null,
+    "arch_mask_bbox": [
+      418,
+      273,
+      622,
+      389
+    ]
+  },
+  "layers": {
+    "05": {
+      "recomposites_to_final": true,
+      "rebuilt": false
+    },
+    "06": {
+      "recomposites_to_final": true,
+      "rebuilt": false
+    },
+    "07": {
+      "recomposites_to_final": true,
+      "rebuilt": false
+    },
+    "08": {
+      "recomposites_to_final": true,
+      "rebuilt": true,
+      "rule": "same masks as round 2 (lateral = round-2 lateral layer footprint; polygons copied from build_round2)"
+    }
+  },
+  "copies": [
+    {
+      "file": "art/sunflower/round-2-final/final/sunflower-01-germination.png",
+      "source": "art/sunflower/round-2/final/sunflower-01-germination.png",
+      "sha_before": "1b7dfcfeea2cb2c0b30e9c10f2d9a98d2546a781c558c17f75c0e01e40989dd7",
+      "sha_after": "1b7dfcfeea2cb2c0b30e9c10f2d9a98d2546a781c558c17f75c0e01e40989dd7"
+    },
+    {
+      "file": "art/sunflower/round-2-final/final/sunflower-02-emergence.png",
+      "source": "art/sunflower/round-2/final/sunflower-02-emergence.png",
+      "sha_before": "26139deedc879596edd9b229473d627c2b3ea79603ba239a09c492b0c6005964",
+      "sha_after": "26139deedc879596edd9b229473d627c2b3ea79603ba239a09c492b0c6005964"
+    },
+    {
+      "file": "art/sunflower/round-2-final/final/sunflower-03-leaves.png",
+      "source": "art/sunflower/round-2/final/sunflower-03-leaves.png",
+      "sha_before": "7a9747aadfe6a0ddbd9ec70fd5d0270454b5481112f02d47318fa405fd033925",
+      "sha_after": "7a9747aadfe6a0ddbd9ec70fd5d0270454b5481112f02d47318fa405fd033925"
+    },
+    {
+      "file": "art/sunflower/round-2-final/final/sunflower-04-stem.png",
+      "source": "art/sunflower/round-2/final/sunflower-04-stem.png",
+      "sha_before": "f76ab92e4efb5f09cf58a63ffd2f455f019d04c4fcd29693b040f18f480815be",
+      "sha_after": "f76ab92e4efb5f09cf58a63ffd2f455f019d04c4fcd29693b040f18f480815be"
+    },
+    {
+      "file": "art/sunflower/round-2-final/final/sunflower-05-bud.png",
+      "source": "art/sunflower/round-2/final/sunflower-05-bud.png",
+      "sha_before": "0446ef542048033c6e9626fee6eead2ad97eae12638e20b8d68800c3ad5cbc32",
+      "sha_after": "0446ef542048033c6e9626fee6eead2ad97eae12638e20b8d68800c3ad5cbc32"
+    },
+    {
+      "file": "art/sunflower/round-2-final/final/sunflower-06-blooming.png",
+      "source": "art/sunflower/round-2/final/sunflower-06-blooming.png",
+      "sha_before": "3842186e2662728c986c347188b11588ef1e5908bb88f8bf8f9b3fdf4a9805fd",
+      "sha_after": "3842186e2662728c986c347188b11588ef1e5908bb88f8bf8f9b3fdf4a9805fd"
+    },
+    {
+      "file": "art/sunflower/round-2-final/final/sunflower-07-seed.png",
+      "source": "art/sunflower/round-2/final/sunflower-07-seed.png",
+      "sha_before": "762fc4d5292d8e2df30deef7605b540f5455977799543fbb904a6401370f1992",
+      "sha_after": "762fc4d5292d8e2df30deef7605b540f5455977799543fbb904a6401370f1992"
+    },
+    {
+      "file": "art/sunflower/round-2-final/layers/05/05-lateral_branch_bud.png",
+      "source": "art/sunflower/round-2/stage-05/layers/05-lateral_branch_bud.png",
+      "sha_before": "c8d259482a0cb08b10f317e1c27603b9d6271c5f56e56cd0b14d043e951bf5b6",
+      "sha_after": "c8d259482a0cb08b10f317e1c27603b9d6271c5f56e56cd0b14d043e951bf5b6"
+    },
+    {
+      "file": "art/sunflower/round-2-final/layers/05/05-stem_and_lower_leaves.png",
+      "source": "art/sunflower/round-2/stage-05/layers/05-stem_and_lower_leaves.png",
+      "sha_before": "941269ee334f438e2cdcc48ee583fad8b96977ca91b243ae379d06357ce6057a",
+      "sha_after": "941269ee334f438e2cdcc48ee583fad8b96977ca91b243ae379d06357ce6057a"
+    },
+    {
+      "file": "art/sunflower/round-2-final/layers/05/05-stem_upper_and_head.png",
+      "source": "art/sunflower/round-2/stage-05/layers/05-stem_upper_and_head.png",
+      "sha_before": "60b7b2cd7805bb6130b8f382c56a137de0c93f18b0489b038eb1f028089f0b62",
+      "sha_after": "60b7b2cd7805bb6130b8f382c56a137de0c93f18b0489b038eb1f028089f0b62"
+    },
+    {
+      "file": "art/sunflower/round-2-final/layers/06/06-lateral_branch_bud.png",
+      "source": "art/sunflower/round-2/stage-06-alpha/layers/06-lateral_branch_bud.png",
+      "sha_before": "c05ae4a15a42c36c9eacb27616962649d55f85c769ae41a57d196adba668800b",
+      "sha_after": "c05ae4a15a42c36c9eacb27616962649d55f85c769ae41a57d196adba668800b"
+    },
+    {
+      "file": "art/sunflower/round-2-final/layers/06/06-stem_and_lower_leaves.png",
+      "source": "art/sunflower/round-2/stage-06-alpha/layers/06-stem_and_lower_leaves.png",
+      "sha_before": "e54c40884917d108f009e64ad0146a6391638a05d8b50db2ad6133c32349c1c0",
+      "sha_after": "e54c40884917d108f009e64ad0146a6391638a05d8b50db2ad6133c32349c1c0"
+    },
+    {
+      "file": "art/sunflower/round-2-final/layers/06/06-stem_upper_and_head.png",
+      "source": "art/sunflower/round-2/stage-06-alpha/layers/06-stem_upper_and_head.png",
+      "sha_before": "deb3d33fb9a144fb85f95d3cf20bee81b3edead666ed0c238e25caeebc3cdf2e",
+      "sha_after": "deb3d33fb9a144fb85f95d3cf20bee81b3edead666ed0c238e25caeebc3cdf2e"
+    },
+    {
+      "file": "art/sunflower/round-2-final/layers/07/07-disk_florets_maturation.png",
+      "source": "art/sunflower/round-2/stage-07/layers/07-disk_florets_maturation.png",
+      "sha_before": "f19804836f5768dc42901c11a54136bbe399ce947641eade3c24f94dcd80fbc3",
+      "sha_after": "f19804836f5768dc42901c11a54136bbe399ce947641eade3c24f94dcd80fbc3"
+    },
+    {
+      "file": "art/sunflower/round-2-final/layers/07/07-lateral_branch_bud.png",
+      "source": "art/sunflower/round-2/stage-07/layers/07-lateral_branch_bud.png",
+      "sha_before": "c9d87535809e7aeb367351e3e964ffe41730d6597dddcfaf1d8207b961c99d49",
+      "sha_after": "c9d87535809e7aeb367351e3e964ffe41730d6597dddcfaf1d8207b961c99d49"
+    },
+    {
+      "file": "art/sunflower/round-2-final/layers/07/07-stem_and_lower_leaves.png",
+      "source": "art/sunflower/round-2/stage-07/layers/07-stem_and_lower_leaves.png",
+      "sha_before": "45a769dca335846422db799b45f8f7fb3476acf314ade1ac31dadf6086032ce0",
+      "sha_after": "45a769dca335846422db799b45f8f7fb3476acf314ade1ac31dadf6086032ce0"
+    },
+    {
+      "file": "art/sunflower/round-2-final/layers/07/07-stem_upper_and_head.png",
+      "source": "art/sunflower/round-2/stage-07/layers/07-stem_upper_and_head.png",
+      "sha_before": "c4b1aa9a7d6cd774d6525b2f01438827ffb715be8d183b79a1cbace91e1189f4",
+      "sha_after": "c4b1aa9a7d6cd774d6525b2f01438827ffb715be8d183b79a1cbace91e1189f4"
+    }
+  ],
+  "copies_all_identical": true,
+  "tech_diff": [
+    {
+      "stage": "01",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "stage": "02",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "stage": "03",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "stage": "04",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "stage": "05",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "stage": "06",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "stage": "07",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "stage": "08",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "layer": "08-disk_florets_maturation.png",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "layer": "08-lateral_branch_bud.png",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "layer": "08-stem_and_lower_leaves.png",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    },
+    {
+      "layer": "08-stem_upper_and_head.png",
+      "round2": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "final": {
+        "size": [
+          1200,
+          1500
+        ],
+        "bit_depth": 8,
+        "colour_type": "RGBA"
+      },
+      "identical_properties": true
+    }
+  ],
+  "tech_all_identical": true,
+  "originals_ok_after": true,
+  "round2_unchanged_after": true,
+  "sha": {
+    "08_round2_final": "683b4a6aa111d90114df00fd5e6f75a1349f6490d2ba40f368bae2b47392415c",
+    "08_final": "fa6cab0b9e506ffaf26b70a7924d721c6e17bb1939c7f80e1be6543ce7554eac",
+    "08_stage_before": "bb7a1d7af20909b63cbbe6e0582536edd45e861d9d9245cd856551417e97c3e7",
+    "08_stage_after": "be5564ff8151254df88731246c25ffc2cbc18f6f3492e1589dfa65ffb989b589"
+  }
+}
