@@ -59,7 +59,7 @@ export function Privacy() {
         {items.map((x) => (
           <Row key={x.k} label={x.label} right={<Toggle label={x.label} on={s.privacy[x.k]} onChange={(v) => a.patch((p) => ({ privacy: { ...p.privacy, [x.k]: v } }))} />} />
         ))}
-        <Note>{t('窗台支持独立的单向分享。植物随主人的睡眠、活动与心率趋势自动变化；分享时只同步植物姿态，不分享任何具体健康数据或隐私记录。', 'Windowsill supports independent, one-way sharing. A plant changes with its owner’s sleep, activity and heart-rate trends; only the plant’s posture is shared. No specific health data or private records are shared.')}</Note>
+        <Note>{t('窗台支持独立的单向分享。主人的睡眠、活动与心率趋势只转化为植物姿态，不同步具体健康数据或健康记录。生长阶段、相伴天数和附言是否展示，由分享者自行选择。', 'Windowsill supports independent, one-way sharing. The owner’s sleep, activity and heart-rate trends are reflected only through plant posture; specific health data and health records are never shared. The sharer chooses whether to show the growth stage, days together and a personal note.')}</Note>
       </Section>
     </PaperGround>
   )
@@ -112,7 +112,7 @@ export function Sharing() {
     <PaperGround>
       <PageHead title={t('分享与窗台', 'Sharing & window')} sub={t('让关心，有一种安静的表达。', 'A quiet way to show you care.')} />
       <Section className="mt-4">
-        <Note>{t('窗台支持独立的单向分享。植物随主人的睡眠、活动与心率趋势自动变化；分享时只同步植物姿态，不分享任何具体健康数据或隐私记录。', 'Windowsill supports independent, one-way sharing. A plant changes with its owner’s sleep, activity and heart-rate trends; only the plant’s posture is shared. No specific health data or private records are shared.')}</Note>
+        <Note>{t('窗台支持独立的单向分享。主人的睡眠、活动与心率趋势只转化为植物姿态，不同步具体健康数据或健康记录。生长阶段、相伴天数和附言是否展示，由分享者自行选择。', 'Windowsill supports independent, one-way sharing. The owner’s sleep, activity and heart-rate trends are reflected only through plant posture; specific health data and health records are never shared. The sharer chooses whether to show the growth stage, days together and a personal note.')}</Note>
       </Section>
       <Section title={t('我打开的窗', 'Windows I opened')} className="mt-8">
         {s.plants.map((p) => (
