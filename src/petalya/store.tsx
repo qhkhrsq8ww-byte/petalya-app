@@ -88,7 +88,6 @@ export type Route =
   | { name: 'notifications' }
   | { name: 'account' }
   | { name: 'rules' }
-  | { name: 'lab' }
 
 export type Sheet =
   | { kind: 'permission' }
