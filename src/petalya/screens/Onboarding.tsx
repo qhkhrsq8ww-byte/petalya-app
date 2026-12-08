@@ -102,11 +102,11 @@ function Seed() {
 /* ——— 3 · life rhythm (postures, felt) ——— */
 
 function Rhythm() {
-  const { a } = useStore()
+  const { s, a } = useStore()
   const { t, zh } = useT()
   const d = useLight()
   const sp = SPECIES.sunflower
-  const [i, setI] = useState(1)
+  const [i, setI] = useState(() => Math.max(0, POSTURES.findIndex((x) => x.id === s.draft.posture)))
   const p = POSTURES[i]
   const previewArt = artFor(sp, 5, p.id) ?? sp.art
   const f = previewArt.frame
@@ -267,7 +267,7 @@ function Growth() {
   return (
     <div className="absolute inset-0 overflow-hidden">
       <Wall daylight={d} position="40% 35%" />
-      <Plant key={stageArt.cutout} art={stageArt} daylight={d} h={stageArt.frame.h * 0.95} x={`calc(50cqw + ${stageArt.frame.dx}cqh)`} y={stageArt.frame.y * 0.9} swayDuration={postureLabel.breath * 1.8} tilt={postureLabel.tilt} glow={postureLabel.light} />
+      <Plant key={stageArt.cutout} art={stageArt} daylight={d} h={52} x={`calc(50cqw + ${stageArt.frame.dx}cqh)`} y={21} swayDuration={postureLabel.breath * 1.8} tilt={postureLabel.tilt} glow={postureLabel.light} />
       <Mist height={56} strength={0.9} />
       <Air daylight={d} />
       <Vignette />
