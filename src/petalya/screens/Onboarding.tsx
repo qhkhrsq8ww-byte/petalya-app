@@ -106,7 +106,7 @@ function Rhythm() {
   const { t, zh } = useT()
   const d = useLight()
   const sp = SPECIES.sunflower
-  const [i, setI] = useState(() => Math.max(0, POSTURES.findIndex((x) => x.id === s.draft.posture)))
+  const [i, setI] = useState(() => { const saved = POSTURES.findIndex((x) => x.id === s.draft.posture); return saved >= 0 ? saved : 1 })
   const p = POSTURES[i]
   const previewArt = artFor(sp, 5, p.id) ?? sp.art
   const f = previewArt.frame
