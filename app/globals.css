@@ -216,3 +216,14 @@
     opacity: 0.25;
   }
 }
+
+
+/* Crossfade between botanical paintings without shifting their framing. */
+@keyframes pt-art-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pt-art-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
