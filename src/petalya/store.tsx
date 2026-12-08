@@ -134,7 +134,7 @@ function initial(scenario: Scenario) {
   return {
     onboarded: scenario !== 'new',
     step: 'brand' as OnboardingStep,
-    draft: { mode: null as Mode | null },
+    draft: { mode: null as Mode | null, posture: null as PostureId | null },
     tab: 'garden' as 'garden' | 'window',
     stack: [] as Route[],
     plants,
