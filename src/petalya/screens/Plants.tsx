@@ -62,7 +62,7 @@ export function PlantDetail({ id }: { id: string }) {
         </Section>
       )}
 
-      <Section title={t('生命轨迹', 'Life')} className="mt-9">
+      <Section title={t('生长历程', 'Growth journey')} className="mt-9">
         <LifeTrack species={sp} stage={life.stage} round={1} />
         <p className="mt-5 text-[12.5px] font-light leading-[1.8] tracking-[0.05em] text-ink">{t(sp.stages[life.stage].line)}</p>
         <LifeThread progress={life.progress} className="mt-6" />
@@ -393,7 +393,7 @@ export function WindowPlantView({ id }: { id: string }) {
           <figcaption className="mt-1 text-[11.5px] font-light tracking-[0.14em] text-ink-faint">— {name}</figcaption>
         </figure>
       )}
-      <Section title={t('生命轨迹', 'Life')} className="mt-9">
+      <Section title={t('生长历程', 'Growth journey')} className="mt-9">
         <LifeTrack species={sp} stage={life.stage} round={1} />
         <LifeThread progress={life.progress} className="mt-6" />
       </Section>

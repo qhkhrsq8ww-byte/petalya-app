@@ -282,7 +282,7 @@ function BuySelfSheet({ then }: { then?: string }) {
   }
   return (
     <>
-      <Title sub={t('前 2 个种植位永久免费，从第 3 个起按只购买。', 'The first 2 places are free forever; from the 3rd, each is bought once.')}>{t(`添第 ${n} 个种植位`, `Add place ${n}`)}</Title>
+      <Title sub={t('前 2 个种植位永久免费，从第 3 个起，每个种植位单独购买。', 'The first 2 places are free forever; from the 3rd, each is bought once.')}>{t(`添第 ${n} 个种植位`, `Add place ${n}`)}</Title>
       <div className="pt-hair relative flex items-baseline justify-between py-4">
         <span className="text-[14px] font-light tracking-[0.1em] text-ink">{t('一个种植位 · 永久', 'One place · forever')}</span>
         <span className="font-latin text-[20px] text-ink">{t(SLOT_PRICE)}</span>
