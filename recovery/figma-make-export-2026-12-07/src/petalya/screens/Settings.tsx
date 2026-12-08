@@ -59,7 +59,7 @@ export function Privacy() {
         {items.map((x) => (
           <Row key={x.k} label={x.label} right={<Toggle label={x.label} on={s.privacy[x.k]} onChange={(v) => a.patch((p) => ({ privacy: { ...p.privacy, [x.k]: v } }))} />} />
         ))}
-        <Note>{t('健康数据仅在本地处理，仅用于植物状态演算，不上传或公开。分享时，亲友看不到步数、睡眠、心率等具体健康数据或健康记录。', 'Health data is processed locally only for plant-state calculations, never uploaded or made public. People you share with cannot see specific steps, sleep, heart-rate data or health records.')}</Note>
+        <Note>{t('健康数据只在本地处理，用于植物状态演算。分享时只同步植物姿态，不会公开步数、睡眠、心率等具体健康数据或隐私记录。', 'Health data is processed locally for plant-state calculations. Sharing reflects it only through plant posture; specific activity, sleep, heart-rate data and private records are never made public.')}</Note>
       </Section>
     </PaperGround>
   )
@@ -142,7 +142,7 @@ export function Sharing() {
         <Row label={t('待安放邀请', 'Waiting invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
       </Section>
       <div className="px-8 pb-[max(40px,5cqh)] pt-2">
-        <Note>{t('观看者可以通过植物的生长与姿态，感受分享者近期的身心状态，但看不到具体健康数据或隐私记录。分享的人可以随时关窗，观看的人可以随时移除。', 'Viewers can sense the sharer’s recent well-being through the plant’s growth and posture, but never see specific health data or private records. The sharer can close a window, and the viewer can remove it, at any time.')}</Note>
+        <Note>{t('观看者可以通过植物的生长与姿态，感受分享者近期的身心状态，但看不到具体健康数据或隐私记录。分享的人可以随时关窗，观看的人可以随时移除。', 'Viewers can sense the sharer’s recent well-being through the plant’s growth and posture, but never see specific health data or private records. The sharer can close a window, and the viewer can remove it at any time.')}</Note>
       </div>
     </PaperGround>
   )
@@ -153,8 +153,7 @@ export function Settings() {
   const { t } = useT()
   const now = nowOf(s)
   const waiting = s.porch.filter((i) => now < i.arrivedAt + PORCH).length
-  const offset = s.offset
-  return (
+    return (
     <PaperGround>
       <PageHead title={t('设置', 'Settings')} />
       <Section title={t('花园', 'Garden')} className="mt-8">
@@ -176,16 +175,7 @@ export function Settings() {
         <Row label={t('账户', 'Account')} onClick={() => a.push({ name: 'account' })} />
         <Row label={t('生长约定', 'How Petalya grows')} hint={t('犹豫期、种植位、门廊与谢幕', 'Hesitation, places, porch and curtain call')} onClick={() => a.push({ name: 'rules' })} />
       </Section>
-      <Section title={t('演示', 'Demo')} className="mt-10">
-        <Row label="Sunflower Asset Review" hint={t('内部验收 · 正式素材与 App 实际效果', 'Internal review · formal assets and live App rendering')} onClick={() => a.push({ name: 'lab' })} />
-        <Row label={t('初次来访', 'A first visit')} tone="quiet" onClick={() => a.reset('new')} />
-        <Row label={t('刚刚播种（犹豫期）', 'Just sown (hesitation)')} tone="quiet" onClick={() => a.reset('sown')} />
-        <Row label={t('示例花园', 'The sample garden')} tone="quiet" onClick={() => a.reset('returning')} />
-        <DemoClock />
-        <DemoReceive />
-        <Row label={t('窗台显示为空', 'Show an empty window')} tone="quiet" right={<Toggle label="empty" on={s.windowHidden} onChange={(v) => a.patch({ windowHidden: v })} />} />
-        {offset > 0 && <Note>{t(`模拟时间已前进 ${Math.floor(offset / DAY)} 日 ${Math.floor((offset % DAY) / HOUR)} 小时`, `Simulated time +${Math.floor(offset / DAY)}d ${Math.floor((offset % DAY) / HOUR)}h`)}</Note>}
-      </Section>
+
       <p className="mt-auto px-8 pb-[max(36px,4.4cqh)] pt-10 font-latin text-[13px] italic text-ink-faint">Petalya V1.1</p>
     </PaperGround>
   )
