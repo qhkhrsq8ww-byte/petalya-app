@@ -267,7 +267,7 @@ export function WindowSpace() {
     return (
       <EmptyPage
         title={t('窗台', 'Windowsill')}
-        body={t('让关心，有一种安静的表达。邀请亲友将他们的植物送到你的窗台。透过植物的生长与姿态，持续关注他们近期的身心状态。当植物呈现出低落、收敛的姿态时，及时送上一句问候。', 'A quiet way to show you care. Invite the people close to you to place their plants on your windowsill. Follow their recent well-being through each plant’s growth and posture. When a plant appears subdued or withdrawn, send a kind message.')}
+        body={t('让关心，有一种安静的表达。邀请亲友将他们的植物送到你的窗台。透过植物的生长与姿态，持续关注他们近期的身心状态。当植物安静下来时，别忘了送去一句问候。', 'A quiet way to show you care. Invite the people close to you to place their plants on your windowsill. Follow their recent well-being through each plant’s growth and posture. When a plant grows quiet, remember to send a kind note.')}
         corner={corner}
       >
         <div className="mt-10 flex items-center gap-5">
