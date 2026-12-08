@@ -28,7 +28,7 @@ export type Posture = {
 export const POSTURES: Posture[] = [
   { id: 'flourishing', name: '生机', en: 'Flourishing', line: '奋发、丰盈，姿态昂扬，叶片饱满舒展。', lineEn: 'Full and vigorous, held high, with open, full leaves.', breath: 4.6, glow: 0.5, tilt: -1.6, light: 1.2 },
   { id: 'poised', name: '舒展', en: 'Poised', line: '松弛、从容，自在舒展。', lineEn: 'Relaxed, composed and naturally at ease.', breath: 6.6, glow: 0.36, tilt: 0, light: 1 },
-  { id: 'resting', name: '静养', en: 'Resting', line: '姿态略低，叶片收敛，安静休整。', lineEn: 'Held a little lower, with gathered leaves, resting quietly.', breath: 9.4, glow: 0.22, tilt: 2.6, light: 0.88 },
+  { id: 'resting', name: '静养', en: 'Resting', line: '叶片微垂，姿态收敛，安静休整。', lineEn: 'Leaves gently lowered, posture gathered in quiet rest.', breath: 9.4, glow: 0.22, tilt: 2.6, light: 0.88 },
 ]
 
 /** Poised is the everyday state. */
