@@ -3,8 +3,8 @@ import { BOUNDS, CYCLE_DAYS } from '../lifecycle'
 import { useLight } from '../daylight'
 import { useT } from '../i18n'
 import { POSTURES } from '../postures'
-import { Air, InkButton, Mist, Plant, PlantStage, Vignette, Wall } from '../Scene'
-import { SPECIES, type Species } from '../species'
+import { Air, CrossFadePlant, InkButton, Mist, Plant, PlantStage, Vignette, Wall } from '../Scene'
+import { artFor, SPECIES, type Species } from '../species'
 import { useStore, type Mode, type OnboardingStep } from '../store'
 import { Icon, IconButton, PaperGround, PageHead, Row, Section, Toggle } from '../ui'
 import { HEALTH_TYPES, HealthPromises, LangSwitch, ModeChoice, VerticalTitle } from './common'
@@ -106,18 +106,19 @@ function Seed() {
 /* ——— 3 · life rhythm (postures, felt) ——— */
 
 function Rhythm() {
-  const { a } = useStore()
+  const { s, a } = useStore()
   const { t, zh } = useT()
   const d = useLight()
   const sp = SPECIES.sunflower
-  const [i, setI] = useState(1)
+  const [i, setI] = useState(() => { const saved = POSTURES.findIndex((x) => x.id === s.draft.posture); return saved >= 0 ? saved : 1 })
   const p = POSTURES[i]
-  const f = sp.art.frame
+  const previewArt = artFor(sp, 5, p.id) ?? sp.art
+  const f = previewArt.frame
   return (
     <div className="absolute inset-0 overflow-hidden">
       <Wall daylight={d} breath={{ duration: p.breath, high: p.glow }} position="10% 20%" />
       <div className="pt-arrive absolute inset-0">
-        <Plant art={sp.art} daylight={d} h={f.h * 1.45} x={`calc(50cqw + ${f.dx * 2 + 4}cqh)`} y={78} tilt={p.tilt} glow={p.light} swayDuration={p.breath * 1.8} />
+        <CrossFadePlant art={previewArt} daylight={d} h={f.h * 1.45} x={`calc(50cqw + ${f.dx * 2 + 4}cqh)`} y={78} tilt={p.tilt} glow={p.light} swayDuration={p.breath * 1.8} />
       </div>
       <Mist height={18} strength={0.55} />
       <Air daylight={d} />
@@ -142,7 +143,7 @@ function Rhythm() {
               type="button"
               role="radio"
               aria-checked={k === i}
-              onClick={() => setI(k)}
+              onClick={() => { setI(k); a.draft({ posture: POSTURES[k].id }) }}
               className={`relative py-1 text-[14px] font-light tracking-[0.22em] transition-colors duration-1000 [:lang(en)_&]:tracking-[0.02em] ${
                 k === i ? 'text-umber' : 'text-ink-faint hover:text-ink-soft'
               }`}
@@ -238,6 +239,7 @@ function Growth() {
   const { t } = useT()
   const d = useLight()
   const sp = SPECIES.sunflower
+  const posture = s.draft.posture ?? 'poised'
   const [mode, setMode] = useState<Mode | null>(s.draft.mode)
   const [p, setP] = useState(0)
   const raf = useRef(0)
@@ -258,18 +260,20 @@ function Growth() {
   }, [mode])
 
   const bounds = mode ? BOUNDS[mode] : BOUNDS.natural
-  const stage = bounds.reduce((acc, b, i) => (p >= b ? i : acc), 0)
+  const stage = Math.min(sp.stages.length - 1, bounds.reduce((acc, b, i) => (p >= b ? i : acc), 0))
+  const stageArt = artFor(sp, stage, posture) ?? sp.art
+  const postureLabel = POSTURES.find((x) => x.id === posture)!
   const day = mode ? Math.min(CYCLE_DAYS[mode], Math.floor(p * CYCLE_DAYS[mode]) + 1) : 0
 
   return (
     <div className="absolute inset-0 overflow-hidden">
       <Wall daylight={d} position="40% 35%" />
-      <Plant art={sp.art} daylight={d} h={52} x="calc(50cqw + 10cqh)" y={21} swayDuration={14} />
+      <CrossFadePlant duration={700} art={stageArt} daylight={d} h={52} x={`calc(50cqw + ${stageArt.frame.dx}cqh)`} y={21} swayDuration={postureLabel.breath * 1.8} tilt={postureLabel.tilt} glow={postureLabel.light} />
       <Mist height={56} strength={0.9} />
       <Air daylight={d} />
       <Vignette />
       <Back to={s.health.connected ? 'link' : 'rhythm'} />
-      <p className="pointer-events-none absolute right-8 top-[max(108px,12.8cqh)] text-[10px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('图为盛放', 'Pictured: Blooming')}</p>
+      <p className="pointer-events-none absolute right-8 top-[max(108px,12.8cqh)] text-[10px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t(postureLabel.name, postureLabel.en)} · {t('八阶段演示', 'Eight-stage preview')}</p>
 
       <div className="pt-arrive-late absolute left-8 top-[max(112px,13.4cqh)]">
         <VerticalTitle name={t('选择生长模式', 'Choose a growth mode')} lines={[t(sp.name)]} />
@@ -305,7 +309,7 @@ function Growth() {
         <InkButton
           disabled={!mode}
           onClick={() => {
-            a.draft({ mode })
+            a.draft({ mode, posture })
             a.step('meet')
           }}
         >
