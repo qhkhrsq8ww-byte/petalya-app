@@ -43,7 +43,7 @@ function Brand() {
       <LangSwitch className="pt-arrive-late absolute right-[22px] top-[max(52px,6.2cqh)]" />
       <div className="pt-arrive-late absolute left-8 top-[max(96px,11.5cqh)]">
         <p className="mb-3 text-[11px] font-light tracking-[0.24em] text-ink-faint">{t('认识花时', 'About Petalya')}</p>
-        <p className="font-latin text-[42px] italic leading-none tracking-[0.01em] text-ink">花时 · Petalya</p>
+        <p className="font-latin text-[42px] italic leading-none tracking-[0.01em] text-ink">{t('花时 · Petalya', 'Petalya')}</p>
         <p className="mt-4 text-[13px] font-light tracking-[0.32em] text-ink-soft [:lang(en)_&]:tracking-[0.06em]">
           {t('万物有时', 'Your Life. Your Bloom.')}
         </p>
@@ -336,7 +336,6 @@ function Meet() {
       </div>
       <div className="pt-arrive-late absolute bottom-[max(40px,4.8cqh)] left-8 right-8">
         <p className="text-[19px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t(`你好，${sp.name.zh}。`, `Hello, ${sp.name.en.toLowerCase()}.`)}</p>
-        <p className="mt-3 text-[13px] font-light leading-[1.9] tracking-[0.06em] text-ink-soft">{t(sp.intro)}</p>
         <p className="text-[13px] font-light leading-[1.9] tracking-[0.06em] text-ink-soft">{t('从现在开始，它将伴随你的日常，缓缓经历自己的生长。去花园看看它吧。', 'From now on, it will accompany your days, growing at its own gentle pace. Visit it in your garden.')}</p>
         <div className="mt-7">
           <InkButton onClick={a.finishOnboarding}>{t('进入花园', 'Enter the garden')}</InkButton>
