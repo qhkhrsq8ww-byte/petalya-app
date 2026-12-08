@@ -85,7 +85,7 @@ export function PlantDetail({ id }: { id: string }) {
             onClick={() => a.push({ name: 'shares', plant: id })}
           />
         )}
-        <Row label={t('分享此植物（打开一扇窗）', 'Share this plant (open a window)')} hint={t('生成一份只属于一位观看者的邀请', 'Create an invitation for one viewer')} onClick={() => a.sheet({ kind: 'composer', id })} />
+        <Row label={t('赠送植物', 'Gift a plant')} hint={t('生成一份只属于一位观看者的邀请', 'Create an invitation for one viewer')} onClick={() => a.sheet({ kind: 'composer', id })} />
       </Section>
 
       <Section className="mt-6 pb-[max(40px,5cqh)]">
