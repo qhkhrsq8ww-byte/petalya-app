@@ -75,21 +75,22 @@ export default function Home() {
   }
 
   useEffect(() => {
-    if (!showQuietMoment && !detail) return
+    if (!showQuietMoment && !detail && selectedFriend === null) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setShowQuietMoment(false)
         setDetail(null)
         setSelectedFriend(null)
+        setSelectedFriend(null)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [showQuietMoment, detail])
+  }, [showQuietMoment, detail, selectedFriend])
 
   useEffect(() => {
     if (showQuietMoment) quietCloseRef.current?.focus()
-    else if (detail) detailCloseRef.current?.focus()
+    else if (detail || selectedFriend !== null) detailCloseRef.current?.focus()
   }, [showQuietMoment, detail])
 
   const openProfileDetail = (key: string) => {
