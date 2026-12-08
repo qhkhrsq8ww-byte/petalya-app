@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BOUNDS, CYCLE_DAYS, HESITATION } from '../lifecycle'
+import { BOUNDS, CYCLE_DAYS } from '../lifecycle'
 import { useLight } from '../daylight'
 import { useT } from '../i18n'
 import { POSTURES } from '../postures'
@@ -42,6 +42,7 @@ function Brand() {
     <PlantStage art={SPECIES.sunflower.art} daylight={d} posture="poised" mist={52}>
       <LangSwitch className="pt-arrive-late absolute right-[22px] top-[max(52px,6.2cqh)]" />
       <div className="pt-arrive-late absolute left-8 top-[max(96px,11.5cqh)]">
+        <p className="mb-3 text-[11px] font-light tracking-[0.24em] text-ink-faint">{t('认识花时', 'About Petalya')}</p>
         <p className="font-latin text-[42px] italic leading-none tracking-[0.01em] text-ink">花时 · Petalya</p>
         <p className="mt-4 text-[13px] font-light tracking-[0.32em] text-ink-soft [:lang(en)_&]:tracking-[0.06em]">
           {t('万物有时', 'Your Life. Your Bloom.')}
@@ -132,6 +133,7 @@ function Rhythm() {
         <p className="mt-2 text-[12.5px] font-light tracking-[0.14em] text-ink-soft [:lang(en)_&]:tracking-normal">
           {t('只作映照，不作评判；观察你的身心状态。', 'A reflection, never a judgement — a way to observe your well-being.')}
         </p>
+        <p className="mt-3 max-w-[88%] text-[12px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('接入健康数据后，花时会综合观察连续多日的睡眠、活动与心率变化，让植物的生长速度与姿态映照你的身心状态。', 'When health data is connected, Petalya observes sleep, activity and heart-rate trends over several days, allowing the plant’s growth and posture to reflect your well-being.')}</p>
 
         <div className="mt-[max(30px,4.2cqh)] flex gap-7" role="radiogroup" aria-label={t('三种植物姿态', 'Three plant postures')}>
           {POSTURES.map((x, k) => (
@@ -325,15 +327,12 @@ function Meet() {
         {t('它将从种子萌发开始', 'It begins at Germination')}
       </p>
       <div className="pt-arrive-late absolute left-8 top-[max(112px,13.4cqh)]">
-        <VerticalTitle name={t(sp.name)} lines={[t('初次见面', 'First meeting')]} />
+        <VerticalTitle name={t(sp.name)} lines={[t('初次相遇', 'First encounter')]} />
       </div>
       <div className="pt-arrive-late absolute bottom-[max(40px,4.8cqh)] left-8 right-8">
         <p className="text-[19px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t(`你好，${sp.name.zh}。`, `Hello, ${sp.name.en.toLowerCase()}.`)}</p>
         <p className="mt-3 text-[13px] font-light leading-[1.9] tracking-[0.06em] text-ink-soft">{t(sp.intro)}</p>
         <p className="text-[13px] font-light leading-[1.9] tracking-[0.06em] text-ink-soft">{t('从现在开始，它将伴随你的日常，缓缓经历自己的生长。去花园看看它吧。', 'From now on, it will accompany your days, growing at its own gentle pace. Visit it in your garden.')}</p>
-        <p className="mt-4 border-l border-umber/30 pl-3 text-[11.5px] font-light leading-[1.8] tracking-[0.05em] text-ink-faint">
-          
-        </p>
         <div className="mt-7">
           <InkButton onClick={a.finishOnboarding}>{t('进入花园', 'Enter the garden')}</InkButton>
         </div>
