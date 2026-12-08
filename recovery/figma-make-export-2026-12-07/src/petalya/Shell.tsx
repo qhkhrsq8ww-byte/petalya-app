@@ -92,7 +92,9 @@ export function Petalya() {
   return (
     <DaylightContext.Provider value={daylight}>
       <div lang={lang === 'zh' ? 'zh-CN' : 'en'} className="relative h-full w-full overflow-hidden bg-paper font-serif text-ink [container-type:size]">
-        {review ? (\n          <Lab />\n        ) : !s.onboarded ? (
+        {review ? (
+          <Lab />
+        ) : !s.onboarded ? (
           <Onboarding />
         ) : (
           <>
