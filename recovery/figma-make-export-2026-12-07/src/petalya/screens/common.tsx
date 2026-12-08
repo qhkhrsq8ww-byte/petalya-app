@@ -224,6 +224,7 @@ export function LangSwitch({ className = '' }: { className?: string }) {
 }
 
 const PROMISES: Text[] = [
+  { zh: '所有健康数据仅在本地处理，仅用于植物状态演算，绝不上传或公开。', en: 'All health data is processed locally, used only to calculate plant states, and never uploaded or made public.' },
   { zh: '只映照为三种生命姿态：生机、舒展、静养。', en: 'It is only reflected as one of three postures: Flourishing, Poised, Resting.' },
   { zh: '不会让植物跳过、倒退或重置生命阶段。', en: 'It never makes a plant skip, reverse or restart a stage.' },
   { zh: '不呈现分数，也不作任何诊断。', en: 'No scores, and never a diagnosis.' },
@@ -245,9 +246,9 @@ export function HealthPromises({ className = '' }: { className?: string }) {
 }
 
 export const HEALTH_TYPES: { id: 'activity' | 'sleep' | 'heart'; name: Text; hint: Text }[] = [
-  { id: 'activity', name: { zh: '活动', en: 'Activity' }, hint: { zh: '步数与日常走动', en: 'Steps and daily movement' } },
-  { id: 'sleep', name: { zh: '睡眠', en: 'Sleep' }, hint: { zh: '入睡与醒来的时间', en: 'When you fall asleep and wake' } },
-  { id: 'heart', name: { zh: '心率节律', en: 'Heart rhythm' }, hint: { zh: '静息时的节律变化', en: 'How your resting rhythm changes' } },
+  { id: 'activity', name: { zh: '步数', en: 'Steps' }, hint: { zh: '了解日常活动量', en: 'Daily activity level' } },
+  { id: 'sleep', name: { zh: '睡眠时间', en: 'Sleep duration' }, hint: { zh: '了解每日睡眠时长', en: 'How long you sleep each day' } },
+  { id: 'heart', name: { zh: '心率', en: 'Heart rate' }, hint: { zh: '观察静息心率的变化', en: 'Changes in resting heart rate' } },
 ]
 
 export const modeName = (m: Mode): Text => (m === 'virtual' ? { zh: '虚拟模式', en: 'Virtual' } : { zh: '自然模式', en: 'Natural' })
