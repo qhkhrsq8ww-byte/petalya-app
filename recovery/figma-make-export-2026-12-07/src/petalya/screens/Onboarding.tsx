@@ -45,7 +45,10 @@ function Brand() {
         <p className="mb-3 text-[11px] font-light tracking-[0.24em] text-ink-faint">{t('认识花时', 'About Petalya')}</p>
         <p className="font-latin text-[42px] italic leading-none tracking-[0.01em] text-ink">{t('花时 · Petalya', 'Petalya')}</p>
         <p className="mt-4 text-[13px] font-light tracking-[0.32em] text-ink-soft [:lang(en)_&]:tracking-[0.06em]">
-          {t('万物有时', 'Your Life. Your Bloom.')}
+          万物有时
+        </p>
+        <p className="mt-2 font-latin text-[11px] italic tracking-[0.12em] text-ink-faint">
+          Your Life. Your Bloom.
         </p>
         <p className="mt-5 max-w-[270px] text-[12px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">
           {t('植物会持续生长，接入你的健康数据后，会随你的身心状态呈现不同姿态。不需要浇水、施肥或打卡。让它自然生长，偶尔看看它的变化。', 'Your plant keeps growing and, when connected to your health data, reflects changes in your well-being through its posture. No watering, feeding or check-ins. Let it grow naturally, and visit from time to time.')}
@@ -85,7 +88,7 @@ function Seed() {
       <Back to="brand" />
       <p className="pointer-events-none absolute right-8 top-[max(64px,7.6cqh)] text-[10px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('图为盛放', 'Pictured: Blooming')}</p>
       <div className="pointer-events-none absolute left-8 right-8 top-[max(108px,12.8cqh)]">
-        <h1 className="text-[22px] font-light tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('选择本命植物', 'Choose your plant')}</h1>
+        <h1 className="text-[22px] font-light tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('选择你的本命植物', 'Choose your plant')}</h1>
         <p className="mt-2 text-[12px] font-light tracking-[0.12em] text-ink-soft [:lang(en)_&]:tracking-normal">{t('从你喜欢的植物开始，关注自己的身心状态。', 'Begin with a plant you love, and pay attention to your own well-being.')}</p>
       </div>
       <div className="absolute bottom-[max(40px,4.8cqh)] left-8 right-8">
