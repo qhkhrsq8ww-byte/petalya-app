@@ -17,14 +17,14 @@ export function Health() {
   return (
     <PaperGround>
       <PageHead
-        title={t('健康链接', 'Health link')}
-        sub={h.connected && h.since ? t(`自${formatDate(h.since, lang)}起已链接`, `Linked since ${formatDate(h.since, lang)}`) : t('尚未链接，植物循自己的节律生长。', 'Not linked — your plants keep their own rhythm.')}
+        title={t('演示健康链接', 'Demo health link')}
+        sub={h.connected && h.since ? t(`演示链接 · 自${formatDate(h.since, lang)}起`, `Demo link · since ${formatDate(h.since, lang)}`) : t('演示状态：尚未链接，植物继续自然生长。', 'Demo status: not linked — your plants continue to grow naturally.')}
       />
-      <Section title={t('读取的数据', 'Data read')} className="mt-8">
+      <Section title={t('演示授权项目', 'Demo permission settings')} className="mt-8">
         {HEALTH_TYPES.map((x) => (
           <Row key={x.id} label={t(x.name)} hint={t(x.hint)} right={<Toggle label={t(x.name)} on={h.types[x.id]} onChange={(v) => a.setHealthType(x.id, v)} />} />
         ))}
-        <Note>{h.connected ? t('关闭某一项后，将不再读取它。', 'Turn one off and it will no longer be read.') : t('授权时只会读取开启的项目。', 'Only the items turned on will be read when you allow access.')}</Note>
+        <Note>{t('这些开关只改变本地演示状态，不会实际读取或上传健康数据。', 'These toggles only change the local demo state. No health data is actually read or uploaded.')}</Note>
       </Section>
       <Section title={t('我们承诺', 'Our promise')} className="mt-8">
         <HealthPromises />
@@ -32,10 +32,10 @@ export function Health() {
       <div className="mt-auto px-8 pb-[max(40px,5cqh)] pt-10">
         {h.connected ? (
           <button type="button" onClick={() => a.sheet({ kind: 'revoke' })} className="py-2 text-[13px] font-light tracking-[0.24em] text-umber transition duration-700 hover:text-ink [:lang(en)_&]:tracking-[0.04em]">
-            {t('撤销链接', 'Revoke access')}
+            {t('撤销演示链接', 'Revoke demo link')}
           </button>
         ) : (
-          <InkButton onClick={() => a.sheet({ kind: 'permission' })}>{t('建立链接', 'Link health data')}</InkButton>
+          <InkButton onClick={() => a.sheet({ kind: 'permission' })}>{t('模拟建立身心连接', 'Simulate mind-body connection')}</InkButton>
         )}
       </div>
     </PaperGround>
@@ -46,8 +46,8 @@ export function Privacy() {
   const { s, a } = useStore()
   const { t } = useT()
   const items = [
-    { k: 'stage' as const, label: t('生命阶段', 'Life stage') },
-    { k: 'posture' as const, label: t('生命姿态', 'Posture') },
+    { k: 'stage' as const, label: t('生长阶段', 'Growth stage') },
+    { k: 'posture' as const, label: t('植物姿态', 'Plant posture') },
     { k: 'days' as const, label: t('相伴天数', 'Days together') },
     { k: 'notes' as const, label: t('附言', 'Notes') },
   ]
@@ -59,7 +59,7 @@ export function Privacy() {
         {items.map((x) => (
           <Row key={x.k} label={x.label} right={<Toggle label={x.label} on={s.privacy[x.k]} onChange={(v) => a.patch((p) => ({ privacy: { ...p.privacy, [x.k]: v } }))} />} />
         ))}
-        <Note>{t('健康数据本身从不分享给任何人；观看者至多看到姿态的名字。', 'Your health data is never shared with anyone; viewers see at most the name of a posture.')}</Note>
+        <Note>{t('健康数据只在本地处理，用于植物状态演算。分享时只同步植物姿态，不会公开步数、睡眠、心率等具体健康数据或隐私记录。', 'Health data is processed locally for plant-state calculations. Sharing reflects it only through plant posture; specific activity, sleep, heart-rate data and private records are never made public.')}</Note>
       </Section>
     </PaperGround>
   )
@@ -110,7 +110,10 @@ export function Sharing() {
   const waiting = s.porch.filter((i) => now < i.arrivedAt + PORCH).length
   return (
     <PaperGround>
-      <PageHead title={t('分享与窗台', 'Sharing & window')} sub={t('没有好友列表。每次分享，都是为一株植物打开的一扇独立的窗。', 'No friend lists. Each share is one window, opened onto one plant.')} />
+      <PageHead title={t('分享与窗台', 'Sharing & window')} sub={t('让关心，有一种安静的表达。', 'A quiet way to show you care.')} />
+      <Section className="mt-4">
+        <Note>{t('窗台支持独立的单向分享。主人的睡眠、活动与心率趋势只转化为植物姿态，不同步具体健康数据或健康记录。生长阶段、相伴天数和附言是否展示，由分享者自行选择。', 'Windowsill supports independent, one-way sharing. The owner’s sleep, activity and heart-rate trends are reflected only through plant posture; specific health data and health records are never shared. The sharer chooses whether to show the growth stage, days together and a personal note.')}</Note>
+      </Section>
       <Section title={t('我打开的窗', 'Windows I opened')} className="mt-8">
         {s.plants.map((p) => (
           <Row
@@ -139,7 +142,7 @@ export function Sharing() {
         <Row label={t('待安放邀请', 'Waiting invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
       </Section>
       <div className="px-8 pb-[max(40px,5cqh)] pt-2">
-        <Note>{t('观看者只能看到生长阶段与生命姿态，看不到任何健康数据。分享的人可以随时关窗，观看的人可以随时移除。', 'Viewers see only stage and posture — never health data. The sharer can close a window, and the viewer can remove it, at any time.')}</Note>
+        <Note>{t('观看者可以通过植物的生长与姿态，感受分享者近期的身心状态，但看不到具体健康数据或隐私记录。分享的人可以随时关窗，观看的人可以随时移除。', 'Viewers can sense the sharer’s recent well-being through the plant’s growth and posture, but never see specific health data or private records. The sharer can close a window, and the viewer can remove it at any time.')}</Note>
       </div>
     </PaperGround>
   )
@@ -150,8 +153,7 @@ export function Settings() {
   const { t } = useT()
   const now = nowOf(s)
   const waiting = s.porch.filter((i) => now < i.arrivedAt + PORCH).length
-  const offset = s.offset
-  return (
+    return (
     <PaperGround>
       <PageHead title={t('设置', 'Settings')} />
       <Section title={t('花园', 'Garden')} className="mt-8">
@@ -173,16 +175,7 @@ export function Settings() {
         <Row label={t('账户', 'Account')} onClick={() => a.push({ name: 'account' })} />
         <Row label={t('生长约定', 'How Petalya grows')} hint={t('犹豫期、种植位、门廊与谢幕', 'Hesitation, places, porch and curtain call')} onClick={() => a.push({ name: 'rules' })} />
       </Section>
-      <Section title={t('演示', 'Demo')} className="mt-10">
-        <Row label="Sunflower Asset Review" hint={t('内部验收 · 正式素材与 App 实际效果', 'Internal review · formal assets and live App rendering')} onClick={() => a.push({ name: 'lab' })} />
-        <Row label={t('初次来访', 'A first visit')} tone="quiet" onClick={() => a.reset('new')} />
-        <Row label={t('刚刚播种（犹豫期）', 'Just sown (hesitation)')} tone="quiet" onClick={() => a.reset('sown')} />
-        <Row label={t('示例花园', 'The sample garden')} tone="quiet" onClick={() => a.reset('returning')} />
-        <DemoClock />
-        <DemoReceive />
-        <Row label={t('窗台显示为空', 'Show an empty window')} tone="quiet" right={<Toggle label="empty" on={s.windowHidden} onChange={(v) => a.patch({ windowHidden: v })} />} />
-        {offset > 0 && <Note>{t(`模拟时间已前进 ${Math.floor(offset / DAY)} 日 ${Math.floor((offset % DAY) / HOUR)} 小时`, `Simulated time +${Math.floor(offset / DAY)}d ${Math.floor((offset % DAY) / HOUR)}h`)}</Note>}
-      </Section>
+
       <p className="mt-auto px-8 pb-[max(36px,4.4cqh)] pt-10 font-latin text-[13px] italic text-ink-faint">Petalya V1.1</p>
     </PaperGround>
   )
@@ -257,7 +250,7 @@ export function Rules() {
     { h: t('谢幕', 'Curtain call'), b: t('窗台上的植物自然完成后，定格停留 48 小时，然后自动离开，空出种植位；也可以提前释放。', 'When a watched plant completes, it stays still for 48 hours, then leaves by itself and frees the place — or free it sooner.') },
     { h: t('生命档案', 'Life archive'), b: t('每一株植物的档案永久保留，不占用种植位。', 'Every plant’s archive is kept forever and uses no place.') },
     { h: t('一株一窗', 'One plant, one window'), b: t('没有好友关系。每次分享都为当前这株植物生成一个独立的一次性邀请；植物仍属于主人，观看者只读。', 'No friends system. Each share creates one independent, one-off invitation for that plant; the plant stays its owner’s and the viewer only watches.') },
-    { h: t('关窗', 'Closing the window'), b: t('双向平等：分享的人可以随时关闭某扇窗，观看的人可以随时移除。', 'Equal both ways: the sharer may close any window, and the viewer may remove it, at any time.') },
+    { h: t('关窗', 'Closing the window'), b: t('各自可控：分享的人可以随时关闭某扇窗，观看的人可以随时移除。', 'Each side stays in control: the sharer may close a window, and the viewer may remove it at any time.') },
     { h: t('健康数据', 'Health data'), b: t('由你主动授权，可跳过、管理或撤销；只映照为姿态，不让植物跳过、倒退或重置阶段，也不呈现分数或诊断。', 'Only with your permission; skip, manage or revoke it any time. It is only reflected as posture — never skipping, reversing or restarting a stage, never a score or diagnosis.') },
   ]
   return (

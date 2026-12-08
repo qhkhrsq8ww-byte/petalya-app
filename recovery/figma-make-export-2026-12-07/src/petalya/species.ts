@@ -1,5 +1,6 @@
 import { asset, SUNFLOWER_ASSET_FILES } from './assets'
 import type { Text } from './i18n'
+import type { PostureId } from './postures'
 
 export type SpeciesId = 'sunflower' | 'cosmos' | 'ginkgo' | 'rose'
 
@@ -33,6 +34,7 @@ export type Species = {
   latin: string
   art: Art
   cycle: CycleKind
+  /** Eight visual milestones shown by the UI; distinct from the six logical Stage_IDs. */
   stages: Stage[]
   /**
    * Artwork per lifecycle stage, when a species has stage-specific art.
@@ -40,6 +42,8 @@ export type Species = {
    * such — another stage's picture is never borrowed.
    */
   stageArt?: Partial<Record<number, Art>>
+  /** Approved posture-specific artwork; currently only the sunflower's Blooming stage has all three states. */
+  postureArt?: Partial<Record<PostureId, Partial<Record<number, Art>>>>
   /** for repeat bloomers: after this stage, the plant returns to `loopTo` for another flush */
   loop?: { from: number; to: number }
   /** example cycle lengths. Only the sunflower has confirmed numbers. */
@@ -102,6 +106,12 @@ const SUNFLOWER_STAGES: Record<number, Art> = {
 /** The approved sunflower painting: it depicts the Blooming stage. */
 const SUNFLOWER_BLOOM = SUNFLOWER_STAGES[5]
 
+const SUNFLOWER_BLOOM_POSTURES: Record<PostureId, Art> = {
+  flourishing: { ...SUNFLOWER_BLOOM, cutout: '/art/sunflower/living-states/sunflower-06-flourishing.png' },
+  poised: { ...SUNFLOWER_BLOOM, cutout: '/art/sunflower/living-states/sunflower-06-poised.png' },
+  resting: { ...SUNFLOWER_BLOOM, cutout: '/art/sunflower/living-states/sunflower-06-resting.png' },
+}
+
 export const SPECIES: Record<SpeciesId, Species> = {
   sunflower: {
     id: 'sunflower',
@@ -113,15 +123,16 @@ export const SPECIES: Record<SpeciesId, Species> = {
     stages: [
       s('germination', '种子萌发', 'Germination', '种子吸水膨胀，种皮裂开，胚根出现。', 'The seed swells with water, its coat splits, the first root appears.'),
       s('emergence', '出土展叶', 'Emergence', '嫩芽破土，子叶展开，幼苗建立。', 'The shoot breaks ground, seed leaves open, a seedling takes hold.'),
-      s('leaves', '真叶生长', 'Leaf Development', '真叶渐次出现、增多、展开，植株逐渐丰满。', 'True leaves appear, multiply and unfold; the plant fills out.'),
-      s('stem', '茎秆伸长', 'Stem Elongation', '茎秆明显长高，叶片持续生长，主体结构成形。', 'The stem rises, leaves keep growing, the plant takes its shape.'),
-      s('bud', '花蕾形成', 'Bud Formation', '顶端花序出现，花蕾渐大，外围花瓣开始显现。', 'A flower head forms at the top; the bud swells and outer petals begin to show.'),
-      s('bloom', '盛放', 'Blooming', '花蕾打开，花瓣展开，花盘完整盛放。', 'The bud opens, petals spread, the head in full bloom.'),
-      s('seed', '结籽', 'Seed Development', '花瓣渐渐凋谢，花盘内的种子形成并充实。', 'Petals fade; seeds form and fill within the head.'),
+      s('leaf-development', '真叶生长', 'Leaf Development', '真叶渐次出现、增多、展开，植株逐渐丰满。', 'True leaves appear, multiply and unfold; the plant fills out.'),
+      s('stem-elongation', '茎秆伸长', 'Stem Elongation', '茎秆明显长高，叶片持续生长，主体结构成形。', 'The stem rises, leaves keep growing, the plant takes its shape.'),
+      s('bud-formation', '花蕾形成', 'Bud Formation', '顶端花序出现，花蕾渐大，外围花瓣开始显现。', 'A flower head forms at the top; the bud swells and outer petals begin to show.'),
+      s('blooming', '盛放', 'Blooming', '花蕾打开，花瓣展开，花盘完整盛放。', 'The bud opens, petals spread, the head in full bloom.'),
+      s('seed-development', '结籽', 'Seed Development', '花瓣渐渐凋谢，花盘内的种子形成并充实。', 'Petals fade; seeds form and fill within the head.'),
       s('maturation', '成熟', 'Maturation', '种子成熟，花盘与苞片转黄变褐，植株自然衰老。', 'Seeds ripen; head and bracts turn yellow, then brown, as the plant ages naturally.'),
     ],
     /* eight final approved stages · Poised */
     stageArt: SUNFLOWER_STAGES,
+    postureArt: { flourishing: { 5: SUNFLOWER_BLOOM_POSTURES.flourishing }, poised: { 5: SUNFLOWER_BLOOM_POSTURES.poised }, resting: { 5: SUNFLOWER_BLOOM_POSTURES.resting } },
     days: { virtual: 35, natural: 85 },
     /* the side bud inside the Blooming painting — a close-up only, not a whole-plant Bud Formation picture */
     details: { 4: { x: 0.3, y: 0.29, zoom: 3.4 } },
@@ -231,8 +242,8 @@ export const CYCLE_TEXT: Record<CycleKind, Text> = {
 }
 
 export const stageCountText = (sp: Species): Text => ({
-  zh: `${['', '', '', '', '四', '五', '六', '七', '八'][sp.stages.length] ?? sp.stages.length}个阶段`,
-  en: `${sp.stages.length} stages`,
+  zh: `${['', '', '', '', '四', '五', '六', '七', '八'][sp.stages.length] ?? sp.stages.length}个视觉阶段`,
+  en: `${sp.stages.length} visual stages`,
 })
 
 /** Day counts exist only where they are confirmed (the sunflower). */
@@ -247,7 +258,9 @@ export function daysText(sp: Species, mode: 'virtual' | 'natural'): Text | null 
  * The artwork for a species at a stage, or null when that stage has none yet.
  * Species without stage-specific art keep their single artwork (unchanged).
  */
-export function artFor(sp: Species, stage: number): Art | null {
+export function artFor(sp: Species, stage: number, posture: PostureId = 'poised'): Art | null {
+  const postureArt = sp.postureArt?.[posture]?.[stage]
+  if (postureArt) return postureArt
   if (!sp.stageArt) return sp.art
   return sp.stageArt[stage] ?? null
 }

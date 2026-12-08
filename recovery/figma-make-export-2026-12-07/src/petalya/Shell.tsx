@@ -51,8 +51,6 @@ function RouteView({ route }: { route: Route }) {
       return <Account />
     case 'rules':
       return <Rules />
-    case 'lab':
-      return <Lab />
   }
 }
 
@@ -77,6 +75,8 @@ export function Petalya() {
   const { s, a, lang } = useStore()
   const daylight = useDaylight()
   const top = s.stack[s.stack.length - 1]
+  /** Internal artwork review route; never exposed in product navigation. */
+  const review = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('review')
   useLifeEvents()
 
   useEffect(() => {
@@ -92,7 +92,9 @@ export function Petalya() {
   return (
     <DaylightContext.Provider value={daylight}>
       <div lang={lang === 'zh' ? 'zh-CN' : 'en'} className="relative h-full w-full overflow-hidden bg-paper font-serif text-ink [container-type:size]">
-        {!s.onboarded ? (
+        {review ? (
+          <Lab />
+        ) : !s.onboarded ? (
           <Onboarding />
         ) : (
           <>
@@ -165,9 +167,9 @@ function MomentView() {
             <VerticalTitle name={t('自然完成', 'Complete')} lines={[t(sp.name), t(dayText(stageOf(plant, now) >= 0 ? Math.round((completedAt(plant) - plant.sownAt) / 86400000) : 0))]} />
           </div>
           <div className={`absolute bottom-[max(48px,6cqh)] left-8 right-8 transition-opacity duration-500 ${closing ? 'opacity-0' : 'pt-arrive-late'}`}>
-            <p className="text-[18px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('它完整地走过了一生。', 'It has lived its whole life.')}</p>
+            <p className="text-[18px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('这一轮生长，已经完成。', 'This growth cycle is complete.')}</p>
             <p className="mt-3 text-[13px] font-light leading-[1.9] tracking-[0.05em] text-ink-soft">
-              {t('从一粒种子到低头结籽，把整个夏天收进了种子里。它的一生会被完整地收入生命档案，永久保留。', 'From a seed to a bowed head of seeds, it kept the whole summer. Its life will be kept whole in your archive, forever.')}
+              {t('本轮生长记录已保存。', 'The record of this growth cycle has been saved.')}
             </p>
             {plant.shares.some((x) => x.status === 'accepted') && (
               <p className="mt-2 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('在为它打开的窗里，它会定格停留 48 小时再谢幕。', 'In the windows opened onto it, it will stay still for 48 hours before its bow.')}</p>
@@ -179,7 +181,7 @@ function MomentView() {
                   timer.current = window.setTimeout(() => a.archive(plant.id), 1500)
                 }}
               >
-                {t('收入生命档案', 'Keep in the archive')}
+                {t('查看生命档案', 'View life archive')}
               </InkButton>
             </div>
           </div>
@@ -285,7 +287,7 @@ function BuySelfSheet({ then }: { then?: string }) {
   }
   return (
     <>
-      <Title sub={t('前 2 个种植位永久免费，从第 3 个起按只购买。', 'The first 2 places are free forever; from the 3rd, each is bought once.')}>{t(`添第 ${n} 个种植位`, `Add place ${n}`)}</Title>
+      <Title sub={t('前 2 个种植位永久免费，从第 3 个起，每个种植位单独购买。', 'The first 2 places are free forever; from the 3rd, each is bought once.')}>{t(`添第 ${n} 个种植位`, `Add place ${n}`)}</Title>
       <div className="pt-hair relative flex items-baseline justify-between py-4">
         <span className="text-[14px] font-light tracking-[0.1em] text-ink">{t('一个种植位 · 永久', 'One place · forever')}</span>
         <span className="font-latin text-[20px] text-ink">{t(SLOT_PRICE)}</span>
@@ -334,7 +336,7 @@ function ReceiveSheet() {
         </div>
       </div>
       {inv.note && <p className="mt-5 text-[15px] font-light leading-[1.8] tracking-[0.06em] text-ink">“{t(inv.note)}”</p>}
-      <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('你将只读观看它的生长阶段与生命姿态；植物仍属于它的主人。', 'You’ll watch its stage and posture, read-only; the plant stays its owner’s.')}</p>
+      <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('接收后，你可以透过植物的生长与姿态，感受对方近期的身心状态；不会看到具体健康数据，植物仍属于主人。', 'Once accepted, you can sense the owner’s recent well-being through the plant’s growth and posture. You will never see their specific health data; the plant remains theirs.')}</p>
 
       {room ? (
         <>
@@ -467,14 +469,14 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
       const any = Object.values(s.health.types).some(Boolean)
       return (
         <>
-          <Title sub={t('只读取你开启的项目。', 'Only what you turn on is read.')}>{t('建立健康链接', 'Link health data')}</Title>
+          <Title sub={t('演示版只模拟授权状态，不会连接或读取真实健康数据。', 'The demo only simulates permission status; it does not connect to or read real health data.')}>{t('演示健康链接', 'Demo health link')}</Title>
           {HEALTH_TYPES.map((h) => (
             <Row key={h.id} label={t(h.name)} right={<Toggle label={t(h.name)} on={s.health.types[h.id]} onChange={(v) => a.setHealthType(h.id, v)} />} />
           ))}
           <HealthPromises className="mt-5" />
           <Actions>
             <InkButton disabled={!any} onClick={a.connectHealth}>
-              {t('允许读取', 'Allow')}
+              {t('确认演示授权', 'Simulate permission')}
             </InkButton>
             <Quiet onClick={close}>{t('暂不', 'Not now')}</Quiet>
           </Actions>
@@ -484,7 +486,7 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
     case 'revoke':
       return (
         <>
-          <Title sub={t('撤销后不再读取任何健康数据。植物的生命阶段与相伴天数保持不变，姿态回到舒展。', 'No health data will be read. Stages and days stay exactly as they are; postures return to Poised.')}>{t('撤销健康链接？', 'Revoke health access?')}</Title>
+          <Title sub={t('撤销后会清除本地演示链接状态，植物的生命阶段与相伴天数保持不变，姿态回到舒展。', 'This clears the local demo link state. The plant’s stage and days stay unchanged; its posture returns to Poised.')}>{t('撤销演示链接？', 'Revoke demo link?')}</Title>
           <Actions>
             <InkButton onClick={a.revokeHealth}>{t('撤销', 'Revoke')}</InkButton>
             <Quiet onClick={close}>{t('保留', 'Keep')}</Quiet>

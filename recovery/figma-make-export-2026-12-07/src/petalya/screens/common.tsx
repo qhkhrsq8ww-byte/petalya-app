@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useLight } from '../daylight'
-import { dayOf, hesitationLeft, isComplete, lookOf, progressOf, stageOf, type Sown } from '../lifecycle'
+import { dayOf, hesitationLeft, isComplete, logicalStageOf, lookOf, progressOf, visualStageOf, type Sown } from '../lifecycle'
 import { useT, zhNumber, type Text } from '../i18n'
 import { postureById, type PostureId } from '../postures'
 import { Air, ArtDetail, Mist, PlantStage, Vignette, Wall } from '../Scene'
@@ -78,7 +78,12 @@ export function StagePicture({
   children?: ReactNode
 }) {
   const d = useLight()
-  const art = artFor(species, stage)
+  const baseArt = artFor(species, stage)
+  // Only the sixth sunflower visual stage has approved posture-specific PNGs.
+  // All other lifecycle stages keep their own original artwork unchanged.
+  const art = baseArt && species.id === 'sunflower' && stage === 5
+    ? { ...baseArt, cutout: `/art/sunflower/living-states/sunflower-06-${posture}.png`, ink: undefined }
+    : baseArt
   if (art) {
     return (
       <PlantStage art={art} daylight={d} posture={posture} look={lookOf(complete, frozen)} scale={scale} dy={dy} mist={mist} onPlant={onPlant} label={label} arrive={arrive}>
@@ -144,9 +149,9 @@ export function MissingStage({
 }
 
 /** A small square of a plant at a stage — or an honest blank when the stage has no artwork. */
-export function StageThumb({ species, stage, className = '', faded = false }: { species: Species; stage: number; className?: string; faded?: boolean }) {
+export function StageThumb({ species, stage, posture = 'poised', className = '', faded = false }: { species: Species; stage: number; posture?: PostureId; className?: string; faded?: boolean }) {
   const { t } = useT()
-  const art = artFor(species, stage)
+  const art = artFor(species, stage, posture)
   if (art) return <ArtDetail art={art} at={{ ...art.focus, zoom: 1.5 }} className={`${className} ${faded ? 'saturate-[.5] sepia-[.3]' : ''}`} />
   return (
     <div className={`grid place-items-center border border-dashed border-ink/20 bg-paper/60 text-center ${className}`} title={t('画作待补', 'Artwork pending')}>
@@ -224,6 +229,7 @@ export function LangSwitch({ className = '' }: { className?: string }) {
 }
 
 const PROMISES: Text[] = [
+  { zh: '所有健康数据仅在本地处理，仅用于植物状态演算，绝不上传或公开。', en: 'All health data is processed locally, used only to calculate plant states, and never uploaded or made public.' },
   { zh: '只映照为三种生命姿态：生机、舒展、静养。', en: 'It is only reflected as one of three postures: Flourishing, Poised, Resting.' },
   { zh: '不会让植物跳过、倒退或重置生命阶段。', en: 'It never makes a plant skip, reverse or restart a stage.' },
   { zh: '不呈现分数，也不作任何诊断。', en: 'No scores, and never a diagnosis.' },
@@ -245,9 +251,9 @@ export function HealthPromises({ className = '' }: { className?: string }) {
 }
 
 export const HEALTH_TYPES: { id: 'activity' | 'sleep' | 'heart'; name: Text; hint: Text }[] = [
-  { id: 'activity', name: { zh: '活动', en: 'Activity' }, hint: { zh: '步数与日常走动', en: 'Steps and daily movement' } },
-  { id: 'sleep', name: { zh: '睡眠', en: 'Sleep' }, hint: { zh: '入睡与醒来的时间', en: 'When you fall asleep and wake' } },
-  { id: 'heart', name: { zh: '心率节律', en: 'Heart rhythm' }, hint: { zh: '静息时的节律变化', en: 'How your resting rhythm changes' } },
+  { id: 'activity', name: { zh: '步数 · 活动情况', en: 'Steps · Activity' }, hint: { zh: '了解日常活动量，反映身体的活动状态。', en: 'Understand daily activity and reflect how active your body is.' } },
+  { id: 'sleep', name: { zh: '睡眠时间 · 休息情况', en: 'Sleep duration · Rest' }, hint: { zh: '了解睡眠时长，反映身体的休息情况。', en: 'Understand sleep duration and reflect how well your body rests.' } },
+  { id: 'heart', name: { zh: '心率 · 身体状态', en: 'Heart rate · Body state' }, hint: { zh: '结合静息心率等数据，观察身体状态的变化。', en: 'Observe changes in your body using resting heart rate and related data.' } },
 ]
 
 export const modeName = (m: Mode): Text => (m === 'virtual' ? { zh: '虚拟模式', en: 'Virtual' } : { zh: '自然模式', en: 'Natural' })
@@ -298,11 +304,13 @@ export function useLife(g: Sown, frozenAt?: number) {
   const real = useNow()
   // a closed window stops the picture where it was
   const now = frozenAt !== undefined ? Math.min(real, frozenAt) : real
-  const stage = stageOf(g, now)
+  const stage = visualStageOf(g, now)
   const complete = isComplete(g, now)
   return {
     now,
     stage,
+    visualStage: stage,
+    logicalStage: logicalStageOf(g, now),
     complete,
     day: dayOf(g, now),
     progress: progressOf(g, now),

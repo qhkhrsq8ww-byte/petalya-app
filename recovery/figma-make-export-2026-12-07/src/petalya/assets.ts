@@ -1,5 +1,5 @@
 /** Public assets resolved against Vite's base, so deploys under a sub-path still find them. */
-export const asset = (file: string) => `${import.meta.env.BASE_URL}assets/${file}`
+export const asset = (file: string) => `/api/petalya-assets/${encodeURIComponent(file)}`
 
 /** The single formal asset manifest for the sunflower lifecycle, in stage order. */
 export const SUNFLOWER_ASSET_FILES = [

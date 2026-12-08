@@ -62,7 +62,8 @@ export function PlantDetail({ id }: { id: string }) {
         </Section>
       )}
 
-      <Section title={t('生命轨迹', 'Life')} className="mt-9">
+      <Section title={t('向日葵的旅程', 'The sunflower’s journey')} className="mt-9">
+        <p className="mb-4 text-[12.5px] font-light leading-[1.8] tracking-[0.05em] text-ink-soft">{t('看看它此刻的模样，也回望一路以来的身心变化。', 'See how it looks today, and look back on how you have been along the way.')}</p>
         <LifeTrack species={sp} stage={life.stage} round={1} />
         <p className="mt-5 text-[12.5px] font-light leading-[1.8] tracking-[0.05em] text-ink">{t(sp.stages[life.stage].line)}</p>
         <LifeThread progress={life.progress} className="mt-6" />
@@ -74,11 +75,6 @@ export function PlantDetail({ id }: { id: string }) {
 
       <Section title={t('此刻的姿态', 'Posture today')} className="mt-9">
         <PostureLine id={posture} />
-        <Note className="mt-2">
-          {s.health.connected
-            ? t('姿态映照你身体的节律，与生长阶段相互独立，也不是评分。', 'Posture reflects your body’s rhythm. It is separate from the stage, and never a score.')
-            : t('尚未建立链接，它循自己的节律舒展。', 'Not linked — it keeps its own rhythm.')}
-        </Note>
       </Section>
 
       <Section title={t('分享', 'Sharing')} className="mt-9">
@@ -89,7 +85,7 @@ export function PlantDetail({ id }: { id: string }) {
             onClick={() => a.push({ name: 'shares', plant: id })}
           />
         )}
-        <Row label={t('分享此植物（打开一扇窗）', 'Share this plant (open a window)')} hint={t('生成一份只属于一位观看者的邀请', 'Create an invitation for one viewer')} onClick={() => a.sheet({ kind: 'composer', id })} />
+        <Row label={t('赠送植物', 'Gift a plant')} hint={t('生成一份只属于一位观看者的邀请', 'Create an invitation for one viewer')} onClick={() => a.sheet({ kind: 'composer', id })} />
       </Section>
 
       <Section className="mt-6 pb-[max(40px,5cqh)]">
@@ -108,14 +104,14 @@ function weekday(at: number): Text {
   return { zh: '日一二三四五六'[d.getDay()], en: d.toLocaleDateString('en-GB', { weekday: 'narrow' }) }
 }
 
-function Timeline({ species, g, stage, complete }: { species: Species; g: Sown; stage: number; complete: boolean }) {
+function Timeline({ species, g, stage, complete, posture = 'poised' }: { species: Species; g: Sown; stage: number; complete: boolean; posture?: PostureId }) {
   const { t, lang } = useT()
   return (
     <ol className="relative mt-8 px-8">
       <span aria-hidden className="absolute bottom-6 left-[39px] top-2 w-px bg-gradient-to-b from-ink/20 via-ink/15 to-transparent" />
       {species.stages.map((st, i) => {
         const state = complete || i < stage ? 'past' : i === stage ? 'now' : 'later'
-        const art = artFor(species, i)
+        const art = artFor(species, i, posture)
         // a close-up from another stage's painting, labelled as such
         const partial = !art && state !== 'later' ? species.details?.[i] : undefined
         return (
@@ -136,7 +132,7 @@ function Timeline({ species, g, stage, complete }: { species: Species; g: Sown; 
                     <figcaption className="mt-1.5 text-[10px] font-light leading-snug tracking-[0.06em] text-ink-faint">{t('花蕾特写，取自盛放画作；整株画作待补', 'Bud close-up from the Blooming painting; whole-plant artwork pending')}</figcaption>
                   </figure>
                 ) : (
-                  <StageThumb species={species} stage={i} className="mt-3 aspect-square w-[30%] rounded-[2px]" />
+                  <StageThumb species={species} stage={i} posture={posture} className="mt-3 aspect-square w-[30%] rounded-[2px]" />
                 ))}
             </div>
           </li>
@@ -197,7 +193,7 @@ function GrowingArchive({ id }: { id: string }) {
           {t(`${modeName(plant.mode).zh} · 约${zhNumber(CYCLE_DAYS[plant.mode])}日一生`, `${modeName(plant.mode).en} · about ${CYCLE_DAYS[plant.mode]} days in all`)}
         </p>
       </div>
-      <Timeline species={sp} g={plant} stage={life.stage} complete={false} />
+      <Timeline species={sp} g={plant} stage={life.stage} complete={false} posture={postureOf(plant, s.health)} />
       {s.health.connected && (
         <Section title={t('这几日的姿态', 'Postures lately')}>
           <PostureWords postures={week} end={life.now} current />
@@ -212,9 +208,10 @@ function CompletedArchive({ entry }: { entry: ArchiveEntry }) {
   const { t, lang } = useT()
   const sp = SPECIES[entry.species]
   const days = CYCLE_DAYS[entry.mode]
+  const posture = entry.postures[entry.postures.length - 1] ?? 'poised'
   return (
     <PaperGround>
-      <Hero species={sp} stage={sp.stages.length - 1} posture="poised" complete height={46} />
+      <Hero species={sp} stage={sp.stages.length - 1} posture={posture} complete height={46} />
       <div className="relative z-10 -mt-6 px-8">
         <p className="text-[11px] font-light tracking-[0.3em] text-ink-faint [:lang(en)_&]:tracking-[0.06em]">{t('生命档案 · 已自然完成', 'Life archive · completed')}</p>
         <p className="mt-2 text-[24px] font-light tracking-[0.24em] text-ink [:lang(en)_&]:font-latin [:lang(en)_&]:text-[30px] [:lang(en)_&]:italic [:lang(en)_&]:tracking-normal">{t(sp.name)}</p>
@@ -222,7 +219,7 @@ function CompletedArchive({ entry }: { entry: ArchiveEntry }) {
           {formatDate(entry.sownAt, lang)} — {formatDate(entry.completedAt, lang)} · {t(`完整的${zhNumber(days)}日`, `${days} whole days`)} · {t(modeName(entry.mode))}
         </p>
       </div>
-      <Timeline species={sp} g={entry} stage={5} complete />
+      <Timeline species={sp} g={entry} stage={5} complete posture={posture} />
       <Section title={t('最后几日的姿态', 'Its last days')}>
         <PostureWords postures={entry.postures} end={entry.completedAt} />
       </Section>
@@ -248,7 +245,7 @@ export function ArchiveList() {
   const { t, lang } = useT()
   return (
     <PaperGround>
-      <PageHead title={t('生命档案', 'Life archive')} sub={t('永久保留，不占用种植位。', 'Kept forever, using no place.')} />
+      <PageHead title={t('回看植物的生长', 'Look back on its growth')} sub={t('回望这一段与你相伴的时光。', 'Look back on the time you spent together.')} />
       {s.plants.length > 0 && (
         <Section title={t('正在书写', 'Being written')} className="mt-8">
           {s.plants.map((p) => (
@@ -262,7 +259,7 @@ export function ArchiveList() {
             const sp = SPECIES[e.species]
             return (
               <button key={e.id} type="button" onClick={() => a.push({ name: 'archive', id: e.id })} className="pt-hair relative flex w-full items-center gap-5 py-4 text-left transition-opacity duration-500 hover:opacity-75">
-                <StageThumb species={sp} stage={sp.stages.length - 1} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
+                <StageThumb species={sp} stage={sp.stages.length - 1} posture={e.postures[e.postures.length - 1] ?? 'poised'} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.02em]">{t(sp.name)}</span>
                   <span className="mt-1 block text-[11.5px] font-light tracking-[0.06em] text-ink-soft">
@@ -273,7 +270,7 @@ export function ArchiveList() {
             )
           })
         ) : (
-          <Note className="py-4">{t('还没有完成的档案。每一株自然完成的植物，都会在这里留下完整的一生。', 'No completed archives yet. Every plant that completes its life is kept here, whole.')}</Note>
+          <Note className="py-4">{t('这里还没有生长记录。随着植物不断生长，属于它的记录会留在这里。', 'There are no growth records yet. As your plant continues to grow, its story will be kept here.')}</Note>
         )}
       </Section>
     </PaperGround>
@@ -288,7 +285,7 @@ function GrowingRow({ id }: { id: string }) {
   const sp = SPECIES[plant.species]
   return (
     <button type="button" onClick={() => a.push({ name: 'archive', id })} className="pt-hair relative flex w-full items-center gap-5 py-4 text-left transition-opacity duration-500 hover:opacity-75">
-      <StageThumb species={sp} stage={life.stage} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
+      <StageThumb species={sp} stage={life.stage} posture={postureOf(plant, s.health)} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
       <span className="min-w-0 flex-1">
         <span className="block text-[16px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.02em]">{t(sp.name)}</span>
         <span className="mt-1 block text-[11.5px] font-light tracking-[0.06em] text-ink-soft">
@@ -393,7 +390,7 @@ export function WindowPlantView({ id }: { id: string }) {
           <figcaption className="mt-1 text-[11.5px] font-light tracking-[0.14em] text-ink-faint">— {name}</figcaption>
         </figure>
       )}
-      <Section title={t('生命轨迹', 'Life')} className="mt-9">
+      <Section title={t('生长历程', 'Growth journey')} className="mt-9">
         <LifeTrack species={sp} stage={life.stage} round={1} />
         <LifeThread progress={life.progress} className="mt-6" />
       </Section>

@@ -210,7 +210,7 @@ export function Lab() {
           ))}
         </div>
         <p className="mt-4 text-[11px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">
-          {t('绿点：舒展专属画作。黄点：生机 / 静养暂用同阶段的舒展画作，只改变光影与姿势，专属画作待下一轮制作。姿态从不改变阶段与进度。', 'Green: dedicated Poised painting. Ochre: Flourishing / Resting reuse the same stage’s Poised painting with light and carriage only; their own paintings come next round. Posture never changes stage or progress.')}
+          {t('绿点：第 06 阶段的三种姿态均使用正式 PNG。黄点：其余七个阶段暂以本阶段原画叠加姿态光影作预览，不代表三态专属美术已完成。姿态从不改变阶段与进度。', 'Green: all three postures at stage 06 use their approved PNGs. Ochre: the other seven stages are previews using each stage’s own artwork with posture lighting and carriage; dedicated posture artwork is not complete for those stages. Posture never changes stage or progress.')}
         </p>
       </Section>
     </PaperGround>
@@ -232,13 +232,17 @@ function Row3({ i, label, active, onPick, daylight }: { i: number; label: string
           className={`relative aspect-[3/4] overflow-hidden rounded-[3px] [container-type:size] ${active === p.id ? 'ring-1 ring-umber/70' : 'ring-1 ring-ink/8'}`}
         >
           {art ? (
-            <PlantStage art={art} daylight={daylight} posture={p.id} arrive={false} mist={24} />
+            i === 5 ? (
+              <StagePicture species={sp} stage={i} posture={p.id} arrive={false} mist={24} compact />
+            ) : (
+              <PlantStage art={art} daylight={daylight} posture={p.id} arrive={false} mist={24} />
+            )
           ) : (
             <span className="absolute inset-0 grid place-items-center border border-dashed border-ink/15 bg-paper/70">
               <span className="text-[9.5px] font-light tracking-[0.1em] text-umber/80">{t('待补', 'pending')}</span>
             </span>
           )}
-          <span className={`absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full ${art && p.id === 'poised' ? 'bg-[#7d8a5e]' : art ? 'bg-ochre/70' : 'bg-umber/50'}`} />
+          <span className={`absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full ${!art ? 'bg-umber/50' : i === 5 ? 'bg-[#7d8a5e]' : 'bg-ochre/70'}`} />
         </button>
       ))}
     </>

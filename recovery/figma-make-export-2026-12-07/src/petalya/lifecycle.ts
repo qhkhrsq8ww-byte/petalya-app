@@ -1,9 +1,10 @@
 import type { Text } from './i18n'
 
 /**
- * V1.1 frozen rules, expressed as time. Every timed state in the app is
- * derived from these numbers and the moment a seed was sown — nothing is
- * stored as "stage", so health data can never move a plant through its life.
+ * Current visual progression is deterministic and derived from sowing time.
+ * The six logical states are projected separately from eight visual milestones.
+ * A growth-rate modifier may change pace only; it must never skip, reverse,
+ * or reorder lifecycle states.
  */
 export type Mode = 'virtual' | 'natural'
 
@@ -26,16 +27,20 @@ export const SLOT_PRICE: Text = { zh: '¥12', en: '$1.99' }
 export const CYCLE_DAYS: Record<Mode, number> = { virtual: 35, natural: 85 }
 
 /**
- * Where each of the sunflower's eight stages begins, as a share of its life.
+ * Where each of the sunflower's eight visual milestones begins, as a share of its life.
  * Virtual (35 days) passes quickly through germination, early growth and
  * seeding, and lingers in bloom. Natural (85 days) follows a real sunflower:
  *   germination ~5d · emergence ~7d · leaves ~12d · stem ~15d ·
  *   bud ~16d · bloom ~13d · seed ~11d · maturation ~6d
  */
-export const BOUNDS: Record<Mode, number[]> = {
+/** Provisional demo timing for eight visual milestones, not six logical Stage_IDs. */
+export const VISUAL_STAGE_BOUNDS: Record<Mode, number[]> = {
   virtual: [0, 0.03, 0.07, 0.13, 0.21, 0.3, 0.8, 0.92],
   natural: [0, 0.06, 0.14, 0.29, 0.47, 0.65, 0.8, 0.93],
 }
+
+/** Backward-compatible name for existing UI timeline code; these are visual bounds. */
+export const BOUNDS = VISUAL_STAGE_BOUNDS
 
 export type Sown = { sownAt: number; mode: Mode }
 
@@ -44,16 +49,44 @@ export const completedAt = (g: Sown) => g.sownAt + lifespan(g)
 export const progressOf = (g: Sown, now: number) => Math.min(1, Math.max(0, (now - g.sownAt) / lifespan(g)))
 export const isComplete = (g: Sown, now: number) => now >= completedAt(g)
 
-export function stageOf(g: Sown, now: number) {
+export function visualStageOf(g: Sown, now: number) {
   const p = progressOf(g, now)
   let i = 0
-  BOUNDS[g.mode].forEach((b, k) => {
+  VISUAL_STAGE_BOUNDS[g.mode].forEach((b, k) => {
     if (p >= b) i = k
   })
   return i
 }
 
-export const stageStart = (g: Sown, i: number) => g.sownAt + BOUNDS[g.mode][i] * lifespan(g)
+/** Six stable logical lifecycle states, as defined in Petalya V2.3. */
+export const LOGICAL_STAGE_IDS = ['SEED', 'SPROUTING', 'GROWING', 'BUDDING', 'BLOOMING', 'MATURATION'] as const
+export type LogicalStageId = (typeof LOGICAL_STAGE_IDS)[number]
+
+/** Eight visual milestones map onto six logical states; no extra Stage_IDs are created. */
+export const SUNFLOWER_VISUAL_STAGE_TO_LOGICAL: readonly LogicalStageId[] = [
+  'SEED',
+  'SPROUTING',
+  'GROWING',
+  'GROWING',
+  'BUDDING',
+  'BLOOMING',
+  'MATURATION',
+  'MATURATION',
+]
+
+/** Current six-state product lifecycle, projected from the visual milestone timeline. */
+export function logicalStageOf(g: Sown, now: number): LogicalStageId {
+  const logicalStage = SUNFLOWER_VISUAL_STAGE_TO_LOGICAL[visualStageOf(g, now)]
+  if (!logicalStage) throw new Error('Sunflower visual-stage mapping is incomplete')
+  return logicalStage
+}
+
+/** @deprecated Use visualStageOf; the returned number is a visual milestone index. */
+export const stageOf = visualStageOf
+
+export const visualStageStart = (g: Sown, i: number) => g.sownAt + VISUAL_STAGE_BOUNDS[g.mode][i] * lifespan(g)
+/** @deprecated Use visualStageStart. */
+export const stageStart = visualStageStart
 
 export function dayOf(g: Sown, now: number) {
   const end = Math.min(now, completedAt(g))
@@ -62,14 +95,16 @@ export function dayOf(g: Sown, now: number) {
 
 export const hesitationLeft = (g: Sown, now: number) => Math.max(0, g.sownAt + HESITATION - now)
 
-/** Day on which a stage begins and ends (1-based, inclusive), for a mode. */
-export function stageDays(mode: Mode, i: number) {
+/** Day on which a visual milestone begins and ends (1-based, inclusive), for a mode. */
+export function visualStageDays(mode: Mode, i: number) {
   const n = CYCLE_DAYS[mode]
-  const b = BOUNDS[mode]
+  const b = VISUAL_STAGE_BOUNDS[mode]
   const start = Math.floor(b[i] * n) + 1
   const end = i + 1 < b.length ? Math.floor(b[i + 1] * n) : n
   return { start, end: Math.max(start, end) }
 }
+/** @deprecated Use visualStageDays. */
+export const stageDays = visualStageDays
 
 /**
  * How an artwork is held. Stages never transform the picture (no borrowed
