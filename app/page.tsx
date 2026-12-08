@@ -22,9 +22,9 @@ const stageLabels: Record<SunflowerVisualStage, string> = {
 }
 
 const postureLabels: Record<PlantPosture, { zh: string; en: string; note: string }> = {
-  flourishing: { zh: '生机', en: 'Flourishing', note: '舒展向光，生命力正在丰盈' },
-  poised: { zh: '舒展', en: 'Poised', note: '安然生长，保持自己的节奏' },
-  resting: { zh: '静养', en: 'Resting', note: '慢下来，也是一种生命的状态' },
+  flourishing: { zh: '生机', en: 'Flourishing', note: '生命力充沛，姿态昂扬，叶片饱满舒展。' },
+  poised: { zh: '舒展', en: 'Poised', note: '自然、平和、从容。' },
+  resting: { zh: '静养', en: 'Resting', note: '姿态柔和，适度收敛，安静休养。' },
 }
 
 const navItems = [
@@ -139,12 +139,12 @@ export default function Home() {
                     <div className="artwork-pending">
                       <Flower2 size={28} strokeWidth={1} />
                       <span>BOTANICAL ARTWORK</span>
-                      <small>正式透明素材待入库</small>
+                      <small>原画暂时无法显示</small>
                     </div>
                   )}
                   <span className="artwork-caption">HELIANTHUS ANNUUS</span>
                   {stage !== 'blooming' && (
-                    <span className="artwork-stage-note">阶段原画持续完善中 · 当前展示盛放阶段姿态预览</span>
+                    <span className="artwork-stage-note">当前为盛放阶段姿态预览</span>
                   )}
                 </div>
                 <div className="garden-card-bottom">
@@ -212,8 +212,8 @@ export default function Home() {
               <p className="subheading">看见彼此的植物，也尊重彼此的节律。</p>
               <div className="empty-journal">
                 <Heart size={26} strokeWidth={1.2} />
-                <h2>让连接自然发生</h2>
-                <p>在这里，你可以看看朋友的植物。每一株植物都有自己的时间，不比较，也不打扰。</p>
+                <h2>窗台还空着</h2>
+                <p>当有人为你打开一扇窗，他们的植物会出现在这里。你可以安静地看见它，不必照料，也不打扰它的生长。</p>
               </div>
             </section>
           )}
