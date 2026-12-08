@@ -19,7 +19,7 @@ function useWide() {
   return wide
 }
 
-export default const LANG_STORAGE_KEY = 'petalya.demo.language.v1'
+const LANG_STORAGE_KEY = 'petalya.demo.language.v1'
 
 function App() {
   const wide = useWide()
@@ -62,3 +62,5 @@ function App() {
     </LangContext.Provider>
   )
 }
+
+export default App
