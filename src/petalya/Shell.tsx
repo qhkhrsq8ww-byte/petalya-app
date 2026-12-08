@@ -7,7 +7,6 @@ import { SPECIES } from './species'
 import { capacityOf, hasRoom, nowOf, postureOf, usedOf, useStore, type Mode, type Route, type Sheet } from './store'
 import { Row, SheetFrame, TabBar, Toggle } from './ui'
 import { HEALTH_TYPES, HealthPromises, ModeChoice, StagePicture, StageThumb, VerticalTitle } from './screens/common'
-import { Lab } from './screens/Lab'
 import { Onboarding } from './screens/Onboarding'
 import { ArchiveList, ArchiveView, PlantDetail, PlantsList, Sit, WindowPlantView } from './screens/Plants'
 import { Composer, Delivery, Shares } from './screens/Share'
@@ -51,8 +50,6 @@ function RouteView({ route }: { route: Route }) {
       return <Account />
     case 'rules':
       return <Rules />
-    case 'lab':
-      return <Lab />
   }
 }
 
