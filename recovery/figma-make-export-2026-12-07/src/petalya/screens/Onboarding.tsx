@@ -44,18 +44,18 @@ function Brand() {
       <div className="pt-arrive-late absolute left-8 top-[max(96px,11.5cqh)]">
         <p className="font-latin text-[46px] italic leading-none tracking-[0.01em] text-ink">Petalya</p>
         <p className="mt-4 text-[13px] font-light tracking-[0.32em] text-ink-soft [:lang(en)_&]:tracking-[0.06em]">
-          {t('一座安静的植物园', 'A quiet garden of living plants')}
+          {t('万物有时', 'Your Life. Your Bloom.')}
         </p>
       </div>
       <div className="pt-arrive-late absolute bottom-[max(44px,5.4cqh)] left-8 right-8">
         <dl className="mb-9 space-y-3 text-[12.5px] font-light tracking-[0.08em] text-ink-soft [:lang(en)_&]:tracking-normal">
           <div className="flex gap-4">
             <dt className="w-[4.5em] shrink-0 text-ink">{t('花园', 'Garden')}</dt>
-            <dd>{t('陪伴自己的植物', 'Keep company with your own plants')}</dd>
+            <dd>{t('看看植物一路以来的生长变化', 'Follow your plant’s growth over time')}</dd>
           </div>
           <div className="flex gap-4">
             <dt className="w-[4.5em] shrink-0 text-ink">{t('窗台', 'Window')}</dt>
-            <dd>{t('观看别人为你打开的一扇窗', 'Watch through windows others open for you')}</dd>
+            <dd>{t('关注亲友的身心状态', 'Stay close to the well-being of loved ones')}</dd>
           </div>
         </dl>
         <div className="flex items-end justify-between">
@@ -81,8 +81,8 @@ function Seed() {
       <Back to="brand" />
       <p className="pointer-events-none absolute right-8 top-[max(64px,7.6cqh)] text-[10px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('图为盛放', 'Pictured: Blooming')}</p>
       <div className="pointer-events-none absolute left-8 right-8 top-[max(108px,12.8cqh)]">
-        <h1 className="text-[22px] font-light tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('第一粒种子', 'Your first seed')}</h1>
-        <p className="mt-2 text-[12px] font-light tracking-[0.12em] text-ink-soft [:lang(en)_&]:tracking-normal">{t('这一季，花园先为向日葵敞开。', 'This season, the garden opens with the sunflower.')}</p>
+        <h1 className="text-[22px] font-light tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('选择本命植物', 'Choose your plant')}</h1>
+        <p className="mt-2 text-[12px] font-light tracking-[0.12em] text-ink-soft [:lang(en)_&]:tracking-normal">{t('从你喜欢的植物开始，开启一段与它相伴的时光。', 'Begin with a plant you love, and spend time growing alongside it.')}</p>
       </div>
       <div className="absolute bottom-[max(40px,4.8cqh)] left-8 right-8">
         <p className="flex items-baseline gap-3">
@@ -92,7 +92,7 @@ function Seed() {
         <p className="mt-2 text-[13px] font-light tracking-[0.06em] text-ink-soft">{t(sp.intro)}</p>
         <p className="mt-1 text-[11px] font-light leading-[1.8] tracking-[0.1em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">{sp.stages.map((x) => t(x.name)).join(' · ')}</p>
         <div className="mt-6">
-          <InkButton onClick={() => a.step('rhythm')}>{t('与向日葵相伴', 'Keep a sunflower')}</InkButton>
+          <InkButton onClick={() => a.step('rhythm')}>{t('选择这株植物', 'Choose this plant')}</InkButton>
         </div>
       </div>
     </PlantStage>
@@ -122,23 +122,15 @@ function Rhythm() {
       <p className="pointer-events-none absolute right-8 top-[max(64px,7.6cqh)] text-[10px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('图为盛放 · 姿态预览', 'Pictured: Blooming · posture preview')}</p>
 
       <div className="pt-arrive-late absolute left-8 right-8 top-[max(112px,13.4cqh)]">
-        <h1 className="text-[28px] font-light leading-none tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('生命节律', 'Life rhythm')}</h1>
+        <h1 className="text-[28px] font-light leading-none tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('植物的三种姿态', 'Three plant postures')}</h1>
         <p className="mt-[max(24px,3.2cqh)] text-[15px] font-light leading-[2.1] tracking-[0.06em] text-ink [:lang(en)_&]:tracking-normal">
-          {zh ? (
-            <>
-              身体的节律，
-              <br />
-              映照为植物的生命姿态。
-            </>
-          ) : (
-            'The rhythm of your body, reflected in how your plant holds itself.'
-          )}
+          {t('同一株植物，也有不同的姿态。', 'One plant can take on different postures.')}
         </p>
         <p className="mt-2 text-[12.5px] font-light tracking-[0.14em] text-ink-soft [:lang(en)_&]:tracking-normal">
           {t('只作映照，不作评判；也不改变它的生长阶段。', 'A reflection, never a judgement — and it never changes the stage.')}
         </p>
 
-        <div className="mt-[max(30px,4.2cqh)] flex gap-7" role="radiogroup" aria-label={t('三种生命姿态', 'Three postures')}>
+        <div className="mt-[max(30px,4.2cqh)] flex gap-7" role="radiogroup" aria-label={t('三种植物姿态', 'Three plant postures')}>
           {POSTURES.map((x, k) => (
             <button
               key={x.id}
@@ -183,21 +175,29 @@ function Link() {
   const anyType = Object.values(s.health.types).some(Boolean)
   return (
     <PaperGround>
-      <PageHead title={t('建立链接', 'Link health data')} sub={t('由你决定是否授权，以及授权哪些。', 'You decide whether to share, and what.')} onBack={() => a.step('rhythm')} />
+      <PageHead title={t('建立身心连接', 'Connect mind and body')} sub={t('让植物的生长与姿态，呈现你日常身心状态的变化。', 'Let your plant’s growth and posture reflect changes in your everyday mind and body.')} onBack={() => a.step('rhythm')} />
       <Section className="mt-8">
         <p className="text-[13.5px] font-light leading-[2] tracking-[0.04em] text-ink-soft">
-          {t('正式版本经你授权后，会读取下列数据的大致节律，让植物的姿态随你的日子轻轻变化。', 'In a connected release, Petalya would use the broad rhythm of the data below to let your plant’s posture shift gently with your days.')}
+          {t('经你授权后，花时会参考以下数据，观察日常身心状态的变化。', 'With your permission, Petalya uses the following data to observe changes in your everyday mind and body.')}
         </p>
       </Section>
       <Section className="mt-3">
         <p className="text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-umber">{t('当前演示版只模拟授权流程与状态变化，不会连接 Apple Health、Health Connect 或读取任何真实健康数据。', 'This demo only simulates the permission flow and posture changes. It does not connect to Apple Health, Health Connect, or read real health data.')}</p>
       </Section>
-      <Section title={t('演示授权项目', 'Demo permission settings')} className="mt-7">
+      <Section title={t('我们读取的数据', 'Health data used')} className="mt-7">
         {HEALTH_TYPES.map((h) => (
           <Row key={h.id} label={t(h.name)} hint={t(h.hint)} right={<Toggle label={t(h.name)} on={s.health.types[h.id]} onChange={(v) => a.setHealthType(h.id, v)} />} />
         ))}
       </Section>
-      <Section title={t('我们承诺', 'Our promise')} className="mt-8">
+      <Section title={t('数据如何影响植物', 'How data shapes the plant')} className="mt-8">
+        <p className="text-[13px] font-light leading-[1.95] tracking-[0.04em] text-ink-soft">
+          {t('花时综合观察连续多日的睡眠、活动与心率变化，以个人近期数据作为参考，经过趋势平滑处理，影响植物的生长速度与日常姿态。', 'Petalya looks at sleep, activity and heart-rate trends across multiple days, using your recent personal patterns as a reference. After smoothing short-term fluctuations, these trends influence your plant’s growth pace and posture.')}
+        </p>
+        <p className="mt-2 text-[12px] font-light leading-[1.85] tracking-[0.04em] text-ink-faint">
+          {t('不以单日波动判断状态，也不为健康打分。', 'A single day never determines your state, and no health score is given.')}
+        </p>
+      </Section>
+      <Section title={t('隐私承诺', 'Privacy promise')} className="mt-8">
         <HealthPromises />
       </Section>
       <div className="mt-auto flex items-end justify-between px-8 pb-[max(40px,4.8cqh)] pt-10">
