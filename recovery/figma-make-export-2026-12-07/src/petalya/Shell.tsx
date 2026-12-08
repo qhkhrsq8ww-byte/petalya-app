@@ -165,9 +165,9 @@ function MomentView() {
             <VerticalTitle name={t('自然完成', 'Complete')} lines={[t(sp.name), t(dayText(stageOf(plant, now) >= 0 ? Math.round((completedAt(plant) - plant.sownAt) / 86400000) : 0))]} />
           </div>
           <div className={`absolute bottom-[max(48px,6cqh)] left-8 right-8 transition-opacity duration-500 ${closing ? 'opacity-0' : 'pt-arrive-late'}`}>
-            <p className="text-[18px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('它完整地走过了一生。', 'It has lived its whole life.')}</p>
+            <p className="text-[18px] font-light tracking-[0.2em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('这一轮生长，已经完成。', 'This growth cycle is complete.')}</p>
             <p className="mt-3 text-[13px] font-light leading-[1.9] tracking-[0.05em] text-ink-soft">
-              {t('从一粒种子到低头结籽，把整个夏天收进了种子里。它的一生会被完整地收入生命档案，永久保留。', 'From a seed to a bowed head of seeds, it kept the whole summer. Its life will be kept whole in your archive, forever.')}
+              {t('本轮生长记录已保存。', 'The record of this growth cycle has been saved.')}
             </p>
             {plant.shares.some((x) => x.status === 'accepted') && (
               <p className="mt-2 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('在为它打开的窗里，它会定格停留 48 小时再谢幕。', 'In the windows opened onto it, it will stay still for 48 hours before its bow.')}</p>
@@ -179,7 +179,7 @@ function MomentView() {
                   timer.current = window.setTimeout(() => a.archive(plant.id), 1500)
                 }}
               >
-                {t('收入生命档案', 'Keep in the archive')}
+                {t('查看生命档案', 'View life archive')}
               </InkButton>
             </div>
           </div>
