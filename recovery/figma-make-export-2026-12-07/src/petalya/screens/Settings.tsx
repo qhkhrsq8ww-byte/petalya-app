@@ -35,7 +35,7 @@ export function Health() {
             {t('撤销演示链接', 'Revoke demo link')}
           </button>
         ) : (
-          <InkButton onClick={() => a.sheet({ kind: 'permission' })}>{t('模拟建立链接', 'Simulate link')}</InkButton>
+          <InkButton onClick={() => a.sheet({ kind: 'permission' })}>{t('模拟建立身心连接', 'Simulate mind-body connection')}</InkButton>
         )}
       </div>
     </PaperGround>
@@ -59,7 +59,7 @@ export function Privacy() {
         {items.map((x) => (
           <Row key={x.k} label={x.label} right={<Toggle label={x.label} on={s.privacy[x.k]} onChange={(v) => a.patch((p) => ({ privacy: { ...p.privacy, [x.k]: v } }))} />} />
         ))}
-        <Note>{t('窗台支持独立的单向分享。主人的睡眠、活动与心率趋势只转化为植物姿态，不同步具体健康数据或健康记录。生长阶段、相伴天数和附言是否展示，由分享者自行选择。', 'Windowsill supports independent, one-way sharing. The owner’s sleep, activity and heart-rate trends are reflected only through plant posture; specific health data and health records are never shared. The sharer chooses whether to show the growth stage, days together and a personal note.')}</Note>
+        <Note>{t('健康数据仅在本地处理，仅用于植物状态演算，不上传或公开。分享时，亲友看不到步数、睡眠、心率等具体健康数据或健康记录。', 'Health data is processed locally only for plant-state calculations, never uploaded or made public. People you share with cannot see specific steps, sleep, heart-rate data or health records.')}</Note>
       </Section>
     </PaperGround>
   )
