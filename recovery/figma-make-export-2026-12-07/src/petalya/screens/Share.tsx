@@ -80,7 +80,7 @@ export function Composer({ id }: { id: string }) {
   const plant = s.plants.find((p) => p.id === id)
   const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' })
   const sp = plant ? SPECIES[plant.species] : SPECIES.sunflower
-  const [note, setNote] = useState(() => t('它正在长大，想让你也看看。', 'It’s growing — I wanted you to see.'))
+  const [note, setNote] = useState(() => t('将自己的植物分享给重要的人，让他感受你的气息，告诉他你时刻都在。', 'I’m sharing my plant with you, so you can feel my presence and know I’m always here.'))
   const [sig, setSig] = useState(s.signature)
   const [gift, setGift] = useState(false)
   const [confirmGift, setConfirmGift] = useState(false)
@@ -141,7 +141,7 @@ export function Composer({ id }: { id: string }) {
         />
       </div>
 
-      <Fine className="mt-4">{t('对方将看到这株植物的生长阶段与生命姿态，不包含具体健康数据。你随时可以关闭这扇窗。', 'They’ll see its stage and posture — never your health data. You can close this window at any time.')}</Fine>
+      <Fine className="mt-4">{t('对方可以通过植物的生长与姿态感受你的近况，但看不到你的步数、睡眠、心率等具体健康数据或隐私记录。你随时可以关闭这扇窗。', 'They can sense how you are through the plant’s growth and posture, but cannot see your steps, sleep, heart-rate data or private records. You can close this window at any time.')}</Fine>
 
       <div className="mt-6 flex items-end justify-between gap-4">
         {gift && !confirmGift ? (
