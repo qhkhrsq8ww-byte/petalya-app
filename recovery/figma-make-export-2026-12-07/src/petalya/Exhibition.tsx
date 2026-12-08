@@ -68,11 +68,6 @@ export function Exhibition({ children }: { children: ReactNode }) {
             </div>
           </div>
           {st.onboarded && (
-            <button type="button" onClick={() => a.patch({ stack: [{ name: 'lab' }], sheet: null, moment: null })} className="block text-left text-[13px] font-light tracking-[0.14em] text-umber transition hover:text-ink">
-              Sunflower Asset Review →
-            </button>
-          )}
-          {st.onboarded && (
             <div>
               <p className="mb-3 text-[10.5px] tracking-[0.3em] text-ink-faint">
                 {t('模拟时间', 'Simulated time')}
