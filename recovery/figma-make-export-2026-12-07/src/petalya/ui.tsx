@@ -206,8 +206,8 @@ export function TabBar() {
   const { s, a } = useStore()
   const { t } = useT()
   const tabs = [
-    { id: 'garden' as const, label: t('花园', 'Garden') },
-    { id: 'window' as const, label: t('窗台', 'Window') },
+    { id: 'garden' as const, label: t('花园', 'Garden'), sub: t('养花，照见自己', 'Tend a plant, see yourself') },
+    { id: 'window' as const, label: t('窗台', 'Windowsill'), sub: t('赠花，安静关心', 'Gift a plant, care quietly') },
   ]
   return (
     <nav className="absolute inset-x-0 bottom-[max(22px,2.6cqh)] z-20 flex justify-center gap-12">
@@ -223,7 +223,8 @@ export function TabBar() {
               active ? 'text-ink' : 'text-ink-faint/80 hover:text-ink-soft'
             }`}
           >
-            {x.label}
+            <span>{x.label}</span>
+            <span className="mt-1 text-[9.5px] font-light tracking-[0.12em] text-ink-faint [:lang(en)_&]:tracking-normal">{x.sub}</span>
             <span className={`mt-1.5 h-[3px] w-[3px] rounded-full bg-umber transition-opacity duration-700 ${active ? 'opacity-80' : 'opacity-0'}`} />
           </button>
         )
