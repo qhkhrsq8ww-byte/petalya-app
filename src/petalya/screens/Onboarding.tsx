@@ -3,7 +3,7 @@ import { BOUNDS, CYCLE_DAYS, HESITATION } from '../lifecycle'
 import { useLight } from '../daylight'
 import { useT } from '../i18n'
 import { POSTURES } from '../postures'
-import { Air, InkButton, Mist, Plant, PlantStage, Vignette, Wall } from '../Scene'
+import { Air, CrossFadePlant, InkButton, Mist, Plant, PlantStage, Vignette, Wall } from '../Scene'
 import { artFor, SPECIES, type Species } from '../species'
 import { useStore, type Mode, type OnboardingStep } from '../store'
 import { Icon, IconButton, PaperGround, PageHead, Row, Section, Toggle } from '../ui'
@@ -114,7 +114,7 @@ function Rhythm() {
     <div className="absolute inset-0 overflow-hidden">
       <Wall daylight={d} breath={{ duration: p.breath, high: p.glow }} position="10% 20%" />
       <div className="pt-arrive absolute inset-0">
-        <Plant key={previewArt.cutout} art={previewArt} daylight={d} h={f.h * 1.45} x={`calc(50cqw + ${f.dx * 2 + 4}cqh)`} y={78} tilt={p.tilt} glow={p.light} swayDuration={p.breath * 1.8} />
+        <CrossFadePlant art={previewArt} daylight={d} h={f.h * 1.45} x={`calc(50cqw + ${f.dx * 2 + 4}cqh)`} y={78} tilt={p.tilt} glow={p.light} swayDuration={p.breath * 1.8} />
       </div>
       <Mist height={18} strength={0.55} />
       <Air daylight={d} />
@@ -267,7 +267,7 @@ function Growth() {
   return (
     <div className="absolute inset-0 overflow-hidden">
       <Wall daylight={d} position="40% 35%" />
-      <Plant key={stageArt.cutout} art={stageArt} daylight={d} h={52} x={`calc(50cqw + ${stageArt.frame.dx}cqh)`} y={21} swayDuration={postureLabel.breath * 1.8} tilt={postureLabel.tilt} glow={postureLabel.light} />
+      <CrossFadePlant duration={700} art={stageArt} daylight={d} h={52} x={`calc(50cqw + ${stageArt.frame.dx}cqh)`} y={21} swayDuration={postureLabel.breath * 1.8} tilt={postureLabel.tilt} glow={postureLabel.light} />
       <Mist height={56} strength={0.9} />
       <Air daylight={d} />
       <Vignette />

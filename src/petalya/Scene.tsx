@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { asset } from './assets'
 import type { Daylight } from './daylight'
 import type { Look } from './lifecycle'
@@ -165,6 +165,48 @@ export function Plant({ art, daylight, h, x, y, tilt = 0, swayDuration = 14, glo
         />
       </div>
     </Tag>
+  )
+}
+
+/**
+ * A plant whose painting changes with a crossfade instead of a hard cut.
+ * The outgoing painting fades out beneath the incoming one, so a posture or
+ * stage swap reads as a breath rather than a jump-cut. Everything else is
+ * handed straight to `Plant`, so framing, shadow and light stay identical.
+ */
+export function CrossFadePlant({ duration = 1200, art, style, ...rest }: PlantProps & { duration?: number }) {
+  const [current, setCurrent] = useState<Art>(art)
+  const [leaving, setLeaving] = useState<Art | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+
+  useEffect(() => {
+    if (current.cutout === art.cutout) return
+    setLeaving(current)
+    setCurrent(art)
+    // the timer must survive the re-render this very effect triggers
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setLeaving(null), duration)
+  }, [art, current, duration])
+
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  return (
+    <>
+      {leaving && (
+        <Plant
+          key={`out-${leaving.cutout}`}
+          {...rest}
+          art={leaving}
+          style={{ ...style, animation: `pt-art-out ${duration}ms ease both`, pointerEvents: 'none' }}
+        />
+      )}
+      <Plant
+        key={`in-${current.cutout}`}
+        {...rest}
+        art={current}
+        style={{ ...style, animation: `pt-art-in ${duration}ms ease both` }}
+      />
+    </>
   )
 }
 

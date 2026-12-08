@@ -209,7 +209,7 @@ function useStoreValue(scenario: Scenario) {
   const actions = useMemo(() => {
     const patch = (p: Partial<State> | ((s: State) => Partial<State>)) => set((prev) => ({ ...prev, ...(typeof p === 'function' ? p(prev) : p) }))
     const toastOf = (zh: string, en: string) => ({ text: { zh, en }, key: Date.now() + Math.random() })
-    const newPlant = (mode: Mode, now: number): OwnedPlant => ({ id: `p-${now}`, species: 'sunflower', mode, sownAt: now, posture: 'poised', shares: [], rootedSeen: false })
+    const newPlant = (mode: Mode, now: number, posture: PostureId = 'poised'): OwnedPlant => ({ id: `p-${now}`, species: 'sunflower', mode, sownAt: now, posture, shares: [], rootedSeen: false })
     const place = (inv: Invite, now: number): WindowPlant => {
       const { arrivedAt: _a, gift: _g, ...rest } = inv
       return { ...rest, id: `w-${inv.id}`, placedAt: now }
@@ -229,7 +229,7 @@ function useStoreValue(scenario: Scenario) {
       /* ——— sowing, hesitation, rooting ——— */
       finishOnboarding: () =>
         patch((p) => {
-          const plant = newPlant(p.draft.mode ?? 'virtual', nowOf(p))
+          const plant = newPlant(p.draft.mode ?? 'virtual', nowOf(p), p.draft.posture ?? 'poised')
           return { onboarded: true, plants: [plant, ...p.plants], gardenIndex: 0, tab: 'garden', stack: [], toast: toastOf('种子已播下 · 24 小时内可以收回', 'Seed sown · you can take it back within 24 hours') }
         }),
       sow: (mode: Mode) =>

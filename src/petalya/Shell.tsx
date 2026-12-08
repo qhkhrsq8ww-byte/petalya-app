@@ -13,6 +13,7 @@ import { Composer, Delivery, Shares } from './screens/Share'
 import { Porch, Slots } from './screens/Porch'
 import { Account, Health, Notifications, Privacy, Rules, Settings, Sharing } from './screens/Settings'
 import { GardenSpace, WindowSpace } from './screens/Spaces'
+import { Lab } from './screens/Lab'
 
 function RouteView({ route }: { route: Route }) {
   switch (route.name) {
@@ -74,6 +75,8 @@ export function Petalya() {
   const { s, a, lang } = useStore()
   const daylight = useDaylight()
   const top = s.stack[s.stack.length - 1]
+  /** internal artwork review: /p/?review — no entry anywhere in the product UI */
+  const review = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('review')
   useLifeEvents()
 
   useEffect(() => {
@@ -89,7 +92,9 @@ export function Petalya() {
   return (
     <DaylightContext.Provider value={daylight}>
       <div lang={lang === 'zh' ? 'zh-CN' : 'en'} className="relative h-full w-full overflow-hidden bg-paper font-serif text-ink [container-type:size]">
-        {!s.onboarded ? (
+        {review ? (
+          <Lab />
+        ) : !s.onboarded ? (
           <Onboarding />
         ) : (
           <>
