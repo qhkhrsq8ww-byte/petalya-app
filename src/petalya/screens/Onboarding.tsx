@@ -44,7 +44,7 @@ function Brand() {
       <div className="pt-arrive-late absolute left-8 top-[max(96px,11.5cqh)]">
         <p className="font-latin text-[46px] italic leading-none tracking-[0.01em] text-ink">Petalya</p>
         <p className="mt-4 text-[13px] font-light tracking-[0.32em] text-ink-soft [:lang(en)_&]:tracking-[0.06em]">
-          {t('一座安静的植物园', 'A quiet garden of living plants')}
+          {t('万物有时', 'Your Life. Your Bloom.')}
         </p>
       </div>
       <div className="pt-arrive-late absolute bottom-[max(44px,5.4cqh)] left-8 right-8">
