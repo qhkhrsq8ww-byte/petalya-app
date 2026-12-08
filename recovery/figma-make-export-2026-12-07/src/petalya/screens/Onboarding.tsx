@@ -157,7 +157,7 @@ function Rhythm() {
         </p>
 
         <div className="mt-[max(34px,4.8cqh)] flex flex-col items-start gap-3">
-          <InkButton onClick={() => a.step('link')}>{t('建立链接', 'Link my health data')}</InkButton>
+          <InkButton onClick={() => a.step('link')}>{t('建立身心连接', 'Connect mind and body')}</InkButton>
           <button type="button" onClick={() => a.step('growth')} className="py-1 text-[12.5px] font-light tracking-[0.28em] text-ink-faint transition duration-700 hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
             {t('稍后再说', 'Not now')}
           </button>
@@ -262,7 +262,7 @@ function Growth() {
       <p className="pointer-events-none absolute right-8 top-[max(108px,12.8cqh)] text-[10px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('图为盛放', 'Pictured: Blooming')}</p>
 
       <div className="pt-arrive-late absolute left-8 top-[max(112px,13.4cqh)]">
-        <VerticalTitle name={t('生长节律', 'Growth rhythm')} lines={[t(sp.name)]} />
+        <VerticalTitle name={t('选择生长模式', 'Choose a growth mode')} lines={[t(sp.name)]} />
       </div>
 
       <div className="pt-arrive-late absolute left-[22px] right-[22px] top-[58cqh]">
