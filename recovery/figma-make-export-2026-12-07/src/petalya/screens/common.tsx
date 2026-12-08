@@ -149,9 +149,9 @@ export function MissingStage({
 }
 
 /** A small square of a plant at a stage — or an honest blank when the stage has no artwork. */
-export function StageThumb({ species, stage, className = '', faded = false }: { species: Species; stage: number; className?: string; faded?: boolean }) {
+export function StageThumb({ species, stage, posture = 'poised', className = '', faded = false }: { species: Species; stage: number; posture?: PostureId; className?: string; faded?: boolean }) {
   const { t } = useT()
-  const art = artFor(species, stage)
+  const art = artFor(species, stage, posture)
   if (art) return <ArtDetail art={art} at={{ ...art.focus, zoom: 1.5 }} className={`${className} ${faded ? 'saturate-[.5] sepia-[.3]' : ''}`} />
   return (
     <div className={`grid place-items-center border border-dashed border-ink/20 bg-paper/60 text-center ${className}`} title={t('画作待补', 'Artwork pending')}>
