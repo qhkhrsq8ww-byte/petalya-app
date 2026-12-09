@@ -139,7 +139,7 @@ export function Sharing() {
           />
         ))}
         {!s.window.length && <Note>{t('窗台上还没有植物。打开别人发来的邀请链接，就能在这里观看。', 'Nothing on your window yet. Open an invitation link someone sends you to watch here.')}</Note>}
-        <Row label={t('收到的赠花', 'Gift invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
+        <Row label={t('收到的邀请', 'Received invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
       </Section>
       <div className="px-8 pb-[max(40px,5cqh)] pt-2">
         <Note>{t('观看者可以通过植物的生长与姿态，感受分享者近期的身心状态，但看不到具体健康数据或隐私记录。分享的人可以随时关窗，观看的人可以随时移除。', 'Viewers can sense the sharer’s recent well-being through the plant’s growth and posture, but never see specific health data or private records. The sharer can close a window, and the viewer can remove it at any time.')}</Note>
@@ -163,7 +163,7 @@ export function Settings() {
       </Section>
       <Section title={t('窗台与分享', 'Window & sharing')} className="mt-9">
         <Row label={t('分享管理', 'Sharing settings')} hint={t('我分享的植物 · 我观看的植物', 'Plants I share · plants I watch')} onClick={() => a.push({ name: 'sharing' })} />
-        <Row label={t('收到的赠花', 'Gift invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
+        <Row label={t('收到的邀请', 'Received invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
         <Row label={t('观看者能看到什么', 'What viewers can see')} onClick={() => a.push({ name: 'privacy' })} />
       </Section>
       <Section title={t('健康', 'Health')} className="mt-9">
