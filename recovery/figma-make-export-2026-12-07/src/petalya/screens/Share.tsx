@@ -198,7 +198,7 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
         <Postcard plant={plant} share={share} />
       </div>
       <div className="mt-7 flex items-end justify-between px-8">
-        <InkButton onClick={systemShare}>{t('发送给对方', 'Send it')}</InkButton>
+        <InkButton onClick={systemShare}>{t('发送给对方', 'Save email (demo) it')}</InkButton>
         <button type="button" onClick={copy} className="pb-3 text-[12.5px] font-light tracking-[0.2em] text-ink-soft transition hover:text-ink [:lang(en)_&]:tracking-[0.04em]">
           {t('复制邀请链接', 'Copy link')}
         </button>
@@ -221,10 +221,10 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
             <span className="text-umber">{t('已生成邀请', 'Invitation created')}</span> · {share.email}
           </p>
         ) : !emailOpen ? (
-          <Row label={t('通过邮箱分享', 'Share by email')} tone="quiet" onClick={() => setEmailOpen(true)} />
+          <Row label={t('邮箱分享（演示）', 'Email sharing (demo)')} tone="quiet" onClick={() => setEmailOpen(true)} />
         ) : (
           <div className="pt-hair relative py-4">
-            <p className="text-[13px] font-light tracking-[0.06em] text-ink">{t('通过邮箱分享', 'Share by email')}</p>
+            <p className="text-[13px] font-light tracking-[0.06em] text-ink">{t('邮箱分享（演示）', 'Email sharing (demo)')}</p>
             <div className="mt-3 flex items-end gap-3">
               <input
                 type="email"
@@ -243,7 +243,7 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
                 }}
                 className="shrink-0 rounded-full border border-umber/40 px-3.5 py-1.5 text-[11.5px] font-light tracking-[0.14em] text-umber transition hover:bg-ochre/10 disabled:opacity-30 [:lang(en)_&]:tracking-[0.02em]"
               >
-                {t('发送邀请邮件', 'Send')}
+                {t('记录邮箱（演示）', 'Save email (demo)')}
               </button>
             </div>
           </div>
