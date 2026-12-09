@@ -135,10 +135,7 @@ function initial(scenario: Scenario) {
             sownAt: now - 23 * DAY - 5 * HOUR,
             posture: 'poised',
             rootedSeen: true,
-            shares: [
-              { id: 's-1', createdAt: now - 20 * DAY, note: '它开了，想让你也看看。', signature: '小满', gift: false, status: 'accepted', label: '林夕' },
-              { id: 's-2', createdAt: now - 2 * DAY, note: '给你留了一扇窗。', signature: '小满', gift: true, status: 'pending', label: 'mira@petal.mail', email: 'mira@petal.mail' },
-            ],
+            shares: [],
           },
         ]
       : scenario === 'sown'
@@ -161,8 +158,8 @@ function initial(scenario: Scenario) {
       : [],
     porch: returning
       ? ([
-          { id: 'i-mira', owner: { name: { zh: 'Mira', en: 'Mira' }, place: { zh: '里斯本', en: 'Lisbon' } }, species: 'sunflower', mode: 'virtual', sownAt: now - 12 * DAY, posture: 'poised', note: { zh: '想让你也看看它。', en: 'I wanted you to see it too.' }, arrivedAt: now - 11 * HOUR, gift: false },
-          { id: 'i-he', owner: { name: { zh: '阿禾', en: 'He' } }, species: 'sunflower', mode: 'natural', sownAt: now - 20 * DAY, posture: 'flourishing', arrivedAt: now - 76 * HOUR, gift: false },
+          { id: 'i-mira', owner: { name: { zh: 'Mira', en: 'Mira' }, place: { zh: '里斯本', en: 'Lisbon' } }, species: 'sunflower', mode: 'virtual', sownAt: now - 12 * DAY, posture: 'poised', arrivedAt: now - 11 * HOUR, gift: true },
+          { id: 'i-he', owner: { name: { zh: '阿禾', en: 'He' } }, species: 'sunflower', mode: 'natural', sownAt: now - 20 * DAY, posture: 'flourishing', arrivedAt: now - 76 * HOUR, gift: true },
         ] as Invite[])
       : [],
     giftRecords: [] as GiftRecord[],
@@ -470,23 +467,20 @@ function useStoreValue(scenario: Scenario) {
             mode: kind === 'gift' ? 'natural' : 'virtual',
             sownAt: now - (kind === 'gift' ? 40 : 14) * DAY,
             posture: 'flourishing',
-            note: kind === 'gift' ? { zh: '给你留了一个位置，和它。', en: 'I saved you a place — and this.' } : { zh: '它今天朝着你的方向。', en: 'It faced your way today.' },
             arrivedAt: now,
-            gift: kind === 'gift',
+            gift: true,
           }
-          // "full": fill every free place first so the porch path shows
           const extra = kind === 'full' ? Math.max(0, capacityOf(p) - usedOf(p)) : 0
-          const fillers: WindowPlant[] = Array.from({ length: extra }, (_, i) => ({
-            id: `w-fill-${now}-${i}`,
-            owner: { name: { zh: '远山', en: 'Yuan Shan' } },
+          const fillers: OwnedPlant[] = Array.from({ length: extra }, (_, i) => ({
+            id: `p-fill-${now}-${i}`,
             species: 'sunflower',
             mode: 'natural',
             sownAt: now - (20 + i * 9) * DAY,
             posture: 'poised',
-            placedAt: now - DAY,
+            shares: [],
+            rootedSeen: true,
           }))
-          const window = kind === 'room' && !hasRoom(p) ? p.window.slice(0, -1) : [...p.window, ...fillers]
-          return { window, incoming: inv, sheet: { kind: 'receive' }, stack: [], tab: 'window' }
+          return { plants: [...p.plants, ...fillers], incoming: inv, sheet: { kind: 'receive' }, stack: [], tab: 'window' }
         }),
       demoClaim: () =>
         patch((p) => {
