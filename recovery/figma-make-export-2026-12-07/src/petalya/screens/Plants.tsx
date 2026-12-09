@@ -79,6 +79,13 @@ export function PlantDetail({ id }: { id: string }) {
         <PostureLine id={posture} />
       </Section>
 
+      {plant.giftPending && (
+        <Section title={t('赠花邀请待处理', 'Gift invitation pending')} className="mt-9">
+          <Note>{t('这株花暂时停留在赠出时的阶段和姿态。对方接受前，你可以撤回；邀请有效期为 7 天。', 'This plant stays at the stage and posture it had when gifted. You can withdraw before acceptance; the invitation is valid for 7 days.')}</Note>
+          <Row label={t('管理赠花邀请', 'Manage gift invitation')} hint={t('查看链接或撤回邀请', 'View the link or withdraw it')} onClick={() => a.push({ name: 'shares', plant: id })} />
+        </Section>
+      )}
+
       {plant.giftOrigin && (
         <Section title={t('赠花分享', 'Gift sharing')} className="mt-9">
           <Row
