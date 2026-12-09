@@ -210,7 +210,7 @@ function WindowFoot({ plant, count, index }: { plant: WindowPlant; count: number
       {(revoked || life.complete) && (
         <div className="mb-4" style={{ animation: 'pt-fade-in 1s ease both' }}>
           <button type="button" onClick={() => a.sheet({ kind: 'removeView', id: plant.id })} className={quiet}>
-            {revoked ? t('移除并释放种植位', 'Remove and free the place') : t('提前释放位置', 'Free the place now')}
+            {revoked ? t('移除这株植物并释放位置', 'Remove this plant and free the place') : t('移除这株植物并释放位置', 'Remove this plant and free the place')}
           </button>
         </div>
       )}
@@ -218,7 +218,7 @@ function WindowFoot({ plant, count, index }: { plant: WindowPlant; count: number
         <button key={plant.id} type="button" onClick={() => a.push({ name: 'windowPlant', id: plant.id })} className="group min-w-0 text-left" style={{ animation: 'pt-fade-in 1s ease both' }}>
           {plant.note && !revoked && <span className="mb-2 block text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">“{t(plant.note)}”</span>}
           <span className="flex items-center gap-2 text-[11px] font-light tracking-[0.16em] text-ink-soft [:lang(en)_&]:tracking-[0.02em]">
-            <span className="text-umber">{revoked ? t('已停止分享', 'Sharing stopped') : life.complete ? t('自然完成', 'Completed') : t(sp.stages[life.stage].name)}</span>
+            <span className="text-umber">{revoked ? t('对方已停止分享', 'The owner stopped sharing') : life.complete ? t('植物已完成生长', 'Plant life completed') : t(sp.stages[life.stage].name)}</span>
             {!revoked && !life.complete && <span>{t(POSTURE_NAME[plant.posture])}</span>}
             <span>
               {t(plant.owner.name)}
@@ -233,7 +233,7 @@ function WindowFoot({ plant, count, index }: { plant: WindowPlant; count: number
           <PagerMarks count={count} index={index} onPick={(i) => a.patch({ windowIndex: i })} />
           {!revoked && !life.complete && (
             <button type="button" onClick={() => a.sheet({ kind: 'removeView', id: plant.id })} className="ml-1 py-1 text-[10.5px] font-light tracking-[0.16em] text-ink-faint transition hover:text-ink [:lang(en)_&]:tracking-[0.02em]">
-              {t('移除', 'Remove')}
+              {t('移除观看', 'Stop watching')}
             </button>
           )}
         </div>
@@ -255,10 +255,10 @@ export function WindowSpace() {
       {waiting > 0 && (
         <button type="button" onClick={() => a.push({ name: 'porch' })} className="mr-1 flex items-center gap-1.5 rounded-full bg-paper/70 px-3 py-1.5 text-[11px] font-light tracking-[0.12em] text-umber backdrop-blur-sm transition hover:bg-paper [:lang(en)_&]:tracking-[0.02em]">
           <Icon.porch />
-          {t(`待安放邀请（${waiting}）`, `Waiting (${waiting})`)}
+          {t(`收到的赠花（${waiting}）`, `Gift invitations (${waiting})`)}
         </button>
       )}
-      <IconButton label={t('分享与窗台', 'Sharing & window')} onClick={() => a.push({ name: 'sharing' })}>
+      <IconButton label={t('分享管理', 'Sharing settings')} onClick={() => a.push({ name: 'sharing' })}>
         <Icon.window />
       </IconButton>
     </>
@@ -267,13 +267,13 @@ export function WindowSpace() {
     return (
       <EmptyPage
         title={t('窗台', 'Windowsill')}
-        body={t('让关心，有一种安静的表达。邀请亲友将他们的植物送到你的窗台。透过植物的生长与姿态，持续关注他们近期的身心状态。当植物安静下来时，别忘了送去一句问候。', 'A quiet way to show you care. Invite the people close to you to place their plants on your windowsill. Follow their recent well-being through each plant’s growth and posture. When a plant grows quiet, remember to send a kind note.')}
+        body={t('邀请重要的人把自己的植物分享给你。你可以通过植物的生长阶段和姿态，了解对方近期的身心状态；当植物呈现静养姿态时，不妨主动问候。', 'Invite someone important to share their plant with you. Its growth and posture offer a gentle glimpse of their recent well-being. If it enters a resting posture, consider reaching out.')}
         corner={corner}
       >
         <div className="mt-10 flex items-center gap-5">
           {waiting > 0 && (
             <button type="button" onClick={() => a.push({ name: 'porch' })} className="text-[11.5px] font-light tracking-[0.16em] text-umber transition hover:text-ink [:lang(en)_&]:tracking-[0.02em]">
-              {t(`待安放邀请（${waiting}）`, `${waiting} invitation${waiting > 1 ? 's' : ''} waiting`)}
+              {t(`收到的赠花（${waiting}）`, `${waiting} invitation${waiting > 1 ? 's' : ''} waiting`)}
             </button>
           )}
           <PlacesLine />
