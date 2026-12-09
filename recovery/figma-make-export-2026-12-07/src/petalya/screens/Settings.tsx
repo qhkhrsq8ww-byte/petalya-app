@@ -126,7 +126,7 @@ export function Sharing() {
           <Row
             key={w.id}
             label={t(`来自${w.owner.name.zh}`, `From ${w.owner.name.en}`)}
-            hint={w.revokedAt ? t('主人已停止分享 · 仍占用一个种植位', 'Sharing stopped · still uses a place') : t(`${formatDate(w.placedAt, lang)}迎入 · 占用一个种植位`, `Welcomed ${formatDate(w.placedAt, lang)} · uses a place`)}
+            hint={t(`最近更新 · ${formatDate(w.updatedAt ?? w.placedAt, lang)}`, `Last updated · ${formatDate(w.updatedAt ?? w.placedAt, lang)}`)}
             right={
               <button type="button" onClick={() => a.sheet({ kind: 'removeView', id: w.id })} className="text-[11.5px] font-light tracking-[0.14em] text-ink-faint transition hover:text-ink [:lang(en)_&]:tracking-[0.02em]">
                 {t('移除', 'Remove')}
@@ -138,7 +138,7 @@ export function Sharing() {
         <Row label={t('收到的邀请', 'Received invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
       </Section>
       <div className="px-8 pb-[max(40px,5cqh)] pt-2">
-        <Note>{t('观看者可以通过植物的生长与姿态，感受分享者近期的身心状态，但看不到具体健康数据或隐私记录。分享的人可以随时关窗，观看的人可以随时移除。', 'Viewers can sense the sharer’s recent well-being through the plant’s growth and posture, but never see specific health data or private records. The sharer can close a window, and the viewer can remove it at any time.')}</Note>
+        <Note>{t('窗台只展示植物图片、生长阶段、姿态和最近更新时间，不展示具体健康数据。收花人可以随时关闭分享，赠花人也可以随时移除窗台上的观看。', 'The windowsill shows only the plant image, growth stage, posture and last updated time — never specific health data. The recipient can stop sharing at any time, and the giver can remove the windowsill view at any time.')}</Note>
       </div>
     </PaperGround>
   )
