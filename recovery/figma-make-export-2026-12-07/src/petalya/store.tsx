@@ -358,7 +358,7 @@ function useStoreValue(scenario: Scenario) {
           if (!plant || plant.giftPending) return { sheet: null }
           const now = nowOf(p)
           const stage = visualStageOf(plant, now)
-          const posture = plant.posture
+          const posture = postureOf(plant, p.health)
           const share: Share = {
             id: `g-${plantId}-${now}`,
             createdAt: now,
