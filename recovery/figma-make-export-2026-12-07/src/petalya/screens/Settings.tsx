@@ -95,7 +95,7 @@ export function Account() {
       <Section className="mt-8">
         <Row label={t('邀请署名', 'Invitation signature')} hint={t('对方在邀请中看到的称呼，可在每次分享时修改', 'The name viewers see; editable each time you share')} value={s.signature || t('未设置', 'Not set')} />
         <Row label={t('导出生命档案（演示）', 'Export life archives (demo)')} onClick={() => a.toast({ zh: '当前演示版本尚未提供档案导出', en: 'Archive export is not available in this demo' })} />
-        <Row label={t('恢复购买（演示）', 'Restore purchases (demo)')} onClick={() => a.toast({ zh: '当前演示版本不处理真实购买', en: 'Real purchases cannot be restored in this demo' })} />
+        <Row label={t('恢复购买（演示）', 'Restore purchases (demo)')} onClick={() => a.toast({ zh: '当前演示版本不支持真实购买或恢复购买', en: 'Purchases and restore are not available in this demo' })} />
         <Row label={t('退出登录', 'Sign out')} tone="quiet" onClick={() => a.toast({ zh: '演示中不会真的退出', en: 'Sign-out is disabled in this demo' })} />
       </Section>
     </PaperGround>
