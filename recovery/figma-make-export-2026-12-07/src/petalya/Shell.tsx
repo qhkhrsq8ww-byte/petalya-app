@@ -417,19 +417,12 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
       if (!sh) return null
       return (
         <>
-          <Title
-            sub={
-              sh.status === 'accepted'
-                ? t('对方窗台上的这株植物会停在此刻，并安静地提示已停止分享。你的植物照常生长，不受任何影响。', 'On their window it will rest at this moment with a quiet note that sharing stopped. Your plant keeps growing, untouched.')
-                : t('这份邀请的链接会立即失效，对方将无法再认领。', 'The invitation link stops working at once; it can no longer be accepted.')
-            }
-          >
-            {t(`关闭「${sh.label || '未备注的窗'}」？`, `Close “${sh.label || 'unlabelled window'}”?`)}
+          <Title sub={t('撤回后，邀请链接会立即失效。这株植物解除锁定，继续留在你的花园中生长。', 'The invitation link will stop working immediately. The plant is unlocked and continues growing in your garden.')}>
+            {t('撤回这份赠花邀请？', 'Withdraw this gift invitation?')}
           </Title>
-          {sh.gift && <Fine>{t('随邀请附赠的种植位：若对方已接收，仍永久归对方所有。', 'A place sent with it stays theirs forever if already accepted.')}</Fine>}
           <Actions>
-            <InkButton onClick={() => a.closeShare(sheet.plant, sheet.share)}>{t('停止分享', 'Stop sharing')}</InkButton>
-            <Quiet onClick={close}>{t('保持开着', 'Keep it open')}</Quiet>
+            <InkButton onClick={() => a.closeShare(sheet.plant, sheet.share)}>{t('确认撤回', 'Withdraw gift')}</InkButton>
+            <Quiet onClick={close}>{t('暂不撤回', 'Keep invitation')}</Quiet>
           </Actions>
         </>
       )
