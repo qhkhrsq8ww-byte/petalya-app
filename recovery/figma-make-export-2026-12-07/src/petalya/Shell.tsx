@@ -259,7 +259,7 @@ function SowSheet() {
   )
 }
 
-function BuySelfSheet({ then }: { then?: string }) {
+function BuySelfSheet() {
   const { s, a } = useStore()
   const { t } = useT()
   const [phase, setPhase] = useState<'confirm' | 'paying' | 'done'>('confirm')
@@ -269,16 +269,7 @@ function BuySelfSheet({ then }: { then?: string }) {
       <>
         <Title sub={t('它永久属于你，可用于在花园中种植新的植物。', 'It is yours forever and can be used to grow another plant in your garden.')}>{t(`第 ${n} 个种植位已为你留好`, `Place ${n} is ready for you`)}</Title>
         <Actions>
-          <InkButton
-            onClick={() => {
-              if (then === 'sow') a.sheet({ kind: 'sow' })
-              else if (then === 'incoming') a.acceptIncoming()
-              else if (then) a.welcome(then)
-              else a.sheet(null)
-            }}
-          >
-            {then === 'sow' ? t('去播种', 'Sow now') : then ? t('接受赠花', 'Accept Gift') : t('好', 'Done')}
-          </InkButton>
+          <InkButton onClick={() => a.sheet(null)}>{t('好', 'Done')}</InkButton>
         </Actions>
       </>
     )
@@ -310,7 +301,7 @@ function BuySelfSheet({ then }: { then?: string }) {
   )
 }
 
-/** Opening an invitation link: 5A with a free (or gifted) place, 5B when full. */
+/** Opening an invitation link: 5A with a free place, 5B when full. */
 function ReceiveSheet() {
   const { s, a } = useStore()
   const { t } = useT()
@@ -466,7 +457,7 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
       )
     }
     case 'buySelf':
-      return <BuySelfSheet key={'self' + (sheet.then ?? '')} then={sheet.then} />
+      return <BuySelfSheet key="self" />
     case 'permission': {
       const any = Object.values(s.health.types).some(Boolean)
       return (
