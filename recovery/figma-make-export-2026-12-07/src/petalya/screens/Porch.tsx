@@ -63,7 +63,7 @@ function InviteCard({ inv }: { inv: Invite }) {
         <InkButton className="!text-[13.5px]" onClick={() => a.welcome(inv.id)}>
           {t('接受赠花', 'Accept Gift')}
         </InkButton>
-        <button type="button" onClick={() => a.dismissInvite(inv.id)} className="pb-3 text-[12px] font-light tracking-[0.22em] text-ink-faint transition hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
+        <button type="button" onClick={() => a.declineInvite(inv.id)} className="pb-3 text-[12px] font-light tracking-[0.22em] text-ink-faint transition hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
           {t('拒绝赠花', 'Decline gift')}
         </button>
       </div>
