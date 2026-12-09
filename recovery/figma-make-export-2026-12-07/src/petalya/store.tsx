@@ -385,7 +385,7 @@ function useStoreValue(scenario: Scenario) {
           if (!expired.length) return {}
           return {
             plants: p.plants.map((x) => x.giftPending && expired.includes(x.giftPending.shareId)
-              ? { ...x, giftPending: undefined, shares: x.shares.filter((sh) => !expired.includes(sh.id)) }
+              ? { ...x, sownAt: x.sownAt + Math.max(0, now - x.giftPending.sentAt), giftPending: undefined, shares: x.shares.filter((sh) => !expired.includes(sh.id)) }
               : x),
             stack: p.stack.filter((r) => !(r.name === 'delivery' && expired.includes(r.share))),
             toast: toastOf('赠花邀请已过期 · 植物恢复正常生长', 'Gift invitation expired · the plant has resumed growing'),
@@ -394,16 +394,20 @@ function useStoreValue(scenario: Scenario) {
       updateShare: (plantId: string, shareId: string, d: Partial<Share>) =>
         patch((p) => ({ plants: p.plants.map((x) => (x.id === plantId ? { ...x, shares: x.shares.map((sh) => (sh.id === shareId ? { ...sh, ...d } : sh)) } : x)) })),
       closeShare: (plantId: string, shareId: string) =>
-        patch((p) => ({
-          plants: p.plants.map((x) => x.id === plantId ? {
-            ...x,
-            shares: x.shares.filter((sh) => sh.id !== shareId),
-            giftPending: x.giftPending?.shareId === shareId ? undefined : x.giftPending,
-          } : x),
-          sheet: null,
-          stack: p.stack.filter((r) => !(r.name === 'delivery' && r.plant === plantId && r.share === shareId)),
-          toast: toastOf('已撤回赠花邀请 · 植物继续留在你的花园', 'Gift invitation withdrawn · the plant stays in your garden'),
-        })),
+        patch((p) => {
+          const now = nowOf(p)
+          return {
+            plants: p.plants.map((x) => x.id === plantId ? {
+              ...x,
+              sownAt: x.giftPending?.shareId === shareId ? x.sownAt + Math.max(0, now - x.giftPending.sentAt) : x.sownAt,
+              shares: x.shares.filter((sh) => sh.id !== shareId),
+              giftPending: x.giftPending?.shareId === shareId ? undefined : x.giftPending,
+            } : x),
+            sheet: null,
+            stack: p.stack.filter((r) => !(r.name === 'delivery' && r.plant === plantId && r.share === shareId)),
+            toast: toastOf('已撤回赠花邀请 · 植物继续留在你的花园', 'Gift invitation withdrawn · the plant stays in your garden'),
+          }
+        }),
 
       /* ——— receiving ——— */
       setGiftShareEnabled: (plantId: string, enabled: boolean) =>
@@ -553,7 +557,7 @@ function useStoreValue(scenario: Scenario) {
       /* ——— demo clock ——— */
       advance: (ms: number) => patch((p) => ({ offset: p.offset + ms })),
       /** move one of my plants to the instant it completes */
-      completeNow: (id: string) => patch((p) => ({ plants: p.plants.map((x) => (x.id === id ? { ...x, sownAt: nowOf(p) - lifespan(x) } : x)) })),
+      completeNow: (id: string) => patch((p) => ({ plants: p.plants.map((x) => (x.id === id && !x.giftPending ? { ...x, sownAt: nowOf(p) - lifespan(x) } : x)) })),
     }
   }, [])
   return { s, a: actions }
