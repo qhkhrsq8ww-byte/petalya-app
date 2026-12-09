@@ -26,7 +26,7 @@ function InviteCard({ inv }: { inv: Invite }) {
           <StageThumb species={sp} stage={stage} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/40 grayscale-[.6]" />
           <div className="min-w-0">
             <p className="text-[14px] font-light tracking-[0.14em] text-ink [:lang(en)_&]:tracking-[0.02em]">{t(`${name}的${sp.name.zh}`, `${name}’s ${sp.name.en.toLowerCase()}`)}</p>
-            <p className="mt-1 text-[11px] font-light text-ink-faint">{t('72 小时已过', '72 hours have passed')}</p>
+            <p className="mt-1 text-[11px] font-light text-ink-faint">{t('7 天已过', '7 days have passed')}</p>
           </div>
         </div>
         <p className="mt-4 text-[12.5px] font-light leading-[1.8] tracking-[0.06em] text-ink-soft">{t('这份邀请已随风散去。它没有占用你的种植位，也不会打扰主人的植物。', 'This invitation has drifted away. It used none of your places and leaves its owner’s plant untouched.')}</p>
@@ -42,17 +42,17 @@ function InviteCard({ inv }: { inv: Invite }) {
       <div className="flex gap-4">
         <StageThumb species={sp} stage={stage} className="aspect-[3/4] w-[78px] shrink-0 rounded-[2px] bg-paper-deep/50" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('收到的邀请', 'Gift invitation')}</p>
+          <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('收到的赠花', 'Gift invitation')}</p>
           <p className="mt-1.5 text-[15px] font-light leading-snug tracking-[0.12em] text-ink [:lang(en)_&]:tracking-[0.01em]">
-            {t(`${name}为你打开了一扇窗`, `${name} opened a window for you`)}
+            {t(`${name}送给你一株${sp.name.zh}`, `${name} sent you a ${sp.name.en.toLowerCase()}`)}
           </p>
           <p className="mt-1.5 text-[11px] font-light tracking-[0.08em] text-ink-soft">
             <span className="text-umber">{t(sp.stages[stage].name)}</span> · {t(`送达于${formatDate(inv.arrivedAt, 'zh')}`, `Arrived ${formatDate(inv.arrivedAt, 'en')}`)}
           </p>
         </div>
       </div>
-      {inv.gift && <p className="mt-3 text-[11px] font-light tracking-[0.12em] text-umber [:lang(en)_&]:tracking-[0.02em]">{t('主人已为你附赠一个永久种植位', 'Its owner included a permanent place for you')}</p>}
-      {inv.note && <p className="mt-4 text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">“{t(inv.note)}”</p>}
+      
+      <p className="mt-4 text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在正处于${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage, and will continue growing with your own rhythms.`)}</p>
       <div className="mt-4 flex items-center gap-3">
         <span className="relative h-px flex-1 bg-ink/10">
           <span className="absolute inset-y-0 left-0 bg-umber/50" style={{ width: `${(left / PORCH) * 100}%` }} />
@@ -61,10 +61,10 @@ function InviteCard({ inv }: { inv: Invite }) {
       </div>
       <div className="mt-3 flex items-end justify-between">
         <InkButton className="!text-[13.5px]" onClick={() => a.welcome(inv.id)}>
-          {t('接收并放到窗台', 'Accept to windowsill')}
+          {t('接受赠花', 'Accept Gift')}
         </InkButton>
         <button type="button" onClick={() => a.dismissInvite(inv.id)} className="pb-3 text-[12px] font-light tracking-[0.22em] text-ink-faint transition hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
-          {t('忽略邀请', 'Ignore invitation')}
+          {t('暂不接受', 'Not now')}
         </button>
       </div>
     </article>
@@ -77,10 +77,10 @@ export function Porch() {
   const room = hasRoom(s)
   return (
     <PaperGround>
-      <PageHead title={t('收到的邀请', 'Received invitations')} sub={t('你收到的植物分享邀请会在这里保留 72 小时。', 'Plant invitations you receive stay here for 72 hours.')} />
+      <PageHead title={t('收到的邀请', 'Received invitations')} sub={t('赠花邀请将在这里保留 7 天。', 'Gift invitations stay here for 7 days.')} />
       <Section className="mt-6">
         <p className="text-[12.5px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">
-          {t('这里显示的是植物分享预览。接收后，这株植物会出现在你的窗台并占用一个种植位；忽略邀请则不会占用位置。邀请会在 72 小时后过期。', 'This is a preview of the shared plant. Accept it to place the plant on your windowsill; it will use one planting place. Ignoring it uses no place. The invitation expires after 72 hours.')}
+          {t('接受后，这株植物将进入你的花园，并占用一个种植位。花园没有空位时，需要先整理花园。邀请将在 7 天后失效。', 'Once accepted, the plant joins your garden and uses one planting place. If your garden is full, make room first. The invitation expires after 7 days.')}
         </p>
         <p className="mt-3 text-[11.5px] font-light tracking-[0.1em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">
           {room ? t(`现在有空位 · ${usedOf(s)} / ${capacityOf(s)}`, `A place is free · ${usedOf(s)} / ${capacityOf(s)}`) : t(`种植位已满 · ${usedOf(s)} / ${capacityOf(s)}`, `All places taken · ${usedOf(s)} / ${capacityOf(s)}`)}
@@ -105,7 +105,7 @@ export function Slots() {
   const cap = capacityOf(s)
   const occupants = [
     ...s.plants.map((p) => ({ key: p.id, label: t('自家 · 向日葵', 'Mine · sunflower'), kind: 'mine' as const })),
-    ...s.window.map((w) => ({ key: w.id, label: t(`窗台 · ${w.owner.name.zh}`, `Window · ${w.owner.name.en}`), kind: 'window' as const })),
+
   ]
   const bought0 = s.purchases.filter((p) => p.for === 'me').length
   const slots = Array.from({ length: Math.max(cap, occupants.length) }, (_, i) => ({ i, who: occupants[i], free: i < FREE_SLOTS, gifted: i >= FREE_SLOTS + bought0 }))
@@ -113,7 +113,7 @@ export function Slots() {
   const gifts = s.purchases.filter((p) => p.for !== 'me')
   return (
     <PaperGround>
-      <PageHead title={t('种植位', 'Planting places')} sub={t(`${usedOf(s)} / ${cap} 已有植物 · 花园与窗台共用`, `${usedOf(s)} / ${cap} in use · shared by Garden and Window`)} />
+      <PageHead title={t('种植位', 'Planting places')} sub={t(`${usedOf(s)} / ${cap} 已有植物 · 仅计算花园植物`, `${usedOf(s)} / ${cap} in use · garden plants only`)} />
       <Section className="mt-8">
         <ol className="grid grid-cols-3 gap-3">
           {slots.map(({ i, who, free, gifted }) => (
@@ -137,9 +137,8 @@ export function Slots() {
         <ul className="mt-7 space-y-2 text-[12px] font-light leading-[1.8] tracking-[0.04em] text-ink-soft">
           <li>{t('前 2 个种植位永久免费。', 'Your first 2 places are free forever.')}</li>
           <li>{t(`从第 3 个起，每个 ${SLOT_PRICE.zh}，一次购买，永久拥有。`, `From the 3rd, each is ${SLOT_PRICE.en} — bought once, yours forever.`)}</li>
-          <li>{t('花园与窗台共用种植位；正在生长的自家植物受保护，不会被窗台上的植物挤占。', 'Garden and Window share places; your growing plants are protected and never displaced by a watched plant.')}</li>
+          <li>{t('窗台只是观看权限，不占用种植位；只有进入花园的植物才占用种植位。', 'The windowsill is viewing access only and uses no planting place; only plants in your garden use a place.')}</li>
           <li>{t('生命档案永久保留，不占用种植位。', 'Life archives are kept forever and use no place.')}</li>
-          <li>{t('分享时可以附赠一个种植位，对方接收时永久获得。', 'When sharing, you can include a place; it becomes theirs forever when they accept.')}</li>
         </ul>
       </Section>
       <div className="flex items-end justify-between px-8 pt-8">
@@ -147,8 +146,7 @@ export function Slots() {
 
       </div>
       <Section title={t('记录', 'History')} className="mt-10 pb-[max(40px,5cqh)]">
-        {s.received > 0 && <p className="pt-hair relative py-3 text-[12.5px] font-light tracking-[0.06em] text-ink-soft">{t(`随邀请收到 ${s.received} 个永久种植位`, `${s.received} permanent place${s.received > 1 ? 's' : ''} received with invitations`)}</p>}
-        {bought.length + gifts.length === 0 && s.received === 0 && <p className="py-2 text-[11.5px] font-light text-ink-faint">{t('还没有购买记录。', 'Nothing bought yet.')}</p>}
+        {bought.length + gifts.length === 0 && <p className="py-2 text-[11.5px] font-light text-ink-faint">{t('还没有购买记录。', 'Nothing bought yet.')}</p>}
         {[...bought, ...gifts].map((p) => (
           <p key={p.id} className="pt-hair relative flex justify-between py-3 text-[12.5px] font-light tracking-[0.06em] text-ink-soft">
             <span>{p.for === 'me' ? t('为自己添了一个种植位', 'A place for me') : t('随邀请附赠了一个种植位', 'A place sent with an invitation')}</span>
