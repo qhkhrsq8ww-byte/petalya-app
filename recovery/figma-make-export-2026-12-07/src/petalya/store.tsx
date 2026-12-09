@@ -370,6 +370,23 @@ function useStoreValue(scenario: Scenario) {
         }),
       updateShare: (plantId: string, shareId: string, d: Partial<Share>) =>
         patch((p) => ({ plants: p.plants.map((x) => (x.id === plantId ? { ...x, shares: x.shares.map((sh) => (sh.id === shareId ? { ...sh, ...d } : sh)) } : x)) })),
+      expireGifts: (expired: { plantId: string; shareId: string }[]) =>
+        patch((p) => ({
+          plants: p.plants.map((x) => {
+            const ids = expired.filter((item) => item.plantId === x.id).map((item) => item.shareId)
+            if (!ids.length) return x
+            const expiredPending = x.shares.some((sh) => ids.includes(sh.id) && sh.status === 'pending')
+            const frozenFor = expiredPending && x.giftFrozenAt !== undefined ? nowOf(p) - x.giftFrozenAt : 0
+            return {
+              ...x,
+              sownAt: x.sownAt + frozenFor,
+              shares: x.shares.filter((sh) => !ids.includes(sh.id)),
+              giftPending: ids.includes(x.giftPending ?? '') ? undefined : x.giftPending,
+              giftFrozenAt: ids.includes(x.giftPending ?? '') ? undefined : x.giftFrozenAt,
+            }
+          }),
+          toast: toastOf('赠花邀请已过期 · 植物继续在你的花园生长', 'Gift invitation expired · the plant continues growing in your garden'),
+        })),
       closeShare: (plantId: string, shareId: string) =>
         patch((p) => ({
           plants: p.plants.map((x) => {
