@@ -77,7 +77,7 @@ export function Received invitations() {
   const room = hasRoom(s)
   return (
     <PaperGround>
-      <PageHead title={t('待安放邀请', 'Waiting invitations')} sub={t('你收到的植物分享邀请会在这里保留 72 小时。', 'Plant invitations you receive stay here for 72 hours.')} />
+      <PageHead title={t('收到的邀请', 'Received invitations')} sub={t('你收到的植物分享邀请会在这里保留 72 小时。', 'Plant invitations you receive stay here for 72 hours.')} />
       <Section className="mt-6">
         <p className="text-[12.5px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">
           {t('这里显示的是植物分享预览。接收后，这株植物会出现在你的窗台并占用一个种植位；忽略邀请则不会占用位置。邀请会在 72 小时后过期。', 'This is a preview of the shared plant. Accept it to place the plant on your windowsill; it will use one planting place. Ignoring it uses no place. The invitation expires after 72 hours.')}
