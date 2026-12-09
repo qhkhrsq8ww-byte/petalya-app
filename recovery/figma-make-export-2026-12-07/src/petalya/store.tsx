@@ -487,23 +487,22 @@ function useStoreValue(scenario: Scenario) {
             mode: kind === 'gift' ? 'natural' : 'virtual',
             sownAt: now - (kind === 'gift' ? 40 : 14) * DAY,
             posture: 'flourishing',
-            note: kind === 'gift' ? { zh: '给你留了一个位置，和它。', en: 'I saved you a place — and this.' } : { zh: '它今天朝着你的方向。', en: 'It faced your way today.' },
+            note: { zh: '这株花由我亲手养护，想送给你。', en: 'I have cared for this plant and would love to give it to you.' },
             arrivedAt: now,
-            gift: kind === 'gift',
+            gift: true,
           }
-          // "full": fill every free place first so the porch path shows
+          // Fill the recipient's actual Garden places for the full-capacity test.
           const extra = kind === 'full' ? Math.max(0, capacityOf(p) - usedOf(p)) : 0
-          const fillers: WindowPlant[] = Array.from({ length: extra }, (_, i) => ({
-            id: `w-fill-${now}-${i}`,
-            owner: { name: { zh: '远山', en: 'Yuan Shan' } },
+          const fillers: OwnedPlant[] = Array.from({ length: extra }, (_, i) => ({
+            id: `p-fill-${now}-${i}`,
             species: 'sunflower',
             mode: 'natural',
             sownAt: now - (20 + i * 9) * DAY,
             posture: 'poised',
-            placedAt: now - DAY,
+            shares: [],
+            rootedSeen: true,
           }))
-          const window = kind === 'room' && !hasRoom(p) ? p.window.slice(0, -1) : [...p.window, ...fillers]
-          return { window, incoming: inv, sheet: { kind: 'receive' }, stack: [], tab: 'window' }
+          return { plants: [...p.plants, ...fillers], incoming: inv, sheet: { kind: 'receive' }, stack: [], tab: 'window' }
         }),
       demoClaim: () =>
         patch((p) => {
