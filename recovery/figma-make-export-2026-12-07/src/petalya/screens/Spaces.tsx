@@ -58,6 +58,74 @@ function GardenPicture({ plant }: { plant: OwnedPlant }) {
   )
 }
 
+/** Plant pages are followed by one quiet planting page, so the garden can keep growing. */
+function GardenMarks({ count, index, onPick }: { count: number; index: number; onPick: (i: number) => void }) {
+  const { t } = useT()
+  return (
+    <div className="flex items-center gap-1.5">
+      {Array.from({ length: count }, (_, i) => (
+        <button key={i} type="button" aria-label={t(`第${i + 1}株植物`, `Plant ${i + 1}`)} onClick={() => onPick(i)} className="grid h-5 place-items-center">
+          <span className={`block h-px rounded-full bg-ink transition-all duration-700 ${i === index ? 'w-5 opacity-60' : 'w-2 opacity-20'}`} />
+        </button>
+      ))}
+      <button
+        type="button"
+        aria-label={t('种下一株', 'Plant another')}
+        aria-current={index === count ? 'page' : undefined}
+        onClick={() => onPick(count)}
+        className={`grid h-6 w-6 place-items-center rounded-full transition-colors duration-700 ${index === count ? 'bg-umber/10 text-umber' : 'text-ink-faint/70 hover:text-umber'}`}
+      >
+        <Icon.plus />
+      </button>
+    </div>
+  )
+}
+
+function GardenAddPage({ count, index }: { count: number; index: number }) {
+  const { s, a } = useStore()
+  const { t } = useT()
+  const full = usedOf(s) >= capacityOf(s)
+  const pick = (i: number) => a.patch({ gardenIndex: i })
+  return (
+    <>
+      <StagePicture
+        species={SPECIES.sunflower}
+        stage={0}
+        posture="poised"
+        label={t('再种一株，让花园继续生长', 'Plant another and let the garden grow')}
+      >
+        <div className={`pt-arrive-late ${titleAt} pointer-events-none`}>
+          <VerticalTitle
+            name={t('再种一株', 'Another plant')}
+            lines={[t('让花园继续生长', 'Let the garden grow')]}
+          />
+        </div>
+      </StagePicture>
+      <div className={`pt-arrive-late ${footAt}`}>
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[13px] font-light tracking-[0.16em] text-ink-soft">
+              {t(`花园里已有 ${count} 株植物`, `${count} ${count === 1 ? 'plant' : 'plants'} in your garden`)}
+            </p>
+            <p className="mt-2 text-[11.5px] font-light leading-[1.8] tracking-[0.05em] text-ink-faint">
+              {full
+                ? t('种植位已满，整理后再种一株。', 'Every place is in use. Make room before planting again.')
+                : t('播下一粒新种子，让花园多一份生长。', 'Sow another seed and let your garden grow.')}
+            </p>
+          </div>
+          <GardenMarks count={count} index={index} onPick={pick} />
+        </div>
+        <div className="mt-5 flex items-center justify-between gap-4">
+          <InkButton onClick={() => a.sheet(full ? { kind: 'capacity', reason: 'sow' } : { kind: 'sow' })}>
+            {full ? t('查看种植位', 'View planting places') : t('播下一粒种子', 'Sow a seed')}
+          </InkButton>
+          <PlacesLine />
+        </div>
+      </div>
+    </>
+  )
+}
+
 function GardenFoot({ plant, count, index }: { plant: OwnedPlant; count: number; index: number }) {
   const { a } = useStore()
   const { t } = useT()
@@ -88,7 +156,7 @@ function GardenFoot({ plant, count, index }: { plant: OwnedPlant; count: number;
           </span>
         </button>
         <div className="flex items-center gap-2">
-          <PagerMarks count={count} index={index} onPick={(i) => a.patch({ gardenIndex: i })} />
+          <GardenMarks count={count} index={index} onPick={(i) => a.patch({ gardenIndex: i })} />
           {plant.shares.length > 0 && (
             <button type="button" onClick={() => a.push({ name: 'shares', plant: plant.id })} className="ml-2 py-2 text-[10.5px] font-light tracking-[0.14em] text-ink-soft transition hover:text-ink [:lang(en)_&]:tracking-[0.02em]">
               {t(`${plant.shares.length} 扇窗`, `${plant.shares.length} open`)}
@@ -141,12 +209,19 @@ export function GardenSpace() {
       </EmptyPage>
     )
   }
-  const index = Math.min(s.gardenIndex, plants.length - 1)
+  const index = Math.min(s.gardenIndex, plants.length)
   return (
     <div className="absolute inset-0">
-      <Pager count={plants.length} index={index} onIndex={(i) => a.patch({ gardenIndex: i })} render={(i) => <GardenPicture plant={plants[i]} />} />
+      <Pager
+        count={plants.length + 1}
+        index={index}
+        onIndex={(i) => a.patch({ gardenIndex: i })}
+        render={(i) => i < plants.length
+          ? <GardenPicture plant={plants[i]} />
+          : <GardenAddPage count={plants.length} index={index} />}
+      />
       <div className={`pt-arrive-late ${topRight}`}>{corner}</div>
-      <GardenFoot plant={plants[index]} count={plants.length} index={index} />
+      {index < plants.length && <GardenFoot plant={plants[index]} count={plants.length} index={index} />}
     </div>
   )
 }
