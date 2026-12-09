@@ -29,7 +29,7 @@ export type Share = {
   createdAt: number
   note: string
   signature: string
-  /** a permanent place was bought and travels with the invitation */
+  /** Legacy gift marker used to identify a gift invitation. */
   gift: boolean
   status: 'pending' | 'accepted'
   /** private label for the sender (a name, or the email it was sent to) */
