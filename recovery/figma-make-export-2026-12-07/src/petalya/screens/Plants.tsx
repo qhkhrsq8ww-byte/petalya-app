@@ -88,16 +88,18 @@ export function PlantDetail({ id }: { id: string }) {
         </Section>
       )}
 
-      <Section title={t('分享', 'Sharing')} className="mt-9">
-        {plant.shares.length > 0 && (
-          <Row
-            label={t(`已开启 ${plant.shares.length} 扇窗`, `${plant.shares.length} window${plant.shares.length > 1 ? 's' : ''} open`)}
-            hint={t(`${plant.shares.filter((x) => x.status === 'accepted').length} 扇已接收 · ${plant.shares.filter((x) => x.status === 'pending').length} 扇待认领`, `${plant.shares.filter((x) => x.status === 'accepted').length} accepted · ${plant.shares.filter((x) => x.status === 'pending').length} not yet opened`)}
-            onClick={() => a.push({ name: 'shares', plant: id })}
-          />
-        )}
-        <Row label={t('分享这株植物', 'Share this plant')} hint={t('生成邀请链接，让一位亲友在自己的窗台观看', 'Create a link for one person to view it on their windowsill')} onClick={() => a.sheet({ kind: 'composer', id })} />
-      </Section>
+      {!plant.giftOrigin && (
+        <Section title={t('分享', 'Sharing')} className="mt-9">
+          {plant.shares.length > 0 && (
+            <Row
+              label={t(`已开启 ${plant.shares.length} 扇窗`, `${plant.shares.length} window${plant.shares.length > 1 ? 's' : ''} open`)}
+              hint={t(`${plant.shares.filter((x) => x.status === 'accepted').length} 扇已接收 · ${plant.shares.filter((x) => x.status === 'pending').length} 扇待认领`, `${plant.shares.filter((x) => x.status === 'pending').length} pending · ${plant.shares.filter((x) => x.status === 'accepted').length} accepted`)}
+              onClick={() => a.push({ name: 'shares', plant: id })}
+            />
+          )}
+          <Row label={t('分享这株植物', 'Share this plant')} hint={t('生成邀请链接，让一位亲友在自己的窗台观看', 'Create a link for one person to view it on their windowsill')} onClick={() => a.sheet({ kind: 'composer', id })} />
+        </Section>
+      )}
 
       <Section className="mt-6 pb-[max(40px,5cqh)]">
         <Row label={t('静静看一会儿', 'Spend a quiet moment')} hint={t('停下来，看看植物，随光慢慢呼吸', 'Pause, watch your plant and breathe with the light')} onClick={() => a.push({ name: 'sit', id })} />
