@@ -16,8 +16,6 @@ export const DAY = 24 * HOUR
 export const HESITATION = 24 * HOUR
 /** a share that arrives with no free place waits on the porch this long */
 export const PORCH = 7 * DAY
-/** a friend's plant that has completed stays, still, on the receiver's window */
-export const CURTAIN = 48 * HOUR
 /** the first two planting places are free forever */
 export const FREE_SLOTS = 2
 /** illustrative price for each place from the third on — one-off, permanent */
