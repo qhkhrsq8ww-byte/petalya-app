@@ -78,7 +78,7 @@ export type ArchiveEntry = {
 
 export type GiftRecord = { id: string; species: SpeciesId; stage: number; posture: PostureId; giftedAt: number; recipient?: string }
 
-export type Purchase = { id: string; at: number; for: 'me' | 'gift' }
+export type Purchase = { id: string; at: number; for: 'me' }
 
 export type Route =
   | { name: 'plant'; id: string }
@@ -526,7 +526,7 @@ function useStoreValue(scenario: Scenario) {
         }),
 
       /* ——— places ——— */
-      buy: (forWhom: 'me' | 'gift') =>
+      buy: (forWhom: 'me') =>
         patch((p) => ({ purchases: [...p.purchases, { id: `b-${Date.now()}`, at: nowOf(p), for: forWhom }] })),
 
       /* ——— other ——— */
