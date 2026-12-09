@@ -6,7 +6,7 @@ import { SPECIES } from '../species'
 import { capacityOf, hasRoom, useNow, usedOf, useStore, type Invite } from '../store'
 import { PageHead, PaperGround, Section } from '../ui'
 
-/* ——— Gift invitations · 收到的赠花 ——— */
+/* ——— Received invitations · 收到的邀请 ——— */
 
 function InviteCard({ inv }: { inv: Invite }) {
   const { a } = useStore()
@@ -42,7 +42,7 @@ function InviteCard({ inv }: { inv: Invite }) {
       <div className="flex gap-4">
         <StageThumb species={sp} stage={stage} className="aspect-[3/4] w-[78px] shrink-0 rounded-[2px] bg-paper-deep/50" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('收到的赠花', 'Gift invitation')}</p>
+          <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('收到的邀请', 'Gift invitation')}</p>
           <p className="mt-1.5 text-[15px] font-light leading-snug tracking-[0.12em] text-ink [:lang(en)_&]:tracking-[0.01em]">
             {t(`${name}为你打开了一扇窗`, `${name} opened a window for you`)}
           </p>
@@ -71,7 +71,7 @@ function InviteCard({ inv }: { inv: Invite }) {
   )
 }
 
-export function Gift invitations() {
+export function Received invitations() {
   const { s } = useStore()
   const { t } = useT()
   const room = hasRoom(s)
