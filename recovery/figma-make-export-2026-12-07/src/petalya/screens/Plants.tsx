@@ -250,11 +250,6 @@ function CompletedArchive({ entry }: { entry: ArchiveEntry }) {
       <Section title={t('最后几日的姿态', 'Its last days')}>
         <PostureWords postures={entry.postures} end={entry.completedAt} />
       </Section>
-      {entry.windows > 0 && (
-        <Section title={t('窗', 'Windows')} className="mt-8">
-          <p className="text-[13px] font-light tracking-[0.1em] text-ink-soft">{t(`曾为它打开 ${entry.windows} 扇窗`, `${entry.windows} window${entry.windows > 1 ? 's were' : ' was'} opened onto it`)}</p>
-        </Section>
-      )}
       <Note className="px-8 pb-[max(40px,5cqh)] pt-8">{t('植物完成生长后，完整记录会保留在生命档案中，不占用种植位。', 'When a plant completes its life, its full record stays in the archive and uses no planting place.')}</Note>
     </PaperGround>
   )
