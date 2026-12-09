@@ -377,6 +377,7 @@ function useStoreValue(scenario: Scenario) {
       setGiftShareEnabled: (plantId: string, enabled: boolean) =>
         patch((p) => ({
           plants: p.plants.map((x) => x.id === plantId && x.giftOrigin ? { ...x, giftOrigin: { ...x.giftOrigin, shareEnabled: enabled } } : x),
+          sheet: null,
           toast: enabled ? toastOf('已允许赠送者在窗台观看', 'The giver can now view this plant') : toastOf('已关闭窗台分享', 'Windowsill sharing is off'),
         })),
       acceptIncoming: () =>
