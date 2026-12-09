@@ -53,7 +53,7 @@ export type WindowPlant = {
   revokedAt?: number
 }
 
-/** An invitation: a still preview until welcomed. On the porch it lasts 72h and uses no place. */
+/** A gift invitation: a still preview until accepted. It remains available for seven days and uses no planting place. */
 export type Invite = Omit<WindowPlant, 'placedAt' | 'revokedAt'> & { arrivedAt: number; gift: boolean }
 
 /** Life archives are kept forever and never use a planting place. */
@@ -377,7 +377,7 @@ function useStoreValue(scenario: Scenario) {
           }
         }),
       declineIncoming: () => patch({ incoming: null, sheet: null, toast: toastOf('暂不接收 · 链接仍然有效', 'Not now · the link still works') }),
-      /** "先放在门廊" or "去腾出空位": the invitation waits as a still preview for 72h */
+      /** Keep the gift invitation for later; it remains available for seven days and uses no planting place. */
       porchIncoming: (thenWindow = false) =>
         patch((p) => {
           if (!p.incoming) return { sheet: null }
@@ -388,8 +388,8 @@ function useStoreValue(scenario: Scenario) {
             tab: 'window',
             stack: thenWindow ? [{ name: 'sharing' }] : [],
             toast: thenWindow
-              ? toastOf('邀请已暂放门廊 · 移除一株植物即可迎入', 'Waiting on the porch · remove a plant to welcome it in')
-              : toastOf('已放在门廊 · 可预览 72 小时', 'On the porch · previewable for 72 hours'),
+              ? toastOf('赠花邀请已保留 · 腾出种植位后即可接受', 'Gift invitation saved · make room in your garden before accepting')
+              : toastOf('已保留赠花邀请 · 有效期 7 天', 'Gift invitation saved · valid for 7 days'),
           }
         }),
       removeView: (id: string) =>
