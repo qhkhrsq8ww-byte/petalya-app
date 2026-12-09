@@ -121,11 +121,11 @@ export function Sharing() {
         ))}
         {!s.plants.some((p) => p.giftPending) && <Note>{t('目前没有待接受的赠花邀请。赠出记录会保留在生命档案中。', 'No pending gift invitations. Your gift records are kept in the life archive.')}</Note>}
       </Section>
-      <Section title={t('我在观看的', 'I watch')} className="mt-8">
+      <Section title={t('窗台上的植物', 'Plants on my windowsill')} className="mt-8">
         {s.window.map((w) => (
           <Row
             key={w.id}
-            label={t(`来自${w.owner.name.zh}`, `From ${w.owner.name.en}`)}
+            label={t(SPECIES[w.species].name)}
             hint={t(`最近更新 · ${formatDate(w.updatedAt ?? w.placedAt, lang)}`, `Last updated · ${formatDate(w.updatedAt ?? w.placedAt, lang)}`)}
             right={
               <button type="button" onClick={() => a.sheet({ kind: 'removeView', id: w.id })} className="text-[11.5px] font-light tracking-[0.14em] text-ink-faint transition hover:text-ink [:lang(en)_&]:tracking-[0.02em]">
