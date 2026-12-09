@@ -66,8 +66,8 @@ export function Notifications() {
   const { t } = useT()
   const items = [
     { k: 'stage' as const, label: t('进入新的生命阶段', 'A new life stage'), hint: t('轻轻告诉你一次', 'Told once, gently') },
-    { k: 'window' as const, label: t('有人接收了你的植物邀请', 'Someone accepts your plant invitation') },
-    { k: 'porch' as const, label: t('收到新的赠花邀请', 'A new plant invitation arrives'), hint: t('到期前 12 小时再轻轻提醒一次', 'Once more, 12 hours before it drifts away') },
+    { k: 'window' as const, label: t('有人接受了你的赠花邀请', 'Someone accepted your gift invitation') },
+    { k: 'porch' as const, label: t('收到新的赠花邀请', 'A new plant invitation arrives'), hint: t('收到时提醒一次，不反复催促', 'One gentle alert on arrival, never repeated') },
     { k: 'quiet' as const, label: t('夜间静默', 'Quiet at night'), hint: t('22:00 – 8:00 不打扰', 'No alerts 22:00 – 8:00') },
   ]
   return (
@@ -89,7 +89,7 @@ export function Account() {
     <PaperGround>
       <PageHead title={t('账户', 'Account')} />
       <Section className="mt-8">
-        <Row label={t('邀请署名', 'Invitation signature')} hint={t('对方在邀请中看到的称呼，可在每次分享时修改', 'The name viewers see; editable each time you share')} value={s.signature || t('未设置', 'Not set')} />
+        <Row label={t('赠花署名', 'Gift signature')} hint={t('收花人在赠花邀请中看到的称呼', 'The name the recipient sees on a gift invitation')} value={s.signature || t('未设置', 'Not set')} />
         <Row label={t('导出生命档案（演示）', 'Export life archives (demo)')} onClick={() => a.toast({ zh: '当前演示版本尚未提供档案导出', en: 'Archive export is not available in this demo' })} />
         <Row label={t('恢复购买（演示）', 'Restore purchases (demo)')} onClick={() => a.toast({ zh: '当前演示版本不支持真实购买或恢复购买', en: 'Purchases and restore are not available in this demo' })} />
         <Row label={t('退出登录', 'Sign out')} tone="quiet" onClick={() => a.toast({ zh: '演示中不会真的退出', en: 'Sign-out is disabled in this demo' })} />
