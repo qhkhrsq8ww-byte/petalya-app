@@ -387,6 +387,7 @@ function useStoreValue(scenario: Scenario) {
             plants: p.plants.map((x) => x.giftPending && expired.includes(x.giftPending.shareId)
               ? { ...x, giftPending: undefined, shares: x.shares.filter((sh) => !expired.includes(sh.id)) }
               : x),
+            stack: p.stack.filter((r) => !(r.name === 'delivery' && expired.includes(r.share))),
             toast: toastOf('赠花邀请已过期 · 植物恢复正常生长', 'Gift invitation expired · the plant has resumed growing'),
           }
         }),
