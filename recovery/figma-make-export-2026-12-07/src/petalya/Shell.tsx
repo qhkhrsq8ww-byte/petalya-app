@@ -259,7 +259,7 @@ function SowSheet() {
   )
 }
 
-function BuySelfSheet() {
+function BuySelfSheet({ invite, acceptIncoming }: { invite?: string; acceptIncoming?: boolean }) {
   const { s, a } = useStore()
   const { t } = useT()
   const [phase, setPhase] = useState<'confirm' | 'paying' | 'done'>('confirm')
@@ -269,7 +269,7 @@ function BuySelfSheet() {
       <>
         <Title sub={t('它永久属于你，可用于在花园中种植新的植物。', 'It is yours forever and can be used to grow another plant in your garden.')}>{t(`第 ${n} 个种植位已为你留好`, `Place ${n} is ready for you`)}</Title>
         <Actions>
-          <InkButton onClick={() => a.sheet(null)}>{t('好', 'Done')}</InkButton>
+          <InkButton onClick={() => { if (invite) a.welcome(invite); else if (acceptIncoming) a.acceptIncoming(); else a.sheet(null) }}>{t(invite || acceptIncoming ? '接受赠花' : '好', invite || acceptIncoming ? 'Accept gift' : 'Done')}</InkButton>
         </Actions>
       </>
     )
@@ -309,7 +309,7 @@ function ReceiveSheet() {
   if (!inv) return null
   const sp = SPECIES[inv.species]
   const stage = stageOf(inv, inv.arrivedAt)
-  const room = hasRoom(s)
+  const room = hasRoom(s) || !!inv.giftPlace
   const name = t(inv.owner.name)
   return (
     <>
@@ -329,7 +329,9 @@ function ReceiveSheet() {
       {room ? (
         <>
           <p className="pt-hair relative mt-4 py-3 text-[12.5px] font-light tracking-[0.06em] text-ink-soft">
-            {t(`接受后占用 1 个种植位 · 现有 ${usedOf(s)} / ${capacityOf(s)}`, `Accepting uses 1 planting place · ${usedOf(s)} / ${capacityOf(s)} in use`)}
+            {inv.giftPlace
+              ? t('赠花附带一个种植位，接受后永久归你所有。', 'This gift includes a permanent planting place for you.')
+              : t(`接受后占用 1 个种植位 · 现有 ${usedOf(s)} / ${capacityOf(s)}`, `Accepting uses 1 planting place · ${usedOf(s)} / ${capacityOf(s)} in use`)}
           </p>
           <Actions>
             <InkButton onClick={a.acceptIncoming}>{t('接受赠花', 'Accept Gift')}</InkButton>
@@ -343,6 +345,7 @@ function ReceiveSheet() {
             {t(`你的种植位已满（${usedOf(s)} / ${capacityOf(s)}），整理花园腾出一个位置后，就可以接受这株花。`, `Your garden is full (${usedOf(s)} / ${capacityOf(s)}). Make room in your garden before accepting this plant.`)}
           </p>
           <div className="mt-3">
+            <Row label={t(`为这株花添一个种植位 · ${SLOT_PRICE.zh}`, `Add a place for this gift · ${SLOT_PRICE.en}`)} hint={t('一次购买，永久拥有；收下后花园可以继续生长。', 'One-time purchase, yours forever. Accept the gift and keep your garden growing.')} onClick={() => a.sheet({ kind: 'buySelf', invite: sheet.invite, acceptIncoming: !sheet.invite })} />
             <Row label={t('前往花园整理种植位', 'Make room in your garden')} hint={t('整理后再回来接受这株花', 'Return to accept the plant once you have made room')} onClick={() => { a.sheet(null); a.setTab('garden') }} />
             <Row label={t('暂放在收到的赠花', 'Keep it in gift invitations')} hint={t('邀请有效期为 7 天，不占用种植位', 'The invitation remains valid for 7 days and uses no place')} onClick={() => a.porchIncoming()} />
             <button type="button" onClick={a.declineIncoming} className="mt-3 text-[11.5px] font-light tracking-[0.16em] text-ink-faint transition hover:text-ink-soft">{t('拒绝赠花', 'Decline gift')}</button>
@@ -457,7 +460,7 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
       )
     }
     case 'buySelf':
-      return <BuySelfSheet key="self" />
+      return <BuySelfSheet key={`self-${sheet.invite ?? 'incoming'}-${sheet.acceptIncoming ? 'accept' : 'stay'}`} invite={sheet.invite} acceptIncoming={sheet.acceptIncoming} />
     case 'permission': {
       const any = Object.values(s.health.types).some(Boolean)
       return (
