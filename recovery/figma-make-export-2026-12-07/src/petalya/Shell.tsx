@@ -279,7 +279,7 @@ function BuySelfSheet({ then }: { then?: string }) {
               else a.sheet(null)
             }}
           >
-            {then === 'sow' ? t('去播种', 'Sow now') : then ? t('迎进窗台', 'Welcome it in') : t('好', 'Done')}
+            {then === 'sow' ? t('去播种', 'Sow now') : then ? t('接受赠花', 'Accept Gift') : t('好', 'Done')}
           </InkButton>
         </Actions>
       </>
@@ -320,15 +320,15 @@ function ReceiveSheet() {
   if (!inv) return null
   const sp = SPECIES[inv.species]
   const stage = stageOf(inv, inv.arrivedAt)
-  const room = inv.gift || hasRoom(s)
+  const room = hasRoom(s)
   const name = t(inv.owner.name)
   return (
     <>
       <div className="flex gap-4">
         <StageThumb species={sp} stage={stage} className="aspect-[3/4] w-[84px] shrink-0 rounded-[2px] bg-paper-deep/50" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-light tracking-[0.24em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('一份植物邀请', 'A plant invitation')}</p>
-          <h2 className="mt-1.5 text-[18px] font-light leading-snug tracking-[0.14em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t(`${name}为你打开了一扇窗`, `${name} opened a window for you`)}</h2>
+          <p className="text-[11px] font-light tracking-[0.24em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('一份赠花邀请', 'A gift invitation')}</p>
+          <h2 className="mt-1.5 text-[18px] font-light leading-snug tracking-[0.14em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t(`${name}送给你一株${sp.name.zh}`, `${name} sent you a ${sp.name.en.toLowerCase()}`)}</h2>
           <p className="mt-1.5 text-[11.5px] font-light tracking-[0.08em] text-ink-soft">
             {t(sp.name)} · <span className="text-umber">{t(sp.stages[stage].name)}</span>
             {inv.owner.place ? ` · ${t(inv.owner.place)}` : ''}
@@ -336,14 +336,12 @@ function ReceiveSheet() {
         </div>
       </div>
       {inv.note && <p className="mt-5 text-[15px] font-light leading-[1.8] tracking-[0.06em] text-ink">“{t(inv.note)}”</p>}
-      <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('接收后，你可以透过植物的生长与姿态，感受对方近期的身心状态；不会看到具体健康数据，植物仍属于主人。', 'Once accepted, you can sense the owner’s recent well-being through the plant’s growth and posture. You will never see their specific health data; the plant remains theirs.')}</p>
+      <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在正处于${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage, and will continue growing with your own rhythms.`)}</p>
 
       {room ? (
         <>
           <p className="pt-hair relative mt-4 py-3 text-[12.5px] font-light tracking-[0.06em] text-ink-soft">
-            {inv.gift
-              ? t('主人已为你附赠一个永久种植位', 'Its owner included a permanent place for you')
-              : t(`将占用 1 个可用种植位 · 现有 ${usedOf(s)} / ${capacityOf(s)}`, `Uses 1 free place · ${usedOf(s)} / ${capacityOf(s)} in use`)}
+            {t(`接受后占用 1 个种植位 · 现有 ${usedOf(s)} / ${capacityOf(s)}`, `Accepting uses 1 planting place · ${usedOf(s)} / ${capacityOf(s)} in use`)}
           </p>
           <Actions>
             <InkButton onClick={a.acceptIncoming}>{t('迎进窗台', 'Welcome it in')}</InkButton>
@@ -353,12 +351,12 @@ function ReceiveSheet() {
       ) : (
         <>
           <p className="mt-4 border-l border-umber/40 pl-3 text-[12.5px] font-light leading-[1.8] tracking-[0.05em] text-ink-soft">
-            {t(`你的种植位已满（${usedOf(s)} / ${capacityOf(s)}），可以先在门廊预览 72 小时。`, `Your places are full (${usedOf(s)} / ${capacityOf(s)}). You can preview it on the porch for 72 hours.`)}
+            {t(`你的种植位已满（${usedOf(s)} / ${capacityOf(s)}），整理花园腾出一个位置后，就可以接受这株花。`, `Your garden is full (${usedOf(s)} / ${capacityOf(s)}). Make room in your garden before accepting this plant.`)}
           </p>
           <div className="mt-3">
             <Row label={t(`添置新种植位并迎入 · ${SLOT_PRICE.zh}`, `Add a place and welcome it · ${SLOT_PRICE.en}`)} hint={t('一次购买，永久拥有', 'Bought once, yours forever')} onClick={() => a.sheet({ kind: 'buySelf', then: 'incoming' })} />
             <Row label={t('前往窗台腾出一个空位', 'Free a place on your window')} hint={t('邀请会先在门廊等你', 'The invitation waits on the porch meanwhile')} onClick={() => a.porchIncoming(true)} />
-            <Row label={t('先放在门廊预览（72 小时）', 'Leave it on the porch (72 hours)')} hint={t('不占用种植位，到期后自然散去', 'Uses no place; drifts away when time is up')} onClick={() => a.porchIncoming()} />
+            <Row label={t('暂放在收到的赠花', 'Keep it in gift invitations')} hint={t('邀请有效期为 7 天，不占用种植位', 'The invitation remains valid for 7 days and uses no place')} onClick={() => a.porchIncoming()} />
           </div>
         </>
       )}
