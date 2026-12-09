@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { dayText, useT } from '../i18n'
-import { completedAt, CURTAIN, leftText, PORCH } from '../lifecycle'
+import { dayText, formatDate, useT } from '../i18n'
+import { leftText, PORCH } from '../lifecycle'
 import { InkButton } from '../Scene'
 import { POSTURES, type PostureId } from '../postures'
 import { SPECIES } from '../species'
@@ -46,7 +46,7 @@ function GardenPicture({ plant }: { plant: OwnedPlant }) {
   const { s } = useStore()
   const { t } = useT()
   const sp = SPECIES[plant.species]
-  const life = useLife(plant)
+  const life = useLife(plant, plant.giftPending?.sentAt)
   const posture = postureOf(plant, s.health)
   const w = useWhisper(posture)
   return (
@@ -130,10 +130,10 @@ function GardenFoot({ plant, count, index }: { plant: OwnedPlant; count: number;
   const { a } = useStore()
   const { t } = useT()
   const sp = SPECIES[plant.species]
-  const life = useLife(plant)
+  const life = useLife(plant, plant.giftPending?.sentAt)
   return (
     <div className={`pt-arrive-late ${footAt}`}>
-      {life.hesitation > 0 && (
+      {life.hesitation > 0 && !plant.giftPending && (
         <div className="mb-5 flex items-center justify-between gap-3 rounded-full bg-paper/75 py-2 pl-4 pr-2 backdrop-blur-sm" style={{ animation: 'pt-fade-in 1s ease both' }}>
           <p className="min-w-0 text-[11px] font-light leading-snug tracking-[0.1em] text-ink-soft [:lang(en)_&]:tracking-[0.02em]">
             <span className="text-umber">{t('萌芽犹豫期', 'Hesitation')}</span>
@@ -232,85 +232,47 @@ function WindowPicture({ plant }: { plant: WindowPlant }) {
   const { a } = useStore()
   const { t } = useT()
   const sp = SPECIES[plant.species]
-  const life = useLife(plant, plant.revokedAt)
+  const life = useLife(plant)
   const w = useWhisper(plant.posture)
-  const name = t(plant.owner.name)
-  const revoked = !!plant.revokedAt
-  const curtainLeft = completedAt(plant) + CURTAIN - life.now
   return (
     <StagePicture
       species={sp}
       stage={life.stage}
       posture={plant.posture}
       complete={life.complete}
-      frozen={revoked}
-      onPlant={life.complete || revoked ? () => a.push({ name: 'windowPlant', id: plant.id }) : w.touch}
-      label={t(`${name}的${sp.name.zh}`, `${name}’s ${sp.name.en.toLowerCase()}`)}
+      onPlant={() => a.push({ name: 'windowPlant', id: plant.id })}
+      label={t(`${sp.name.zh}，${POSTURE_NAME[plant.posture].zh}`, `${sp.name.en}, ${POSTURE_NAME[plant.posture].en}`)}
     >
       <div className={`pt-arrive-late ${titleAt} pointer-events-none`}>
-        <VerticalTitle
-          name={t(sp.name)}
-          lines={revoked ? [t(`来自${name}`, `From ${name}`), t('窗已关上', 'Window closed')] : life.complete ? [t(`来自${name}`, `From ${name}`), t('谢幕', 'Curtain call')] : [t(`来自${name}`, `From ${name}`), t(dayText(life.day))]}
-          whisper={life.complete || revoked ? undefined : w.node}
-        />
+        <VerticalTitle name={t(sp.name)} lines={[t(sp.stages[life.stage].name)]} whisper={life.complete ? undefined : w.node} />
       </div>
-      {(life.complete || revoked) && (
-        <div className="pointer-events-none absolute right-8 top-[max(120px,14cqh)] max-w-[55%] text-right" style={{ animation: 'pt-fade-in 2s ease both' }}>
-          {revoked ? (
-            <>
-              <p className="text-[11px] font-light leading-[1.8] tracking-[0.2em] text-ink-soft [:lang(en)_&]:tracking-[0.04em]">{t('主人已停止分享', 'Its owner stopped sharing')}</p>
-              <p className="mt-1 text-[10.5px] font-light tracking-[0.14em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">{t('画面停在了最后一刻', 'The picture rests at its last moment')}</p>
-            </>
-          ) : (
-            <>
-              <p className="text-[11px] font-light tracking-[0.24em] text-ink-soft [:lang(en)_&]:tracking-[0.04em]">{t('已自然完成', 'Completed')}</p>
-              <p className="mt-1 text-[10.5px] font-light tracking-[0.16em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">{t(`${leftText(curtainLeft).zh}后自动释放位置`, `Place frees itself in ${leftText(curtainLeft).en}`)}</p>
-            </>
-          )}
-        </div>
-      )}
     </StagePicture>
   )
 }
 
 function WindowFoot({ plant, count, index }: { plant: WindowPlant; count: number; index: number }) {
   const { a } = useStore()
-  const { t } = useT()
+  const { t, lang } = useT()
   const sp = SPECIES[plant.species]
-  const life = useLife(plant, plant.revokedAt)
-  const revoked = !!plant.revokedAt
+  const life = useLife(plant)
+  const updatedAt = plant.updatedAt ?? plant.placedAt
   const quiet = 'rounded-full border border-ink/15 bg-paper/60 px-3.5 py-1.5 text-[11px] font-light tracking-[0.14em] text-ink transition hover:border-umber/40 backdrop-blur-sm [:lang(en)_&]:tracking-[0.02em]'
   return (
     <div className={`pt-arrive-late ${footAt}`}>
-      {(revoked || life.complete) && (
-        <div className="mb-4" style={{ animation: 'pt-fade-in 1s ease both' }}>
-          <button type="button" onClick={() => a.sheet({ kind: 'removeView', id: plant.id })} className={quiet}>
-            {revoked ? t('移除这株植物并释放位置', 'Remove this plant and free the place') : t('移除这株植物并释放位置', 'Remove this plant and free the place')}
-          </button>
-        </div>
-      )}
       <div className="flex items-end justify-between gap-4">
         <button key={plant.id} type="button" onClick={() => a.push({ name: 'windowPlant', id: plant.id })} className="group min-w-0 text-left" style={{ animation: 'pt-fade-in 1s ease both' }}>
-          {plant.note && !revoked && <span className="mb-2 block text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">“{t(plant.note)}”</span>}
           <span className="flex items-center gap-2 text-[11px] font-light tracking-[0.16em] text-ink-soft [:lang(en)_&]:tracking-[0.02em]">
-            <span className="text-umber">{revoked ? t('对方已停止分享', 'The owner stopped sharing') : life.complete ? t('植物已完成生长', 'Plant life completed') : t(sp.stages[life.stage].name)}</span>
-            {!revoked && !life.complete && <span>{t(POSTURE_NAME[plant.posture])}</span>}
-            <span>
-              {t(plant.owner.name)}
-              {plant.owner.place ? ` · ${t(plant.owner.place)}` : ''}
-            </span>
-            <span className="text-ink-faint">
-              <Icon.chevron />
-            </span>
+            <span className="text-umber">{t(sp.stages[life.stage].name)}</span>
+            <span>{t(POSTURE_NAME[plant.posture])}</span>
+            <span className="text-ink-faint">{t('最近更新', 'Updated')} · {formatDate(updatedAt, lang)}</span>
+            <span className="text-ink-faint"><Icon.chevron /></span>
           </span>
         </button>
         <div className="flex shrink-0 items-center gap-2 pb-1">
           <PagerMarks count={count} index={index} onPick={(i) => a.patch({ windowIndex: i })} />
-          {!revoked && !life.complete && (
-            <button type="button" onClick={() => a.sheet({ kind: 'removeView', id: plant.id })} className="ml-1 py-1 text-[10.5px] font-light tracking-[0.16em] text-ink-faint transition hover:text-ink [:lang(en)_&]:tracking-[0.02em]">
-              {t('移除观看', 'Stop watching')}
-            </button>
-          )}
+          <button type="button" onClick={() => a.sheet({ kind: 'removeView', id: plant.id })} className={`ml-1 py-1 ${quiet}`}>
+            {t('移除', 'Remove')}
+          </button>
         </div>
       </div>
     </div>

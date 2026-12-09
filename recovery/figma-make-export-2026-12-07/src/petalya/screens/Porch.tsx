@@ -52,7 +52,7 @@ function InviteCard({ inv }: { inv: Invite }) {
         </div>
       </div>
       
-      <p className="mt-4 text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在正处于${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage, and will continue growing with your own rhythms.`)}</p>
+      <p className="mt-4 text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在是${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage and will continue growing with your own rhythms.`)}</p>
       <div className="mt-4 flex items-center gap-3">
         <span className="relative h-px flex-1 bg-ink/10">
           <span className="absolute inset-y-0 left-0 bg-umber/50" style={{ width: `${(left / PORCH) * 100}%` }} />
@@ -63,8 +63,8 @@ function InviteCard({ inv }: { inv: Invite }) {
         <InkButton className="!text-[13.5px]" onClick={() => a.welcome(inv.id)}>
           {t('接受赠花', 'Accept Gift')}
         </InkButton>
-        <button type="button" onClick={() => a.dismissInvite(inv.id)} className="pb-3 text-[12px] font-light tracking-[0.22em] text-ink-faint transition hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
-          {t('暂不接受', 'Not now')}
+        <button type="button" onClick={() => a.declineInvite(inv.id)} className="pb-3 text-[12px] font-light tracking-[0.22em] text-ink-faint transition hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
+          {t('拒绝赠花', 'Decline gift')}
         </button>
       </div>
     </article>
@@ -107,16 +107,14 @@ export function Slots() {
     ...s.plants.map((p) => ({ key: p.id, label: t('自家 · 向日葵', 'Mine · sunflower'), kind: 'mine' as const })),
 
   ]
-  const bought0 = s.purchases.filter((p) => p.for === 'me').length
-  const slots = Array.from({ length: Math.max(cap, occupants.length) }, (_, i) => ({ i, who: occupants[i], free: i < FREE_SLOTS, gifted: i >= FREE_SLOTS + bought0 }))
+  const slots = Array.from({ length: Math.max(cap, occupants.length) }, (_, i) => ({ i, who: occupants[i], free: i < FREE_SLOTS }))
   const bought = s.purchases.filter((p) => p.for === 'me')
-  const gifts = s.purchases.filter((p) => p.for !== 'me')
   return (
     <PaperGround>
       <PageHead title={t('种植位', 'Planting places')} sub={t(`${usedOf(s)} / ${cap} 已有植物 · 仅计算花园植物`, `${usedOf(s)} / ${cap} in use · garden plants only`)} />
       <Section className="mt-8">
         <ol className="grid grid-cols-3 gap-3">
-          {slots.map(({ i, who, free, gifted }) => (
+          {slots.map(({ i, who, free }) => (
             <li key={i} className={`relative flex aspect-[3/4] flex-col justify-between rounded-[3px] p-3 ${who ? 'bg-ivory/80 shadow-[0_10px_24px_-18px_rgba(74,52,36,.5)]' : 'border border-dashed border-ink/20'}`}>
               <span className="text-[10px] font-light tracking-[0.2em] text-ink-faint">{lang === 'zh' ? `第${'一二三四五六七八九十'[i] ?? i + 1}位` : `No. ${i + 1}`}</span>
               {who ? (
@@ -124,7 +122,7 @@ export function Slots() {
               ) : (
                 <span className="text-[11.5px] font-light tracking-[0.1em] text-ink-faint">{t('空着', 'Free')}</span>
               )}
-              <span className="text-[9.5px] font-light tracking-[0.16em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{free ? t('永久免费', 'Free forever') : gifted ? t('受赠 · 永久', 'Gifted · forever') : t('已购 · 永久', 'Owned forever')}</span>
+              <span className="text-[9.5px] font-light tracking-[0.16em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{free ? t('永久免费', 'Free forever') : t('已购 · 永久', 'Owned forever')}</span>
             </li>
           ))}
           <li>
@@ -146,10 +144,10 @@ export function Slots() {
 
       </div>
       <Section title={t('记录', 'History')} className="mt-10 pb-[max(40px,5cqh)]">
-        {bought.length + gifts.length === 0 && <p className="py-2 text-[11.5px] font-light text-ink-faint">{t('还没有购买记录。', 'Nothing bought yet.')}</p>}
-        {[...bought, ...gifts].map((p) => (
+        {bought.length === 0 && <p className="py-2 text-[11.5px] font-light text-ink-faint">{t('还没有购买记录。', 'Nothing bought yet.')}</p>}
+        {bought.map((p) => (
           <p key={p.id} className="pt-hair relative flex justify-between py-3 text-[12.5px] font-light tracking-[0.06em] text-ink-soft">
-            <span>{p.for === 'me' ? t('为自己添了一个种植位', 'A place for me') : t('随邀请附赠了一个种植位', 'A place sent with an invitation')}</span>
+            <span>{t('为自己添了一个种植位', 'A place for me')}</span>
             <span className="text-ink-faint">{formatDate(p.at, lang)}</span>
           </p>
         ))}

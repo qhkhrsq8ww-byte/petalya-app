@@ -54,7 +54,7 @@ function RouteView({ route }: { route: Route }) {
   }
 }
 
-/** Time-driven transitions: rooting, completion, and the end of a curtain call. */
+/** Time-driven transitions: rooting, completion, gift expiry and windowsill access. */
 function useLifeEvents() {
   const { s, a } = useStore()
   const now = nowOf(s)
@@ -62,10 +62,11 @@ function useLifeEvents() {
     if (!s.onboarded) return
     const ended = s.window.filter((w) => !!w.revokedAt || now >= completedAt(w)).map((w) => w.id)
     if (ended.length) a.releaseWindows(ended)
+    a.expireGiftInvites()
     if (s.moment) return
-    const done = s.plants.find((p) => isComplete(p, now))
+    const done = s.plants.find((p) => !p.giftPending && isComplete(p, now))
     if (done) return a.patch({ moment: { kind: 'complete', id: done.id }, sheet: null })
-    const rooted = s.plants.find((p) => !p.rootedSeen && hesitationLeft(p, now) <= 0)
+    const rooted = s.plants.find((p) => !p.giftPending && !p.rootedSeen && hesitationLeft(p, now) <= 0)
     if (rooted) a.patch({ moment: { kind: 'rooted', id: rooted.id }, sheet: null })
   }, [now, s.onboarded, s.window, s.plants, s.moment, a])
 }
@@ -171,9 +172,6 @@ function MomentView() {
             <p className="mt-3 text-[13px] font-light leading-[1.9] tracking-[0.05em] text-ink-soft">
               {t('本轮生长记录已保存。', 'The record of this growth cycle has been saved.')}
             </p>
-            {plant.shares.some((x) => x.status === 'accepted') && (
-              <p className="mt-2 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('在为它打开的窗里，它会定格停留 48 小时再谢幕。', 'In the windows opened onto it, it will stay still for 48 hours before its bow.')}</p>
-            )}
             <div className="mt-7">
               <InkButton
                 onClick={() => {
@@ -261,7 +259,7 @@ function SowSheet() {
   )
 }
 
-function BuySelfSheet({ then }: { then?: string }) {
+function BuySelfSheet() {
   const { s, a } = useStore()
   const { t } = useT()
   const [phase, setPhase] = useState<'confirm' | 'paying' | 'done'>('confirm')
@@ -271,16 +269,7 @@ function BuySelfSheet({ then }: { then?: string }) {
       <>
         <Title sub={t('它永久属于你，可用于在花园中种植新的植物。', 'It is yours forever and can be used to grow another plant in your garden.')}>{t(`第 ${n} 个种植位已为你留好`, `Place ${n} is ready for you`)}</Title>
         <Actions>
-          <InkButton
-            onClick={() => {
-              if (then === 'sow') a.sheet({ kind: 'sow' })
-              else if (then === 'incoming') a.acceptIncoming()
-              else if (then) a.welcome(then)
-              else a.sheet(null)
-            }}
-          >
-            {then === 'sow' ? t('去播种', 'Sow now') : then ? t('接受赠花', 'Accept Gift') : t('好', 'Done')}
-          </InkButton>
+          <InkButton onClick={() => a.sheet(null)}>{t('好', 'Done')}</InkButton>
         </Actions>
       </>
     )
@@ -299,7 +288,7 @@ function BuySelfSheet({ then }: { then?: string }) {
           onClick={() => {
             setPhase('paying')
             window.setTimeout(() => {
-              a.buy('me')
+              a.buy()
               setPhase('done')
             }, 900)
           }}
@@ -312,7 +301,7 @@ function BuySelfSheet({ then }: { then?: string }) {
   )
 }
 
-/** Opening an invitation link: 5A with a free (or gifted) place, 5B when full. */
+/** Opening an invitation link: 5A with a free place, 5B when full. */
 function ReceiveSheet() {
   const { s, a } = useStore()
   const { t } = useT()
@@ -335,7 +324,7 @@ function ReceiveSheet() {
           </p>
         </div>
       </div>
-      <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在正处于${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage, and will continue growing with your own rhythms.`)}</p>
+      <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在是${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage and will continue growing with your own rhythms.`)}</p>
 
       {room ? (
         <>
@@ -344,8 +333,9 @@ function ReceiveSheet() {
           </p>
           <Actions>
             <InkButton onClick={a.acceptIncoming}>{t('接受赠花', 'Accept Gift')}</InkButton>
-            <Quiet onClick={a.declineIncoming}>{t('暂不接受', 'Not now')}</Quiet>
+            <Quiet onClick={a.porchIncoming}>{t('稍后处理', 'Decide later')}</Quiet>
           </Actions>
+          <button type="button" onClick={a.declineIncoming} className="mt-3 text-[11.5px] font-light tracking-[0.16em] text-ink-faint transition hover:text-ink-soft">{t('拒绝赠花', 'Decline gift')}</button>
         </>
       ) : (
         <>
@@ -355,6 +345,7 @@ function ReceiveSheet() {
           <div className="mt-3">
             <Row label={t('前往花园整理种植位', 'Make room in your garden')} hint={t('整理后再回来接受这株花', 'Return to accept the plant once you have made room')} onClick={() => { a.sheet(null); a.setTab('garden') }} />
             <Row label={t('暂放在收到的赠花', 'Keep it in gift invitations')} hint={t('邀请有效期为 7 天，不占用种植位', 'The invitation remains valid for 7 days and uses no place')} onClick={() => a.porchIncoming()} />
+            <button type="button" onClick={a.declineIncoming} className="mt-3 text-[11.5px] font-light tracking-[0.16em] text-ink-faint transition hover:text-ink-soft">{t('拒绝赠花', 'Decline gift')}</button>
           </div>
         </>
       )}
@@ -413,23 +404,16 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
       return <GiftConsentSheet plantId={sheet.plantId} />
     case 'closeShare': {
       const plant = s.plants.find((p) => p.id === sheet.plant)
-      const sh = plant?.shares.find((x) => x.id === sheet.share)
-      if (!sh) return null
+      const invite = plant?.shares.find((x) => x.id === sheet.share)
+      if (!plant || !invite) return null
       return (
         <>
-          <Title
-            sub={
-              sh.status === 'accepted'
-                ? t('对方窗台上的这株植物会停在此刻，并安静地提示已停止分享。你的植物照常生长，不受任何影响。', 'On their window it will rest at this moment with a quiet note that sharing stopped. Your plant keeps growing, untouched.')
-                : t('这份邀请的链接会立即失效，对方将无法再认领。', 'The invitation link stops working at once; it can no longer be accepted.')
-            }
-          >
-            {t(`关闭「${sh.label || '未备注的窗'}」？`, `Close “${sh.label || 'unlabelled window'}”?`)}
+          <Title sub={t('撤回后，对方将无法再接受这株花。植物仍留在你的花园，并恢复正常生长。', 'After withdrawal, the recipient can no longer accept this plant. It stays in your garden and resumes growing.')}>
+            {t('撤回这份赠花邀请？', 'Withdraw this gift invitation?')}
           </Title>
-          {sh.gift && <Fine>{t('随邀请附赠的种植位：若对方已接收，仍永久归对方所有。', 'A place sent with it stays theirs forever if already accepted.')}</Fine>}
           <Actions>
-            <InkButton onClick={() => a.closeShare(sheet.plant, sheet.share)}>{t('停止分享', 'Stop sharing')}</InkButton>
-            <Quiet onClick={close}>{t('保持开着', 'Keep it open')}</Quiet>
+            <InkButton onClick={() => a.closeShare(sheet.plant, sheet.share)}>{t('确认撤回', 'Withdraw invitation')}</InkButton>
+            <Quiet onClick={close}>{t('暂不撤回', 'Keep invitation')}</Quiet>
           </Actions>
         </>
       )
@@ -439,24 +423,14 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
     case 'removeView': {
       const w = s.window.find((x) => x.id === sheet.id)
       if (!w) return null
-      const revoked = !!w.revokedAt
-      const curtain = !revoked && isComplete(w, now)
       return (
         <>
-          <Title
-            sub={
-              revoked
-                ? t('主人已停止分享。移除后，种植位随即释放。', 'Its owner stopped sharing. Removing it frees the place.')
-                : curtain
-                  ? t('它已自然完成，正在谢幕停留。提前释放后，它会安静离开，空出一个种植位。', 'It has completed and is taking its curtain call. Free the place now and it leaves quietly.')
-                  : t('它会从你的窗台离开，空出一个种植位。主人的植物照常生长，不会收到任何打扰。', 'It leaves your window and frees a place. The owner’s plant keeps growing, undisturbed.')
-            }
-          >
-            {revoked || curtain ? t('释放这个种植位？', 'Free this place?') : t(`不再观看来自${w.owner.name.zh}的向日葵？`, `Stop watching ${w.owner.name.en}’s sunflower?`)}
+          <Title sub={t('移除后，这株植物会从你的窗台消失，不影响植物主人的花园，也不会占用或释放你的种植位。', 'Removing it only clears your windowsill. It does not affect the owner’s garden or use/free any planting place.')}>
+            {t('从窗台移除这株植物？', 'Remove this plant from your windowsill?')}
           </Title>
           <Actions>
-            <InkButton onClick={() => a.removeView(w.id)}>{revoked ? t('移除并释放', 'Remove') : curtain ? t('提前释放', 'Free it now') : t('移除此植物', 'Remove')}</InkButton>
-            <Quiet onClick={close}>{t('留在窗台', 'Keep it')}</Quiet>
+            <InkButton onClick={() => a.removeView(w.id)}>{t('从窗台移除', 'Remove from windowsill')}</InkButton>
+            <Quiet onClick={close}>{t('暂时保留', 'Keep it')}</Quiet>
           </Actions>
         </>
       )
@@ -483,7 +457,7 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
       )
     }
     case 'buySelf':
-      return <BuySelfSheet key={'self' + (sheet.then ?? '')} then={sheet.then} />
+      return <BuySelfSheet key="self" />
     case 'permission': {
       const any = Object.values(s.health.types).some(Boolean)
       return (

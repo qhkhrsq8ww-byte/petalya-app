@@ -66,8 +66,8 @@ export function Notifications() {
   const { t } = useT()
   const items = [
     { k: 'stage' as const, label: t('进入新的生命阶段', 'A new life stage'), hint: t('轻轻告诉你一次', 'Told once, gently') },
-    { k: 'window' as const, label: t('有人接收了你的植物邀请', 'Someone accepts your plant invitation') },
-    { k: 'porch' as const, label: t('收到新的赠花邀请', 'A new plant invitation arrives'), hint: t('到期前 12 小时再轻轻提醒一次', 'Once more, 12 hours before it drifts away') },
+    { k: 'window' as const, label: t('有人接受了你的赠花邀请', 'Someone accepted your gift invitation') },
+    { k: 'porch' as const, label: t('收到新的赠花邀请', 'A new plant invitation arrives'), hint: t('收到时提醒一次，不反复催促', 'One gentle alert on arrival, never repeated') },
     { k: 'quiet' as const, label: t('夜间静默', 'Quiet at night'), hint: t('22:00 – 8:00 不打扰', 'No alerts 22:00 – 8:00') },
   ]
   return (
@@ -89,7 +89,7 @@ export function Account() {
     <PaperGround>
       <PageHead title={t('账户', 'Account')} />
       <Section className="mt-8">
-        <Row label={t('邀请署名', 'Invitation signature')} hint={t('对方在邀请中看到的称呼，可在每次分享时修改', 'The name viewers see; editable each time you share')} value={s.signature || t('未设置', 'Not set')} />
+        <Row label={t('赠花署名', 'Gift signature')} hint={t('收花人在赠花邀请中看到的称呼', 'The name the recipient sees on a gift invitation')} value={s.signature || t('未设置', 'Not set')} />
         <Row label={t('导出生命档案（演示）', 'Export life archives (demo)')} onClick={() => a.toast({ zh: '当前演示版本尚未提供档案导出', en: 'Archive export is not available in this demo' })} />
         <Row label={t('恢复购买（演示）', 'Restore purchases (demo)')} onClick={() => a.toast({ zh: '当前演示版本不支持真实购买或恢复购买', en: 'Purchases and restore are not available in this demo' })} />
         <Row label={t('退出登录', 'Sign out')} tone="quiet" onClick={() => a.toast({ zh: '演示中不会真的退出', en: 'Sign-out is disabled in this demo' })} />
@@ -106,26 +106,26 @@ export function Sharing() {
   const waiting = s.porch.filter((i) => now < i.arrivedAt + PORCH).length
   return (
     <PaperGround>
-      <PageHead title={t('分享管理', 'Sharing settings')} sub={t('让关心，有一种安静的表达。', 'A quiet way to show you care.')} />
+      <PageHead title={t('赠花与窗台', 'Gifts & windowsills')} sub={t('让关心，有一种安静的表达。', 'A quiet way to show you care.')} />
       <Section className="mt-4">
         <Note>{t('窗台是赠花后由收花人主动开启的一扇窗。分享时只展示植物图片、生长阶段、植物姿态和最近更新时间，不同步具体健康数据或健康记录。', 'A windowsill is opened by the recipient after accepting a gift. Sharing shows only the plant image, growth stage, posture and last updated time — never specific health data or health records.')}</Note>
       </Section>
-      <Section title={t('我打开的窗', 'Windows I opened')} className="mt-8">
-        {s.plants.map((p) => (
+      <Section title={t('待接受的赠花', 'Pending gifts')} className="mt-8">
+        {s.plants.filter((p) => p.giftPending).map((p) => (
           <Row
             key={p.id}
             label={t(SPECIES[p.species].name)}
-            hint={p.shares.length ? t(`${p.shares.length} 扇窗 · ${p.shares.filter((x) => x.status === 'accepted').length} 扇已接收`, `${p.shares.length} open · ${p.shares.filter((x) => x.status === 'accepted').length} accepted`) : t('尚未分享', 'Not shared')}
-            onClick={() => (p.shares.length ? a.push({ name: 'shares', plant: p.id }) : a.sheet({ kind: 'composer', id: p.id }))}
+            hint={t('已发出 · 等待对方接受', 'Sent · awaiting acceptance')}
+            onClick={() => a.push({ name: 'shares', plant: p.id })}
           />
         ))}
-        {!s.plants.length && <Note>{t('花园里还没有正在生长的植物。', 'Nothing is growing in your garden yet.')}</Note>}
+        {!s.plants.some((p) => p.giftPending) && <Note>{t('目前没有待接受的赠花邀请。赠出记录会保留在生命档案中。', 'No pending gift invitations. Your gift records are kept in the life archive.')}</Note>}
       </Section>
-      <Section title={t('我在观看的', 'I watch')} className="mt-8">
+      <Section title={t('窗台上的植物', 'Plants on my windowsill')} className="mt-8">
         {s.window.map((w) => (
           <Row
             key={w.id}
-            label={t(`来自${w.owner.name.zh}`, `From ${w.owner.name.en}`)}
+            label={t(SPECIES[w.species].name)}
             hint={t(`最近更新 · ${formatDate(w.updatedAt ?? w.placedAt, lang)}`, `Last updated · ${formatDate(w.updatedAt ?? w.placedAt, lang)}`)}
             right={
               <button type="button" onClick={() => a.sheet({ kind: 'removeView', id: w.id })} className="text-[11.5px] font-light tracking-[0.14em] text-ink-faint transition hover:text-ink [:lang(en)_&]:tracking-[0.02em]">
@@ -187,16 +187,16 @@ export function DemoReceive({ compact = false }: { compact?: boolean }) {
       {!compact && <p className="mb-3 text-[13px] font-light tracking-[0.06em] text-ink-soft">{t('模拟另一端', 'The other side')}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={btn} onClick={() => a.demoInvite('room')}>
-          {t('收到邀请 · 有空位', 'Invitation · room')}
+          {t('赠花邀请 · 花园有空位', 'Gift invitation · room available')}
         </button>
         <button type="button" className={btn} onClick={() => a.demoInvite('full')}>
-          {t('收到邀请 · 已满', 'Invitation · full')}
+          {t('赠花邀请 · 花园已满', 'Gift invitation · garden full')}
         </button>
         <button type="button" className={btn} onClick={() => a.demoInvite('gift')}>
-          {t('收到邀请 · 附赠种植位', 'Invitation · place included')}
+          {t('收到赠花邀请', 'Gift invitation')}
         </button>
         <button type="button" className={btn} onClick={a.demoClaim}>
-          {t('对方认领我的邀请', 'They accept mine')}
+          {t('模拟对方接受赠花', 'Simulate gift acceptance')}
         </button>
         <button type="button" className={btn} onClick={a.demoRevoke}>
           {t('主人关上一扇窗', 'An owner closes a window')}
@@ -223,13 +223,10 @@ export function DemoClock({ compact = false }: { compact?: boolean }) {
           {t('+1 日', '+1 day')}
         </button>
         <button type="button" className={btn} onClick={() => a.advance(PORCH)}>
-          {t('+72 小时', '+72 hours')}
+          {t('+7 天', '+7 days')}
         </button>
         <button type="button" className={btn} disabled={!cur} onClick={() => cur && a.completeNow(cur.id)}>
           {t('让当前向日葵完成', 'Complete current sunflower')}
-        </button>
-        <button type="button" className={btn} onClick={a.endCurtains}>
-          {t('+48 小时（谢幕结束）', '+48h (curtain ends)')}
         </button>
       </div>
     </div>
@@ -239,19 +236,19 @@ export function DemoClock({ compact = false }: { compact?: boolean }) {
 export function Rules() {
   const { t } = useT()
   const rules = [
-    { h: t('萌芽犹豫期', 'Hesitation'), b: t('播种后的前 24 小时，可以收回种子重新选择。超过 24 小时，它将正式扎根，锁定直至自然完成。', 'For 24 hours after sowing you may take the seed back and choose again. After that it takes root and stays until its life completes.') },
-    { h: t('种植位', 'Places'), b: t(`花园与窗台共用种植位。前 ${FREE_SLOTS} 个永久免费，从第 3 个起每个 ${SLOT_PRICE.zh}，一次购买永久拥有；也可以在分享时附赠给对方。`, `Garden and Window share places. The first ${FREE_SLOTS} are free forever; from the 3rd, each is ${SLOT_PRICE.en}, bought once and kept forever. You can also include one when sharing.`) },
-    { h: t('保护', 'Protection'), b: t('正在生长的自家植物受保护，不会被窗台上的植物挤占。', 'Your growing plants are protected and never displaced by a watched plant.') },
-    { h: t('收到的邀请', 'Received invitations'), b: t('收到的邀请会先以静态预览保留 72 小时。接收后会出现在窗台并占用一个种植位；忽略则不会占用位置。', 'An invitation stays as a still preview for 72 hours. Accepting places it on your windowsill and uses one planting place; ignoring it uses no place.') },
-    { h: t('谢幕', 'Curtain call'), b: t('窗台上的植物自然完成后，定格停留 48 小时，然后自动离开，空出种植位；也可以提前释放。', 'When a watched plant completes, it stays still for 48 hours, then leaves by itself and frees the place — or free it sooner.') },
-    { h: t('生命档案', 'Life archive'), b: t('每一株植物的档案永久保留，不占用种植位。', 'Every plant’s archive is kept forever and uses no place.') },
-    { h: t('一株一窗', 'One plant, one window'), b: t('没有好友关系。每次分享都为当前这株植物生成一个独立的一次性邀请；植物仍属于主人，观看者只读。', 'No friends system. Each share creates one independent, one-off invitation for that plant; the plant stays its owner’s and the viewer only watches.') },
-    { h: t('关窗', 'Closing the window'), b: t('各自可控：分享的人可以随时关闭某扇窗，观看的人可以随时移除。', 'Each side stays in control: the sharer may close a window, and the viewer may remove it at any time.') },
-    { h: t('健康数据', 'Health data'), b: t('由你主动授权，可跳过、管理或撤销；只映照为姿态，不让植物跳过、倒退或重置阶段，也不呈现分数或诊断。', 'Only with your permission; skip, manage or revoke it any time. It is only reflected as posture — never skipping, reversing or restarting a stage, never a score or diagnosis.') },
+    { h: t('种植位', 'Planting places'), b: t(`花园里的每株植物占用一个种植位。窗台只是观看权限，不占用种植位。前 ${FREE_SLOTS} 个种植位永久免费；之后可按页面提示增加。赠花不会附赠种植位。`, `Each plant in your Garden uses one planting place. Windowsill viewing is only a permission and uses no place. Your first ${FREE_SLOTS} places are free; additional places can be added when needed. Gifts do not include extra places.`) },
+    { h: t('赠送植物', 'Giving a plant'), b: t('从自己的花园选择一株真实存在的植物赠送。对方接受后，植物才转移所有权：从你的花园移出，进入对方的花园。接受前，它仍属于你，并继续占用你的种植位。', 'Choose an existing plant from your Garden. Ownership transfers only when the recipient accepts: it leaves your Garden and joins theirs. Until then, it remains yours and uses your planting place.') },
+    { h: t('赠花邀请', 'Gift invitations'), b: t('邀请有效期为 7 天。对方可以接受、拒绝或暂不处理；暂不处理不等于拒绝。接受前你可以撤回，接受后不能收回。拒绝、撤回或过期后，植物留在你的花园并恢复生长。', 'Invitations last 7 days. The recipient may accept, decline or leave it unanswered; not responding is not a refusal. You can withdraw before acceptance, but not after. If declined, withdrawn or expired, the plant stays in your Garden and resumes growing.') },
+    { h: t('状态交接', 'Passing on its state'), b: t('对方接受时，植物保留赠出时的生长阶段、姿态和视觉形态。之后才开始随着对方的身心节律继续生长，不会在交接瞬间跳变。', 'When accepted, the plant keeps the growth stage, posture and visual form it had when gifted. Only after the handover does it begin following the recipient’s rhythms, without a sudden visual jump.') },
+    { h: t('窗台分享', 'Windowsill sharing'), b: t('接受赠花后，收花人可以单独决定是否让赠送者在窗台看见这株植物。接受赠花不等于同意分享；分享可以之后开启，也可以随时关闭。', 'After accepting a gift, the recipient separately decides whether the giver may see the plant on their windowsill. Accepting a gift does not mean agreeing to share; sharing can be enabled later or turned off at any time.') },
+    { h: t('隐私', 'Privacy'), b: t('窗台只展示植物图片、生长阶段、植物姿态和最近更新时间，不展示步数、睡眠、心率等原始健康数据，也不展示健康报告或评分。', 'The windowsill shows only the plant image, lifecycle stage, posture and last updated time. It never shows raw health data such as steps, sleep or heart rate, nor health reports or scores.') },
+    { h: t('生命档案', 'Life records'), b: t('赠送者只保留赠出那一刻的静态记录；收花人从接受时开始记录植物完整的一生。植物自然完成生命周期后，进入收花人的生命档案，赠送者窗台上的实时展示同时结束。', 'The giver keeps a still record of the moment it was gifted. The recipient records the plant’s full life from acceptance onward. When its lifecycle completes, it enters the recipient’s life archive and its live windowsill display ends.') },
+    { h: t('二次转赠', 'Passing it on again'), b: t('V1 暂不支持二次转赠。一株植物同一时刻只属于一个人。', 'V1 does not support gifting a gifted plant onward. A plant belongs to one person at a time.') },
+    { h: t('健康数据', 'Health data'), b: t('健康数据只在本人授权后用于映照自己的植物姿态。赠花和窗台分享都不会转移或公开原始健康数据。', 'With permission, health data is used only to shape your own plant’s posture. Gifting and windowsill sharing never transfer or reveal raw health data.') },
   ]
   return (
     <PaperGround>
-      <PageHead title={t('生长约定', 'How Petalya grows')} sub={t('V1.1 · 当前开放向日葵', 'V1.1 · sunflower only for now')} />
+      <PageHead title={t('生长约定', 'How Petalya grows')} sub={t('V1.0 · 赠花与窗台', 'V1.0 · Gifts & windowsills')} />
       <ol className="mt-8 space-y-7 px-8 pb-[max(40px,5cqh)]">
         {rules.map((r, i) => (
           <li key={i} className="flex gap-5">

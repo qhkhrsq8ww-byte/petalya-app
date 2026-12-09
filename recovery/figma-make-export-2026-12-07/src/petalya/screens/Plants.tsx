@@ -32,7 +32,7 @@ export function PlantDetail({ id }: { id: string }) {
   const { s, a } = useStore()
   const { t, lang } = useT()
   const plant = s.plants.find((p) => p.id === id)
-  const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' })
+  const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' }, plant?.giftPending?.sentAt)
   if (!plant) return null
   const sp = SPECIES[plant.species]
   const posture = postureOf(plant, s.health)
@@ -42,7 +42,13 @@ export function PlantDetail({ id }: { id: string }) {
       <Hero species={sp} stage={life.stage} posture={posture} />
       <TitleBlock species={sp} meta={[t(dayText(life.day)), t(modeName(plant.mode)), t(`${formatDate(plant.sownAt, lang)}播种`, `Sown ${formatDate(plant.sownAt, lang)}`)]} />
 
-      {life.hesitation > 0 ? (
+      {plant.giftPending ? (
+        <Section className="mt-7">
+          <Note className="border-l border-umber/40 pl-4">
+            {t('赠花邀请等待对方接受期间，植物会停留在赠出时的生长阶段和姿态。', 'While the gift invitation awaits acceptance, the plant stays at the growth stage and posture it had when sent.')}
+          </Note>
+        </Section>
+      ) : life.hesitation > 0 ? (
         <Section className="mt-7">
           <div className="border-l border-umber/40 pl-4">
             <p className="text-[13px] font-light tracking-[0.14em] text-umber [:lang(en)_&]:tracking-[0.02em]">{t('萌芽犹豫期', 'Hesitation period')}</p>
@@ -50,7 +56,7 @@ export function PlantDetail({ id }: { id: string }) {
               {t(`还有 ${leftText(life.hesitation).zh}。在此之前可以收回种子，重新选择；之后它将正式扎根，直至自然完成。`, `${leftText(life.hesitation).en} left. Until then you may take the seed back and choose again; after that it takes root until its life completes.`)}
             </p>
             <button type="button" onClick={() => a.sheet({ kind: 'retract', id })} className="mt-2 py-1 text-[12px] font-light tracking-[0.2em] text-ink transition hover:text-umber [:lang(en)_&]:tracking-[0.02em]">
-              {t('收回种子，重新选择', 'Take back the seed')}
+              {t('收回种子，重新选择', 'Take back this seed')}
             </button>
           </div>
         </Section>
@@ -88,16 +94,17 @@ export function PlantDetail({ id }: { id: string }) {
         </Section>
       )}
 
-      {!plant.giftOrigin && (
-        <Section title={t('分享', 'Sharing')} className="mt-9">
-          {plant.shares.length > 0 && (
-            <Row
-              label={t(`已开启 ${plant.shares.length} 扇窗`, `${plant.shares.length} window${plant.shares.length > 1 ? 's' : ''} open`)}
-              hint={t(`${plant.shares.filter((x) => x.status === 'accepted').length} 扇已接收 · ${plant.shares.filter((x) => x.status === 'pending').length} 扇待认领`, `${plant.shares.filter((x) => x.status === 'pending').length} pending · ${plant.shares.filter((x) => x.status === 'accepted').length} accepted`)}
-              onClick={() => a.push({ name: 'shares', plant: id })}
-            />
-          )}
-          <Row label={t('分享这株植物', 'Share this plant')} hint={t('生成邀请链接，让一位亲友在自己的窗台观看', 'Create a link for one person to view it on their windowsill')} onClick={() => a.sheet({ kind: 'composer', id })} />
+      {plant.giftPending ? (
+        <Section title={t('赠花邀请', 'Gift invitation')} className="mt-9">
+          <Row
+            label={t('已发出 · 等待对方接受', 'Sent · awaiting acceptance')}
+            hint={t('邀请有效期 7 天；接受前，植物暂停生长并留在你的花园。', 'Valid for 7 days. Until accepted, the plant pauses and stays in your garden.')}
+            onClick={() => a.push({ name: 'delivery', plant: id, share: plant.giftPending!.shareId })}
+          />
+        </Section>
+      ) : !plant.giftOrigin && (
+        <Section title={t('赠花', 'Gift a plant')} className="mt-9">
+          <Row label={t('赠送这株植物', 'Gift this plant')} hint={t('将自己养护过的植物送给一位重要的人', 'Give a plant you have cared for to someone important')} onClick={() => a.sheet({ kind: 'composer', id })} />
         </Section>
       )}
 
@@ -192,7 +199,7 @@ function GrowingArchive({ id }: { id: string }) {
   const { s } = useStore()
   const { t } = useT()
   const plant = s.plants.find((p) => p.id === id)!
-  const life = useLife(plant)
+  const life = useLife(plant, plant.giftPending?.sentAt)
   const sp = SPECIES[plant.species]
   const seed = plant.id.split('').reduce((n, c) => n + c.charCodeAt(0), 0)
   const n = Math.min(7, life.day)
@@ -243,11 +250,6 @@ function CompletedArchive({ entry }: { entry: ArchiveEntry }) {
       <Section title={t('最后几日的姿态', 'Its last days')}>
         <PostureWords postures={entry.postures} end={entry.completedAt} />
       </Section>
-      {entry.windows > 0 && (
-        <Section title={t('窗', 'Windows')} className="mt-8">
-          <p className="text-[13px] font-light tracking-[0.1em] text-ink-soft">{t(`曾为它打开 ${entry.windows} 扇窗`, `${entry.windows} window${entry.windows > 1 ? 's were' : ' was'} opened onto it`)}</p>
-        </Section>
-      )}
       <Note className="px-8 pb-[max(40px,5cqh)] pt-8">{t('植物完成生长后，完整记录会保留在生命档案中，不占用种植位。', 'When a plant completes its life, its full record stays in the archive and uses no planting place.')}</Note>
     </PaperGround>
   )
@@ -273,6 +275,21 @@ export function ArchiveList() {
           ))}
         </Section>
       )}
+      <Section title={t('赠出记录', 'Gift records')} className="mt-8">
+        {s.giftRecords.length ? s.giftRecords.map((record) => {
+          const sp = SPECIES[record.species]
+          return (
+            <div key={record.id} className="pt-hair relative flex items-center gap-4 py-4">
+              <StageThumb species={sp} stage={record.stage} posture={record.posture} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-light tracking-[0.12em] text-ink">{t(sp.name)}</span>
+                <span className="mt-1 block text-[11.5px] font-light tracking-[0.06em] text-ink-soft">{t(sp.stages[record.stage]?.name ?? sp.stages[0].name)} · {t('赠给', 'Gifted to')} {record.recipient}</span>
+                <span className="mt-1 block text-[10.5px] font-light tracking-[0.06em] text-ink-faint">{formatDate(record.giftedAt, lang)}</span>
+              </span>
+            </div>
+          )
+        }) : <Note className="py-4">{t('送出的植物会留下一张静态记录，记住赠出的那一刻。', 'A still record will remain for each plant you give, preserving that moment.')}</Note>}
+      </Section>
       <Section title={t('已自然完成', 'Completed')} className="mt-8 pb-[max(40px,5cqh)]">
         {s.archives.length ? (
           s.archives.map((e) => {
@@ -301,7 +318,7 @@ function GrowingRow({ id }: { id: string }) {
   const { s, a } = useStore()
   const { t } = useT()
   const plant = s.plants.find((p) => p.id === id)!
-  const life = useLife(plant)
+  const life = useLife(plant, plant.giftPending?.sentAt)
   const sp = SPECIES[plant.species]
   return (
     <button type="button" onClick={() => a.push({ name: 'archive', id })} className="pt-hair relative flex w-full items-center gap-5 py-4 text-left transition-opacity duration-500 hover:opacity-75">
