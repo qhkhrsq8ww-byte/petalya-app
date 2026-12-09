@@ -441,20 +441,21 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
     }
     case 'capacity': {
       const inv = sheet.invite ? s.porch.find((i) => i.id === sheet.invite) : undefined
-      const body =
-        sheet.reason === 'porch'
-          ? t(`想迎入${inv ? '来自' + inv.owner.name.zh + '的' : ''}向日葵，需要一个空着的种植位。它会在门廊继续等候，不会挤占你正在生长的植物。`, 'To welcome it in you need a free place. It keeps waiting on the porch and never displaces your growing plants.')
-          : t('播下新的种子需要一个空着的种植位。正在生长的植物都受保护，不会被移走。', 'Sowing needs a free place. Growing plants are protected and won’t be moved.')
+      const isGift = sheet.reason === 'porch'
+      const body = isGift
+        ? t(`花园已满（${usedOf(s)} / ${capacityOf(s)}）。整理花园，腾出一个种植位后，就可以接受${inv ? '这株花' : '这份赠花'}。`, `Your garden is full (${usedOf(s)} / ${capacityOf(s)}). Make room in your garden before accepting this gift.`)
+        : t('播下新的种子需要一个空着的种植位。正在生长的植物都受保护，不会被移走。', 'Sowing needs a free place. Growing plants are protected and won’t be moved.')
       return (
         <>
           <Title sub={body}>{t(`种植位已满 · ${usedOf(s)} / ${capacityOf(s)}`, `All places taken · ${usedOf(s)} / ${capacityOf(s)}`)}</Title>
           <div className="space-y-0">
-            <Row label={t(`添一个种植位 · ${SLOT_PRICE.zh}`, `Add a place · ${SLOT_PRICE.en}`)} hint={t('一次购买，永久拥有', 'Bought once, yours forever')} onClick={() => a.sheet({ kind: 'buySelf', then: sheet.reason === 'porch' ? sheet.invite : sheet.reason === 'sow' ? 'sow' : undefined })} />
-            {s.window.length > 0 && <Row label={t('前往窗台腾出一个空位', 'Free a place on your window')} hint={t('移除一株观看中的植物', 'Stop watching one plant')} onClick={() => a.push({ name: 'sharing' })} />}
+            {!isGift && <Row label={t(`添一个种植位 · ${SLOT_PRICE.zh}`, `Add a place · ${SLOT_PRICE.en}`)} hint={t('一次购买，永久拥有', 'Bought once, yours forever')} onClick={() => a.sheet({ kind: 'buySelf' })} />}
+            {isGift && s.incoming && <Row label={t('暂放在收到的赠花', 'Keep it in gift invitations')} hint={t('邀请有效期为 7 天，不占用种植位', 'The invitation remains valid for 7 days and uses no place')} onClick={a.porchIncoming} />}
+            {isGift && <Row label={t('前往花园整理种植位', 'Make room in your garden')} hint={t('整理后再回来接受这株花', 'Return to accept the plant once you have made room')} onClick={() => { a.sheet(null); a.setTab('garden') }} />}
           </div>
           <Actions>
             <span />
-            <Quiet onClick={close}>{sheet.reason === 'porch' ? t('让它在门廊等等', 'Let it wait') : t('以后再说', 'Later')}</Quiet>
+            <Quiet onClick={close}>{isGift ? t('稍后再说', 'Later') : t('以后再说', 'Later')}</Quiet>
           </Actions>
         </>
       )
