@@ -384,6 +384,18 @@ function useStoreValue(scenario: Scenario) {
             toast: toastOf('赠花邀请已发出 · 有效期 7 天', 'Gift invitation sent · valid for 7 days'),
           }
         }),
+      expireGiftInvites: () =>
+        patch((p) => {
+          const now = nowOf(p)
+          const expired = p.plants.flatMap((x) => x.giftPending && x.shares.some((sh) => sh.id === x.giftPending?.shareId && (sh.expiresAt ?? sh.createdAt + 7 * DAY) <= now) ? [x.giftPending.shareId] : [])
+          if (!expired.length) return
+          return {
+            plants: p.plants.map((x) => x.giftPending && expired.includes(x.giftPending.shareId)
+              ? { ...x, giftPending: undefined, shares: x.shares.filter((sh) => !expired.includes(sh.id)) }
+              : x),
+            toast: toastOf('赠花邀请已过期 · 植物恢复正常生长', 'Gift invitation expired · the plant has resumed growing'),
+          }
+        }),
       updateShare: (plantId: string, shareId: string, d: Partial<Share>) =>
         patch((p) => ({ plants: p.plants.map((x) => (x.id === plantId ? { ...x, shares: x.shares.map((sh) => (sh.id === shareId ? { ...sh, ...d } : sh)) } : x)) })),
       closeShare: (plantId: string, shareId: string) =>
