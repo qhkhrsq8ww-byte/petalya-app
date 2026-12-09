@@ -43,23 +43,19 @@ export function Health() {
 }
 
 export function Privacy() {
-  const { s, a } = useStore()
   const { t } = useT()
-  const items = [
-    { k: 'stage' as const, label: t('生长阶段', 'Growth stage') },
-    { k: 'posture' as const, label: t('植物姿态', 'Plant posture') },
-    { k: 'days' as const, label: t('相伴天数', 'Days together') },
-    { k: 'notes' as const, label: t('附言', 'Notes') },
+  const fields = [
+    t('植物图片', 'Plant image'),
+    t('生长阶段', 'Growth stage'),
+    t('植物姿态', 'Plant posture'),
+    t('最近更新时间', 'Last updated'),
   ]
   return (
     <PaperGround>
-      <PageHead title={t('隐私', 'Privacy')} sub={t('观看者在窗台上能看到的内容。', 'What viewers can see on their window.')} />
-      <Section title={t('分享的植物会显示', 'Shared plants show')} className="mt-8">
-        <Row label={t('植物本身', 'The plant itself')} hint={t('分享即可见', 'Always, once shared')} />
-        {items.map((x) => (
-          <Row key={x.k} label={x.label} right={<Toggle label={x.label} on={s.privacy[x.k]} onChange={(v) => a.patch((p) => ({ privacy: { ...p.privacy, [x.k]: v } }))} />} />
-        ))}
-        <Note>{t('健康数据只在本地处理，用于植物状态演算。分享时只同步植物姿态，不会公开步数、睡眠、心率等具体健康数据或隐私记录。', 'Health data is processed locally for plant-state calculations. Sharing reflects it only through plant posture; specific activity, sleep, heart-rate data and private records are never made public.')}</Note>
+      <PageHead title={t('隐私', 'Privacy')} sub={t('赠花分享后，对方在窗台上能看到的内容。', 'What the giver can see on their windowsill after you choose to share.')} />
+      <Section title={t('分享时展示', 'Visible when shared')} className="mt-8">
+        {fields.map((field) => <Row key={field} label={field} hint={t('展示', 'Shown')} />)}
+        <Note>{t('只分享植物本身及其生长状态，不会公开步数、睡眠、心率等具体健康数据、健康报告或评分。', 'Only the plant and its growth state are shared. Specific health data such as steps, sleep and heart rate, along with health reports or scores, are never shared.')}</Note>
       </Section>
     </PaperGround>
   )
