@@ -288,7 +288,7 @@ function BuySelfSheet() {
           onClick={() => {
             setPhase('paying')
             window.setTimeout(() => {
-              a.buy('me')
+              a.buy()
               setPhase('done')
             }, 900)
           }}
