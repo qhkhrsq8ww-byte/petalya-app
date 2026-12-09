@@ -51,18 +51,18 @@ function Brand() {
           Your Life. Your Bloom.
         </p>
         <p className="mt-5 max-w-[270px] text-[12px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">
-          {t('植物会持续生长，接入你的健康数据后，会随你的身心状态呈现不同姿态。不需要浇水、施肥或打卡。让它自然生长，偶尔看看它的变化。', 'Your plant keeps growing and, when connected to your health data, reflects changes in your well-being through its posture. No watering, feeding or check-ins. Let it grow naturally, and visit from time to time.')}
+          {t('选一株喜欢的植物，让它陪你经历自己的生长。接入健康数据后，植物会以不同姿态映照你近期的身心状态。无需浇水、施肥或打卡，偶尔来看看它就好。', 'Choose a plant you love and let it accompany your days. If you connect health data, its posture will reflect patterns in your recent well-being. No watering, feeding or check-ins — simply visit from time to time.')}
         </p>
       </div>
       <div className="pt-arrive-late absolute bottom-[max(44px,5.4cqh)] left-8 right-8">
         <dl className="mb-9 space-y-3 text-[12.5px] font-light tracking-[0.08em] text-ink-soft [:lang(en)_&]:tracking-normal">
           <div className="flex gap-4">
             <dt className="w-[4.5em] shrink-0 text-ink">{t('花园', 'Garden')}</dt>
-            <dd>{t('养花，照见自己', 'Tend a plant, see yourself')}</dd>
+            <dd>{t('养一株植物，看看自己的身心变化', 'Grow a plant and notice how you feel')}</dd>
           </div>
           <div className="flex gap-4">
             <dt className="w-[4.5em] shrink-0 text-ink">{t('窗台', 'Windowsill')}</dt>
-            <dd>{t('赠花，安静关心', 'Gift a plant, care quietly')}</dd>
+            <dd>{t('分享植物，关注重要的人', 'Share a plant and care for someone')}</dd>
           </div>
         </dl>
         <div className="flex items-end justify-between">
@@ -89,7 +89,7 @@ function Seed() {
       <p className="pointer-events-none absolute right-8 top-[max(64px,7.6cqh)] text-[10px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('图为盛放', 'Pictured: Blooming')}</p>
       <div className="pointer-events-none absolute left-8 right-8 top-[max(108px,12.8cqh)]">
         <h1 className="text-[22px] font-light tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('选择你的本命植物', 'Choose your plant')}</h1>
-        <p className="mt-2 text-[12px] font-light tracking-[0.12em] text-ink-soft [:lang(en)_&]:tracking-normal">{t('从你喜欢的植物开始，关注自己的身心状态。', 'Begin with a plant you love, and pay attention to your own well-being.')}</p>
+        <p className="mt-2 text-[12px] font-light tracking-[0.12em] text-ink-soft [:lang(en)_&]:tracking-normal">{t('选择一株你喜欢的植物，它会陪伴你的日常。', 'Choose a plant you love to accompany your days.')}</p>
       </div>
       <div className="absolute bottom-[max(40px,4.8cqh)] left-8 right-8">
         <p className="flex items-baseline gap-3">
@@ -132,12 +132,12 @@ function Rhythm() {
       <div className="pt-arrive-late absolute left-8 right-8 top-[max(112px,13.4cqh)]">
         <h1 className="text-[28px] font-light leading-none tracking-[0.24em] text-ink [:lang(en)_&]:tracking-[0.01em]">{t('三种姿态', 'Three postures')}</h1>
         <p className="mt-[max(24px,3.2cqh)] text-[15px] font-light leading-[2.1] tracking-[0.06em] text-ink [:lang(en)_&]:tracking-normal">
-          {t('同一株植物，也有不同的姿态。', 'One plant can take on different postures.')}
+          {t('同一株植物，会随着近期身心状态呈现不同姿态。', 'The same plant takes on different postures as your recent well-being changes.')}
         </p>
         <p className="mt-2 text-[12.5px] font-light tracking-[0.14em] text-ink-soft [:lang(en)_&]:tracking-normal">
-          {t('只作映照，不作评判；观察你的身心状态。', 'A reflection, never a judgement — a way to observe your well-being.')}
+          {t('生机代表较为充盈，舒展代表相对平稳，静养代表需要休息。姿态只作日常映照，不是健康评价。', 'Flourishing suggests fullness, poised suggests steadiness, and resting suggests a need for recovery. These are reflections, not health assessments.')}
         </p>
-        <p className="mt-3 max-w-[88%] text-[12px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('接入健康数据后，花时会综合观察连续多日的睡眠、活动与心率变化，让植物的生长速度与姿态映照你的身心状态。', 'When health data is connected, Petalya observes sleep, activity and heart-rate trends over several days, allowing the plant’s growth and posture to reflect your well-being.')}</p>
+        <p className="mt-3 max-w-[88%] text-[12px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('连接健康数据后，花时会参考连续多日的睡眠、活动和心率变化，调整植物的生长节奏与姿态。它不会显示健康分数，也不会作出诊断。', 'When connected, Petalya looks at sleep, activity and heart-rate patterns across several days to shape the plant’s growth pace and posture. It does not show health scores or make diagnoses.')}</p>
 
         <div className="mt-[max(30px,4.2cqh)] flex gap-7" role="radiogroup" aria-label={t('三种植物姿态', 'Three plant postures')}>
           {POSTURES.map((x, k) => (
@@ -187,7 +187,7 @@ function Link() {
       <PageHead title={t('接入健康数据', 'Connect health data')} sub={t('让植物的生长与姿态，呈现你日常身心状态的变化。', 'Let your plant’s growth and posture reflect changes in your everyday mind and body.')} onBack={() => a.step('rhythm')} />
       <Section title={t('我们读取什么', 'What we read')} className="mt-8">
         <p className="mb-3 text-[13.5px] font-light leading-[2] tracking-[0.04em] text-ink-soft">
-          {t('经你授权后，花时会参考以下数据，观察日常身心状态的变化。', 'With your permission, Petalya uses the following data to observe changes in your everyday mind and body.')}
+          {t('你可以选择授权步数、睡眠和心率数据。花时会参考这些数据，呈现近期身心状态的变化。', 'You can choose to allow access to steps, sleep and heart-rate data. Petalya uses these patterns to reflect changes in your recent well-being.')}
         </p>
         {HEALTH_TYPES.map((h) => (
           <Row key={h.id} label={t(h.name)} hint={t(h.hint)} right={<Toggle label={t(h.name)} on={s.health.types[h.id]} onChange={(v) => a.setHealthType(h.id, v)} />} />
@@ -200,7 +200,7 @@ function Link() {
       </Section>
       <Section title={t('花时如何判断', 'How Petalya interprets the data')} className="mt-8">
         <p className="text-[13px] font-light leading-[1.95] tracking-[0.04em] text-ink-soft">
-          {t('花时综合观察连续多日的睡眠、活动与心率变化，以个人近期数据作为参考，经过趋势平滑处理后，影响植物的生长速度与日常姿态。', 'Petalya observes sleep, activity and heart-rate trends across multiple days, using your recent personal patterns as a reference. After smoothing short-term fluctuations, these trends influence your plant’s growth pace and posture.')}
+          {t('花时会结合连续多日的睡眠、活动和心率变化，并与你自己的近期状态比较，再影响植物的生长速度和姿态。短暂的一天波动不会直接改变植物。', 'Petalya looks at sleep, activity and heart-rate patterns over several days and compares them with your own recent patterns. These trends influence the plant’s growth pace and posture; a single unusual day will not change it on its own.')}
         </p>
         <p className="mt-2 text-[12px] font-light leading-[1.85] tracking-[0.04em] text-ink-faint">
           {t('不以单日波动判断状态，也不为健康打分。', 'A single day never determines your state, and no health score is given.')}
@@ -208,7 +208,7 @@ function Link() {
       </Section>
       <Section title={t('Demo 数据说明', 'Demo data')} className="mt-6">
         <p className="text-[11.5px] font-light leading-[1.85] tracking-[0.04em] text-umber">
-          {t('当前演示使用模拟健康数据，展示身心状态变化如何影响植物的生长与姿态。本演示不会读取你的真实健康记录。', 'This demo uses simulated health data to show how changes in well-being affect plant growth and posture. It does not read your real health records.')}
+          {t('当前版本为交互演示，使用模拟健康数据展示植物变化；不会查看连接说明，也不会读取真实健康记录。', 'This interactive demo uses simulated health data to show how the plant may change. It does not connect to Apple Health or read real health records.')}
         </p>
       </Section>
       <Section title={t('隐私承诺', 'Privacy promise')} className="mt-7">
@@ -222,7 +222,7 @@ function Link() {
             a.step('growth')
           }}
         >
-          {t('连接 Apple 健康', 'Connect Apple Health')}
+          {t('查看连接说明', 'View connection details')}
         </InkButton>
         <button type="button" onClick={() => a.step('growth')} className="pb-3 text-[12.5px] font-light tracking-[0.28em] text-ink-faint transition duration-700 hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
           {t('稍后连接', 'Connect later')}
