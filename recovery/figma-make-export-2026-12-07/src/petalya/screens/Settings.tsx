@@ -104,41 +104,28 @@ export function Sharing() {
   const { t, lang } = useT()
   const now = useNow()
   const waiting = s.porch.filter((i) => now < i.arrivedAt + PORCH).length
+  const gifting = s.plants.filter((p) => !!p.giftPending)
   return (
     <PaperGround>
-      <PageHead title={t('分享管理', 'Sharing settings')} sub={t('让关心，有一种安静的表达。', 'A quiet way to show you care.')} />
+      <PageHead title={t('赠花与窗台', 'Gifts & windowsill')} sub={t('赠花是心意，分享是自愿，窗台是连接。', 'A gift is a gesture, sharing is a choice, and the windowsill is a connection.')} />
       <Section className="mt-4">
-        <Note>{t('窗台是赠花后由收花人主动开启的一扇窗。分享时只展示植物图片、生长阶段、植物姿态和最近更新时间，不同步具体健康数据或健康记录。', 'A windowsill is opened by the recipient after accepting a gift. Sharing shows only the plant image, growth stage, posture and last updated time — never specific health data or health records.')}</Note>
+        <Note>{t('赠花接受后，收花人可以单独决定是否让赠花的人在窗台观看。窗台只展示植物图片、生长阶段、植物姿态和最近更新时间，不同步具体健康数据。', 'After accepting a gift, the recipient independently decides whether the giver may view it. The windowsill shows only the plant image, growth stage, posture and last updated time — never specific health data.')}</Note>
       </Section>
-      <Section title={t('我打开的窗', 'Windows I opened')} className="mt-8">
-        {s.plants.map((p) => (
-          <Row
-            key={p.id}
-            label={t(SPECIES[p.species].name)}
-            hint={p.shares.length ? t(`${p.shares.length} 扇窗 · ${p.shares.filter((x) => x.status === 'accepted').length} 扇已接收`, `${p.shares.length} open · ${p.shares.filter((x) => x.status === 'accepted').length} accepted`) : t('尚未分享', 'Not shared')}
-            onClick={() => (p.shares.length ? a.push({ name: 'shares', plant: p.id }) : a.sheet({ kind: 'composer', id: p.id }))}
-          />
+      <Section title={t('我赠出的植物', 'Plants I have gifted')} className="mt-8">
+        {gifting.map((p) => (
+          <Row key={p.id} label={t(SPECIES[p.species].name)} hint={t('赠花邀请待接受 · 可随时撤回', 'Gift invitation pending · can be withdrawn')} onClick={() => a.push({ name: 'shares', plant: p.id })} />
         ))}
-        {!s.plants.length && <Note>{t('花园里还没有正在生长的植物。', 'Nothing is growing in your garden yet.')}</Note>}
+        {!gifting.length && <Note>{t('目前没有待接受的赠花邀请。', 'No pending gift invitations.')}</Note>}
       </Section>
-      <Section title={t('我在观看的', 'I watch')} className="mt-8">
+      <Section title={t('我在观看的植物', 'Plants on my windowsill')} className="mt-8">
         {s.window.map((w) => (
-          <Row
-            key={w.id}
-            label={t(`来自${w.owner.name.zh}`, `From ${w.owner.name.en}`)}
-            hint={t(`最近更新 · ${formatDate(w.updatedAt ?? w.placedAt, lang)}`, `Last updated · ${formatDate(w.updatedAt ?? w.placedAt, lang)}`)}
-            right={
-              <button type="button" onClick={() => a.sheet({ kind: 'removeView', id: w.id })} className="text-[11.5px] font-light tracking-[0.14em] text-ink-faint transition hover:text-ink [:lang(en)_&]:tracking-[0.02em]">
-                {t('移除', 'Remove')}
-              </button>
-            }
-          />
+          <Row key={w.id} label={t(SPECIES[w.species].name)} hint={t(`最近更新 · ${formatDate(w.updatedAt ?? w.placedAt, lang)}`, `Last updated · ${formatDate(w.updatedAt ?? w.placedAt, lang)}`)} right={<button type="button" onClick={() => a.sheet({ kind: 'removeView', id: w.id })} className="text-[11.5px] font-light tracking-[0.14em] text-ink-faint transition hover:text-ink">{t('移除', 'Remove')}</button>} />
         ))}
-        {!s.window.length && <Note>{t('窗台上还没有植物。打开别人发来的邀请链接，就能在这里观看。', 'Nothing on your window yet. Open an invitation link someone sends you to watch here.')}</Note>}
-        <Row label={t('收到的邀请', 'Received invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
+        {!s.window.length && <Note>{t('窗台上还没有植物。', 'Nothing on your windowsill yet.')}</Note>}
+        <Row label={t('收到的赠花', 'Gift invitations received')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
       </Section>
       <div className="px-8 pb-[max(40px,5cqh)] pt-2">
-        <Note>{t('窗台只展示植物图片、生长阶段、姿态和最近更新时间，不展示具体健康数据。收花人可以随时关闭分享，赠花人也可以随时移除窗台上的观看。', 'The windowsill shows only the plant image, growth stage, posture and last updated time — never specific health data. The recipient can stop sharing at any time, and the giver can remove the windowsill view at any time.')}</Note>
+        <Note>{t('收花人可以随时关闭分享，赠花人也可以随时移除窗台上的观看。赠花接受与分享授权是两件独立的事。', 'The recipient can stop sharing at any time, and the giver can remove the windowsill view. Accepting a gift and granting sharing permission are separate choices.')}</Note>
       </div>
     </PaperGround>
   )
