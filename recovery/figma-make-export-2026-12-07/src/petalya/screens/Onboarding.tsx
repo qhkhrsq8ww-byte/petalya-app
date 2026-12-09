@@ -58,11 +58,11 @@ function Brand() {
         <dl className="mb-9 space-y-3 text-[12.5px] font-light tracking-[0.08em] text-ink-soft [:lang(en)_&]:tracking-normal">
           <div className="flex gap-4">
             <dt className="w-[4.5em] shrink-0 text-ink">{t('花园', 'Garden')}</dt>
-            <dd>{t('养一株植物，看看自己的身心变化', 'Grow a plant and notice how you feel')}</dd>
+            <dd>{t('养花，照见自己', 'Tend a plant, see yourself')}</dd>
           </div>
           <div className="flex gap-4">
             <dt className="w-[4.5em] shrink-0 text-ink">{t('窗台', 'Windowsill')}</dt>
-            <dd>{t('分享植物，关注重要的人', 'Share a plant and care for someone')}</dd>
+            <dd>{t('赠花，安静关心', 'Gift a plant, care quietly')}</dd>
           </div>
         </dl>
         <div className="flex items-end justify-between">
