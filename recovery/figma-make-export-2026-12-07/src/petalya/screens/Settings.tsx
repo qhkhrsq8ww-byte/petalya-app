@@ -187,10 +187,10 @@ export function DemoReceive({ compact = false }: { compact?: boolean }) {
       {!compact && <p className="mb-3 text-[13px] font-light tracking-[0.06em] text-ink-soft">{t('模拟另一端', 'The other side')}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={btn} onClick={() => a.demoInvite('room')}>
-          {t('收到邀请 · 有空位', 'Invitation · room')}
+          {t('赠花邀请 · 花园有空位', 'Gift invitation · room available')}
         </button>
         <button type="button" className={btn} onClick={() => a.demoInvite('full')}>
-          {t('收到邀请 · 已满', 'Invitation · full')}
+          {t('赠花邀请 · 花园已满', 'Gift invitation · garden full')}
         </button>
         <button type="button" className={btn} onClick={() => a.demoInvite('gift')}>
           {t('收到赠花邀请', 'Gift invitation')}
