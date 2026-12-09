@@ -26,7 +26,7 @@ function InviteCard({ inv }: { inv: Invite }) {
           <StageThumb species={sp} stage={stage} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/40 grayscale-[.6]" />
           <div className="min-w-0">
             <p className="text-[14px] font-light tracking-[0.14em] text-ink [:lang(en)_&]:tracking-[0.02em]">{t(`${name}的${sp.name.zh}`, `${name}’s ${sp.name.en.toLowerCase()}`)}</p>
-            <p className="mt-1 text-[11px] font-light text-ink-faint">{t('72 小时已过', '72 hours have passed')}</p>
+            <p className="mt-1 text-[11px] font-light text-ink-faint">{t('7 天已过', '7 days have passed')}</p>
           </div>
         </div>
         <p className="mt-4 text-[12.5px] font-light leading-[1.8] tracking-[0.06em] text-ink-soft">{t('这份邀请已随风散去。它没有占用你的种植位，也不会打扰主人的植物。', 'This invitation has drifted away. It used none of your places and leaves its owner’s plant untouched.')}</p>
@@ -44,14 +44,14 @@ function InviteCard({ inv }: { inv: Invite }) {
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('收到的邀请', 'Gift invitation')}</p>
           <p className="mt-1.5 text-[15px] font-light leading-snug tracking-[0.12em] text-ink [:lang(en)_&]:tracking-[0.01em]">
-            {t(`${name}为你打开了一扇窗`, `${name} opened a window for you`)}
+            {t(`${name}送给你一株${sp.name.zh}`, `${name} sent you a ${sp.name.en.toLowerCase()}`)}
           </p>
           <p className="mt-1.5 text-[11px] font-light tracking-[0.08em] text-ink-soft">
             <span className="text-umber">{t(sp.stages[stage].name)}</span> · {t(`送达于${formatDate(inv.arrivedAt, 'zh')}`, `Arrived ${formatDate(inv.arrivedAt, 'en')}`)}
           </p>
         </div>
       </div>
-      {inv.gift && <p className="mt-3 text-[11px] font-light tracking-[0.12em] text-umber [:lang(en)_&]:tracking-[0.02em]">{t('主人已为你附赠一个永久种植位', 'Its owner included a permanent place for you')}</p>}
+      {inv.gift && <p className="mt-3 text-[11px] font-light tracking-[0.12em] text-umber [:lang(en)_&]:tracking-[0.02em]">{t('这株花将占用你自己的一个种植位', 'This plant will use one of your own planting places')}</p>}
       {inv.note && <p className="mt-4 text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">“{t(inv.note)}”</p>}
       <div className="mt-4 flex items-center gap-3">
         <span className="relative h-px flex-1 bg-ink/10">
@@ -61,10 +61,10 @@ function InviteCard({ inv }: { inv: Invite }) {
       </div>
       <div className="mt-3 flex items-end justify-between">
         <InkButton className="!text-[13.5px]" onClick={() => a.welcome(inv.id)}>
-          {t('接收并放到窗台', 'Accept to windowsill')}
+          {t('接受赠花', 'Accept Gift')}
         </InkButton>
         <button type="button" onClick={() => a.dismissInvite(inv.id)} className="pb-3 text-[12px] font-light tracking-[0.22em] text-ink-faint transition hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
-          {t('忽略邀请', 'Ignore invitation')}
+          {t('暂不接受', 'Not now')}
         </button>
       </div>
     </article>
@@ -77,10 +77,10 @@ export function Porch() {
   const room = hasRoom(s)
   return (
     <PaperGround>
-      <PageHead title={t('收到的邀请', 'Received invitations')} sub={t('你收到的植物分享邀请会在这里保留 72 小时。', 'Plant invitations you receive stay here for 72 hours.')} />
+      <PageHead title={t('收到的邀请', 'Received invitations')} sub={t('赠花邀请将在这里保留 7 天。', 'Gift invitations stay here for 7 days.')} />
       <Section className="mt-6">
         <p className="text-[12.5px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">
-          {t('这里显示的是植物分享预览。接收后，这株植物会出现在你的窗台并占用一个种植位；忽略邀请则不会占用位置。邀请会在 72 小时后过期。', 'This is a preview of the shared plant. Accept it to place the plant on your windowsill; it will use one planting place. Ignoring it uses no place. The invitation expires after 72 hours.')}
+          {t('接受后，这株植物将进入你的花园，并占用一个种植位。花园没有空位时，需要先整理花园。邀请将在 7 天后失效。', 'Once accepted, the plant joins your garden and uses one planting place. If your garden is full, make room first. The invitation expires after 7 days.')}
         </p>
         <p className="mt-3 text-[11.5px] font-light tracking-[0.1em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">
           {room ? t(`现在有空位 · ${usedOf(s)} / ${capacityOf(s)}`, `A place is free · ${usedOf(s)} / ${capacityOf(s)}`) : t(`种植位已满 · ${usedOf(s)} / ${capacityOf(s)}`, `All places taken · ${usedOf(s)} / ${capacityOf(s)}`)}
