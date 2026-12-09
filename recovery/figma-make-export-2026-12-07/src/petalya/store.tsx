@@ -13,7 +13,7 @@ export type OwnedPlant = {
   mode: Mode
   sownAt: number
   posture: PostureId
-  /** windows opened onto this plant — each a one-off link for one viewer */
+  /** Legacy field retained for local-demo migration; V1 uses one gift invitation at a time. */
   shares: Share[]
   /** the rooting moment (24h) has been witnessed */
   rootedSeen: boolean
@@ -23,10 +23,7 @@ export type OwnedPlant = {
   giftPending?: { shareId: string; sentAt: number; stage: number; posture: PostureId }
 }
 
-/**
- * One window onto one plant. There is no friends system: every share is an
- * independent, one-off link. The plant stays its owner's; the viewer only watches.
- */
+/** Gift invitation metadata kept with the sender's plant until acceptance, withdrawal or expiry. */
 export type Share = {
   id: string
   createdAt: number
@@ -48,7 +45,7 @@ export type Owner = { name: Text; place?: Text }
 
 export type GiftOrigin = { owner: Owner; receivedAt: number; shareEnabled: boolean }
 
-/** Someone's plant watched on my window (it uses one planting place). */
+/** A plant someone has gifted to me and chosen to share on my windowsill; viewing uses no planting place. */
 export type WindowPlant = {
   id: string
   owner: Owner
@@ -75,8 +72,6 @@ export type ArchiveEntry = {
   sownAt: number
   completedAt: number
   postures: PostureId[]
-  /** how many windows were opened onto it */
-  windows: number
   /** Kept with the recipient's complete life record when this plant was gifted. */
   giftOrigin?: GiftOrigin
 }
@@ -335,7 +330,6 @@ function useStoreValue(scenario: Scenario) {
             sownAt: plant.sownAt,
             completedAt: completedAt(plant),
             postures: ['poised', plant.posture, 'resting', 'flourishing', plant.posture],
-            windows: plant.shares.length,
             giftOrigin: plant.giftOrigin,
           }
           const plants = p.plants.filter((x) => x.id !== id)
