@@ -139,8 +139,8 @@ export const SPECIES: Record<SpeciesId, Species> = {
     firstRelease: true,
     intro: { zh: '一季的光，一生追随。', en: 'A whole season, spent following the sun.' },
     modes: {
-      virtual: { zh: '种子萌发、早期生长与结籽加快，把更多时光留给盛放。', en: 'Germination, early growth and seed development pass quickly, leaving more time in bloom.' },
-      natural: { zh: '从种子开始，完整经历一生。', en: 'From seed, through every stage of its life.' },
+      virtual: { zh: '加快种子萌发、早期生长和成熟阶段，让你更快看到植物盛放，并有更多时间欣赏花期。', en: 'Germination, early growth and maturation move faster, so you can reach the bloom sooner and spend more time enjoying it.' },
+      natural: { zh: '从种子萌发开始，按完整生命周期缓慢生长，约 85 天走完一生。', en: 'Grow at a natural pace from seed through every stage, completing the cycle in about 85 days.' },
     },
     /* unused for the sunflower: its rhythm is the eight-stage timing in lifecycle.ts */
     rhythm: { virtual: { grownAt: 0.3, fadeAt: 0.8 }, natural: { grownAt: 0.65, fadeAt: 0.8 } },
