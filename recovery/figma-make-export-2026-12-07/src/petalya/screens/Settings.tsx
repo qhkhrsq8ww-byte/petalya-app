@@ -193,10 +193,10 @@ export function DemoReceive({ compact = false }: { compact?: boolean }) {
           {t('收到邀请 · 已满', 'Invitation · full')}
         </button>
         <button type="button" className={btn} onClick={() => a.demoInvite('gift')}>
-          {t('收到邀请 · 附赠种植位', 'Invitation · place included')}
+          {t('收到赠花邀请', 'Gift invitation')}
         </button>
         <button type="button" className={btn} onClick={a.demoClaim}>
-          {t('对方认领我的邀请', 'They accept mine')}
+          {t('模拟对方接受赠花', 'Simulate gift acceptance')}
         </button>
         <button type="button" className={btn} onClick={a.demoRevoke}>
           {t('主人关上一扇窗', 'An owner closes a window')}
