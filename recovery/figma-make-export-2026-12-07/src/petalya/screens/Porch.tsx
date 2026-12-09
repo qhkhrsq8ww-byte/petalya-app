@@ -107,7 +107,6 @@ export function Slots() {
     ...s.plants.map((p) => ({ key: p.id, label: t('自家 · 向日葵', 'Mine · sunflower'), kind: 'mine' as const })),
 
   ]
-  const bought0 = s.purchases.filter((p) => p.for === 'me').length
   const slots = Array.from({ length: Math.max(cap, occupants.length) }, (_, i) => ({ i, who: occupants[i], free: i < FREE_SLOTS }))
   const bought = s.purchases.filter((p) => p.for === 'me')
   return (
