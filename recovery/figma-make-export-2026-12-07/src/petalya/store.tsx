@@ -378,7 +378,7 @@ function useStoreValue(scenario: Scenario) {
         }),
       declineIncoming: () => patch({ incoming: null, sheet: null, toast: toastOf('暂不接收 · 链接仍然有效', 'Not now · the link still works') }),
       /** Keep the gift invitation for later; it remains available for seven days and uses no planting place. */
-      porchIncoming: (thenWindow = false) =>
+      porchIncoming: () =>
         patch((p) => {
           if (!p.incoming) return { sheet: null }
           return {
@@ -386,10 +386,8 @@ function useStoreValue(scenario: Scenario) {
             incoming: null,
             sheet: null,
             tab: 'window',
-            stack: thenWindow ? [{ name: 'sharing' }] : [],
-            toast: thenWindow
-              ? toastOf('赠花邀请已保留 · 腾出种植位后即可接受', 'Gift invitation saved · make room in your garden before accepting')
-              : toastOf('已保留赠花邀请 · 有效期 7 天', 'Gift invitation saved · valid for 7 days'),
+            stack: [{ name: 'porch' }],
+            toast: toastOf('已保留赠花邀请 · 有效期 7 天', 'Gift invitation saved · valid for 7 days'),
           }
         }),
       removeView: (id: string) =>
