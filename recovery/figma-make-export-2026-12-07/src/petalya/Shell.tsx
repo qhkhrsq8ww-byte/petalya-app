@@ -54,7 +54,7 @@ function RouteView({ route }: { route: Route }) {
   }
 }
 
-/** Time-driven transitions: rooting, completion, and the end of a curtain call. */
+/** Time-driven transitions: rooting, completion, gift expiry and windowsill access. */
 function useLifeEvents() {
   const { s, a } = useStore()
   const now = nowOf(s)
@@ -172,9 +172,6 @@ function MomentView() {
             <p className="mt-3 text-[13px] font-light leading-[1.9] tracking-[0.05em] text-ink-soft">
               {t('本轮生长记录已保存。', 'The record of this growth cycle has been saved.')}
             </p>
-            {plant.shares.some((x) => x.status === 'accepted') && (
-              <p className="mt-2 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('在为它打开的窗里，它会定格停留 48 小时再谢幕。', 'In the windows opened onto it, it will stay still for 48 hours before its bow.')}</p>
-            )}
             <div className="mt-7">
               <InkButton
                 onClick={() => {
