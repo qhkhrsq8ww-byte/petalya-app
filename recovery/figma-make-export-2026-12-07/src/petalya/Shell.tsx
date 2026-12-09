@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { DaylightContext, useDaylight } from './daylight'
 import { dayText, useT } from './i18n'
-import { completedAt, hesitationLeft, isComplete, leftText, SLOT_PRICE, stageOf } from './lifecycle'
+import { completedAt, hesitationLeft, isComplete, leftText, PORCH, SLOT_PRICE, stageOf } from './lifecycle'
 import { InkButton } from './Scene'
 import { SPECIES } from './species'
 import { capacityOf, hasRoom, nowOf, postureOf, usedOf, useStore, type Mode, type Route, type Sheet } from './store'
@@ -60,6 +60,8 @@ function useLifeEvents() {
   const now = nowOf(s)
   useEffect(() => {
     if (!s.onboarded) return
+    const expiredGifts = s.plants.flatMap((p) => p.shares.filter((sh) => sh.status === 'pending' && now >= sh.createdAt + PORCH).map((sh) => ({ plantId: p.id, shareId: sh.id })))
+    if (expiredGifts.length) a.expireGifts(expiredGifts)
     const ended = s.window.filter((w) => !!w.revokedAt || now >= completedAt(w)).map((w) => w.id)
     if (ended.length) a.releaseWindows(ended)
     if (s.moment) return
