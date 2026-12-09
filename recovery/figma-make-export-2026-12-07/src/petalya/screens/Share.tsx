@@ -70,14 +70,14 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
     a.toast({ zh: '赠花邀请链接已复制', en: 'Gift invitation link copied' })
   }
   const send = async () => {
-    const message = t('我想送你一株向日葵。收下后，它会进入你的花园，继续随着你的身心节律生长。', 'I’d love to give you a sunflower. Once accepted, it will join your garden and grow with your own rhythms.')
+    const message = t('我想送你一株向日葵。收下后，它会进入你的花园，继续随着你的身心节律生长。', 'I’d love to give you a sunflower. Once accepted, it will join your garden and grow with your own rhythms.') + (share.signature.trim() ? ` — ${share.signature.trim()}` : '')
     if (navigator.share) {
       try { await navigator.share({ title: 'Petalya · Gift a plant', text: message, url }) } catch { /* dismissed */ }
     } else copy()
   }
   return (
     <PaperGround>
-      <PageHead title={t('赠花邀请', 'Gift invitation')} sub={t('把亲手养护的植物，交给一位重要的人。', 'Pass a plant you have cared for to someone important.')} />
+      <PageHead title={t('赠花邀请', 'Gift invitation')} sub={t(`送给 ${share.label || '一位重要的人'} · 有效期 7 天`, `For ${share.label || 'someone important'} · valid for 7 days`)} />
       <div className="mt-6 flex items-center gap-5 px-8">
         <StageThumb species={sp} stage={stage} posture={posture} className="aspect-square w-[112px] shrink-0 rounded-[2px] bg-paper-deep/60" />
         <div>
