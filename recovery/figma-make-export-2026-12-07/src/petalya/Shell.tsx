@@ -344,7 +344,7 @@ function ReceiveSheet() {
           </p>
           <Actions>
             <InkButton onClick={a.acceptIncoming}>{t('接受赠花', 'Accept Gift')}</InkButton>
-            <Quiet onClick={a.declineIncoming}>{t('暂不接收', 'Not now')}</Quiet>
+            <Quiet onClick={a.declineIncoming}>{t('暂不接受', 'Not now')}</Quiet>
           </Actions>
         </>
       ) : (
@@ -353,7 +353,6 @@ function ReceiveSheet() {
             {t(`你的种植位已满（${usedOf(s)} / ${capacityOf(s)}），整理花园腾出一个位置后，就可以接受这株花。`, `Your garden is full (${usedOf(s)} / ${capacityOf(s)}). Make room in your garden before accepting this plant.`)}
           </p>
           <div className="mt-3">
-            <Row label={t(`添置新种植位并迎入 · ${SLOT_PRICE.zh}`, `Add a place and welcome it · ${SLOT_PRICE.en}`)} hint={t('一次购买，永久拥有', 'Bought once, yours forever')} onClick={() => a.sheet({ kind: 'buySelf', then: 'incoming' })} />
             <Row label={t('前往花园整理种植位', 'Make room in your garden')} hint={t('整理后再回来接受这株花', 'Return to accept the plant once you have made room')} onClick={() => { a.sheet(null); a.setTab('garden') }} />
             <Row label={t('暂放在收到的赠花', 'Keep it in gift invitations')} hint={t('邀请有效期为 7 天，不占用种植位', 'The invitation remains valid for 7 days and uses no place')} onClick={() => a.porchIncoming()} />
           </div>
