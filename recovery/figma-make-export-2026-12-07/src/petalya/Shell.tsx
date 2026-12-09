@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { DaylightContext, useDaylight } from './daylight'
 import { dayText, useT } from './i18n'
-import { completedAt, CURTAIN, hesitationLeft, isComplete, leftText, SLOT_PRICE, stageOf } from './lifecycle'
+import { completedAt, hesitationLeft, isComplete, leftText, SLOT_PRICE, stageOf } from './lifecycle'
 import { InkButton } from './Scene'
 import { SPECIES } from './species'
 import { capacityOf, hasRoom, nowOf, postureOf, usedOf, useStore, type Mode, type Route, type Sheet } from './store'
@@ -60,8 +60,8 @@ function useLifeEvents() {
   const now = nowOf(s)
   useEffect(() => {
     if (!s.onboarded) return
-    const ended = s.window.filter((w) => !w.revokedAt && now >= completedAt(w) + CURTAIN).map((w) => w.id)
-    if (ended.length) a.releaseCurtains(ended)
+    const ended = s.window.filter((w) => !!w.revokedAt || now >= completedAt(w)).map((w) => w.id)
+    if (ended.length) a.releaseWindows(ended)
     if (s.moment) return
     const done = s.plants.find((p) => isComplete(p, now))
     if (done) return a.patch({ moment: { kind: 'complete', id: done.id }, sheet: null })

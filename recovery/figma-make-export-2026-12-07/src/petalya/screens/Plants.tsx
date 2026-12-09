@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { dayText, formatDate, useT, zhNumber, type Text } from '../i18n'
-import { completedAt, CURTAIN, CYCLE_DAYS, daysLeftText, leftText, stageStart, type Sown } from '../lifecycle'
+import { completedAt, CYCLE_DAYS, daysLeftText, leftText, stageStart, type Sown } from '../lifecycle'
 import { POSTURES, type PostureId } from '../postures'
 import { ArtDetail, InkButton } from '../Scene'
 import { artFor, SPECIES, type Species } from '../species'
@@ -353,7 +353,7 @@ export function PlantsList() {
   const full = usedOf(s) >= capacityOf(s)
   return (
     <PaperGround>
-      <PageHead title={t('我的植物', 'My plants')} sub={t(`种植位 ${usedOf(s)} / ${capacityOf(s)} · 窗台占用 ${s.window.length}`, `Places ${usedOf(s)} / ${capacityOf(s)} · ${s.window.length} on your window`)} />
+      <PageHead title={t('我的植物', 'My plants')} sub={t(`种植位 ${usedOf(s)} / ${capacityOf(s)} · 窗台观看 ${s.window.length} 株（不占种植位）`, `Places ${usedOf(s)} / ${capacityOf(s)} · ${s.window.length} watched on your window (no place used)`)} />
       <Section className="mt-6">
         {s.plants.map((p, i) => (
           <div
@@ -380,53 +380,30 @@ export function PlantsList() {
 
 export function WindowPlantView({ id }: { id: string }) {
   const { s, a } = useStore()
-  const { t } = useT()
+  const { t, lang } = useT()
   const plant = s.window.find((w) => w.id === id)
-  const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' }, plant?.revokedAt)
+  const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' })
   if (!plant) return null
   const sp = SPECIES[plant.species]
-  const name = t(plant.owner.name)
-  const revoked = !!plant.revokedAt
-  const curtainLeft = completedAt(plant) + CURTAIN - life.now
+  const updatedAt = plant.updatedAt ?? plant.placedAt
   return (
     <PaperGround>
-      <Hero species={sp} stage={life.stage} posture={plant.posture} complete={life.complete} frozen={revoked} />
-      <TitleBlock species={sp} meta={[t(`来自${name}`, `From ${name}`), plant.owner.place ? t(plant.owner.place) : '', t(dayText(life.day))]} />
-      {(revoked || life.complete) && (
-        <Section className="mt-7">
-          <div className="border-l border-umber/40 pl-4">
-            <p className="text-[13px] font-light tracking-[0.14em] text-umber [:lang(en)_&]:tracking-[0.02em]">{revoked ? t('主人已停止分享', 'Sharing stopped') : t('已自然完成', 'Completed')}</p>
-            <p className="mt-1 text-[12px] font-light leading-[1.8] tracking-[0.04em] text-ink-soft">
-              {revoked
-                ? t('这扇窗已经关上，画面停在了最后一刻。它仍占用一个种植位，移除后即可释放。', 'This window has been closed; the picture rests at its last moment. It still uses a place until you remove it.')
-                : t(`它走完了一生，在你的窗台定格停留。将在 ${leftText(curtainLeft).zh}后自动释放位置。`, `It has lived its whole life and rests still on your window. Its place frees itself in ${leftText(curtainLeft).en}.`)}
-            </p>
-          </div>
-        </Section>
-      )}
-      {plant.note && (
-        <figure className="mt-7 px-8">
-          <blockquote className="text-[15px] font-light leading-[1.9] tracking-[0.08em] text-ink">“{t(plant.note)}”</blockquote>
-          <figcaption className="mt-1 text-[11.5px] font-light tracking-[0.14em] text-ink-faint">— {name}</figcaption>
-        </figure>
-      )}
-      <Section title={t('生长历程', 'Growth journey')} className="mt-9">
-        <LifeTrack species={sp} stage={life.stage} round={1} />
-        <LifeThread progress={life.progress} className="mt-6" />
+      <Hero species={sp} stage={life.stage} posture={plant.posture} />
+      <TitleBlock species={sp} meta={[t(sp.stages[life.stage].name)]} />
+      <Section title={t('此刻的姿态', 'Posture now')} className="mt-8">
+        <PostureLine id={plant.posture} />
       </Section>
-      {!life.complete && !revoked && (
-        <Section title={t('此刻的姿态', 'Posture today')} className="mt-9">
-          <PostureLine id={plant.posture} />
-        </Section>
-      )}
+      <Section title={t('最近更新', 'Last updated')} className="mt-6">
+        <p className="text-[12.5px] font-light tracking-[0.08em] text-ink-soft">{formatDate(updatedAt, lang)}</p>
+      </Section>
       <Section className="mt-6 pb-[max(40px,5cqh)]">
         <Row
-          label={revoked ? t('移除并释放种植位', 'Remove and free the place') : life.complete ? t('提前释放位置', 'Free the place now') : t('移除此植物（不再观看）', 'Remove (stop watching)')}
-          hint={t('空出一个种植位，主人的植物不受影响', 'Frees a place; the owner’s plant is untouched')}
+          label={t('从窗台移除', 'Remove from windowsill')}
+          hint={t('只关闭你这边的观看，不影响植物主人的花园。', 'This only ends your view; the plant remains in its owner’s garden.')}
           tone="quiet"
           onClick={() => a.sheet({ kind: 'removeView', id })}
         />
-        <Note className="mt-4">{t('你在这里只能观看，植物属于它的主人。主人可以随时关闭这扇窗，你也可以随时移除。', 'You can only watch here; the plant belongs to its owner. They can close this window at any time, and you can remove it at any time.')}</Note>
+        <Note className="mt-4">{t('窗台只展示植物图片、生长阶段、姿态和最近更新时间。植物主人可以随时关闭分享，你也可以随时移除。', 'The windowsill shows only the plant image, growth stage, posture and last updated time. The owner can stop sharing at any time, and you can remove it whenever you wish.')}</Note>
       </Section>
     </PaperGround>
   )

@@ -53,6 +53,8 @@ export type WindowPlant = {
   posture: PostureId
   note?: Text
   placedAt: number
+  /** Most recent plant-state update visible on the window. */
+  updatedAt?: number
   /** the owner closed this window; the picture stops where it was */
   revokedAt?: number
 }
@@ -343,12 +345,12 @@ function useStoreValue(scenario: Scenario) {
           }
         }),
       /** After the 48h curtain call a friend's plant leaves the window by itself. */
-      releaseCurtains: (ids: string[]) =>
+      releaseWindows: (ids: string[]) =>
         patch((p) => ({
           window: p.window.filter((w) => !ids.includes(w.id)),
           windowIndex: 0,
           stack: p.stack.filter((r) => !(r.name === 'windowPlant' && ids.includes(r.id))),
-          toast: toastOf('窗台上的一株向日葵已谢幕离开 · 空出一个种植位', 'A sunflower on your window has taken its bow · a place is free'),
+          toast: toastOf('这株植物已结束窗台展示', 'This plant is no longer shown on your windowsill'),
         })),
 
       /* ——— sending: one window onto one plant ——— */
@@ -416,7 +418,7 @@ function useStoreValue(scenario: Scenario) {
           windowIndex: 0,
           sheet: null,
           stack: p.stack.filter((r) => !(r.name === 'windowPlant' && r.id === id)),
-          toast: toastOf('已从窗台移除 · 空出一个种植位', 'Removed from your window · a place is free'),
+          toast: toastOf('已从窗台移除', 'Removed from your windowsill'),
         })),
 
       /* ——— porch ——— */
