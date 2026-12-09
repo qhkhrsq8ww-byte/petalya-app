@@ -105,7 +105,7 @@ export function Slots() {
   const cap = capacityOf(s)
   const occupants = [
     ...s.plants.map((p) => ({ key: p.id, label: t('自家 · 向日葵', 'Mine · sunflower'), kind: 'mine' as const })),
-    ...s.window.map((w) => ({ key: w.id, label: t(`窗台 · ${w.owner.name.zh}`, `Window · ${w.owner.name.en}`), kind: 'window' as const })),
+
   ]
   const bought0 = s.purchases.filter((p) => p.for === 'me').length
   const slots = Array.from({ length: Math.max(cap, occupants.length) }, (_, i) => ({ i, who: occupants[i], free: i < FREE_SLOTS, gifted: i >= FREE_SLOTS + bought0 }))
@@ -113,7 +113,7 @@ export function Slots() {
   const gifts = s.purchases.filter((p) => p.for !== 'me')
   return (
     <PaperGround>
-      <PageHead title={t('种植位', 'Planting places')} sub={t(`${usedOf(s)} / ${cap} 已有植物 · 花园与窗台共用`, `${usedOf(s)} / ${cap} in use · shared by Garden and Window`)} />
+      <PageHead title={t('种植位', 'Planting places')} sub={t(`${usedOf(s)} / ${cap} 已有植物 · 仅计算花园植物`, `${usedOf(s)} / ${cap} in use · garden plants only`)} />
       <Section className="mt-8">
         <ol className="grid grid-cols-3 gap-3">
           {slots.map(({ i, who, free, gifted }) => (
@@ -137,9 +137,8 @@ export function Slots() {
         <ul className="mt-7 space-y-2 text-[12px] font-light leading-[1.8] tracking-[0.04em] text-ink-soft">
           <li>{t('前 2 个种植位永久免费。', 'Your first 2 places are free forever.')}</li>
           <li>{t(`从第 3 个起，每个 ${SLOT_PRICE.zh}，一次购买，永久拥有。`, `From the 3rd, each is ${SLOT_PRICE.en} — bought once, yours forever.`)}</li>
-          <li>{t('花园与窗台共用种植位；正在生长的自家植物受保护，不会被窗台上的植物挤占。', 'Garden and Window share places; your growing plants are protected and never displaced by a watched plant.')}</li>
+          <li>{t('窗台只是观看权限，不占用种植位；只有进入花园的植物才占用种植位。', 'The windowsill is viewing access only and uses no planting place; only plants in your garden use a place.')}</li>
           <li>{t('生命档案永久保留，不占用种植位。', 'Life archives are kept forever and use no place.')}</li>
-          <li>{t('分享时可以附赠一个种植位，对方接收时永久获得。', 'When sharing, you can include a place; it becomes theirs forever when they accept.')}</li>
         </ul>
       </Section>
       <div className="flex items-end justify-between px-8 pt-8">
@@ -147,8 +146,7 @@ export function Slots() {
 
       </div>
       <Section title={t('记录', 'History')} className="mt-10 pb-[max(40px,5cqh)]">
-        {s.received > 0 && <p className="pt-hair relative py-3 text-[12.5px] font-light tracking-[0.06em] text-ink-soft">{t(`随邀请收到 ${s.received} 个永久种植位`, `${s.received} permanent place${s.received > 1 ? 's' : ''} received with invitations`)}</p>}
-        {bought.length + gifts.length === 0 && s.received === 0 && <p className="py-2 text-[11.5px] font-light text-ink-faint">{t('还没有购买记录。', 'Nothing bought yet.')}</p>}
+        {bought.length + gifts.length === 0 && <p className="py-2 text-[11.5px] font-light text-ink-faint">{t('还没有购买记录。', 'Nothing bought yet.')}</p>}
         {[...bought, ...gifts].map((p) => (
           <p key={p.id} className="pt-hair relative flex justify-between py-3 text-[12.5px] font-light tracking-[0.06em] text-ink-soft">
             <span>{p.for === 'me' ? t('为自己添了一个种植位', 'A place for me') : t('随邀请附赠了一个种植位', 'A place sent with an invitation')}</span>
