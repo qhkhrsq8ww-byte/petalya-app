@@ -273,7 +273,7 @@ export function WindowSpace() {
         <div className="mt-10 flex items-center gap-5">
           {waiting > 0 && (
             <button type="button" onClick={() => a.push({ name: 'porch' })} className="text-[11.5px] font-light tracking-[0.16em] text-umber transition hover:text-ink [:lang(en)_&]:tracking-[0.02em]">
-              {t(`收到的赠花（${waiting}）`, `${waiting} invitation${waiting > 1 ? 's' : ''} waiting`)}
+              {t(`收到的邀请（${waiting}）`, `${waiting} invitations received`)}
             </button>
           )}
           <PlacesLine />
