@@ -388,7 +388,7 @@ function useStoreValue(scenario: Scenario) {
         patch((p) => {
           const now = nowOf(p)
           const expired = p.plants.flatMap((x) => x.giftPending && x.shares.some((sh) => sh.id === x.giftPending?.shareId && (sh.expiresAt ?? sh.createdAt + 7 * DAY) <= now) ? [x.giftPending.shareId] : [])
-          if (!expired.length) return
+          if (!expired.length) return {}
           return {
             plants: p.plants.map((x) => x.giftPending && expired.includes(x.giftPending.shareId)
               ? { ...x, giftPending: undefined, shares: x.shares.filter((sh) => !expired.includes(sh.id)) }
