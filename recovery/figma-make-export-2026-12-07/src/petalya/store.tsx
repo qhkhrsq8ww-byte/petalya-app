@@ -565,7 +565,8 @@ export function StoreProvider({ scenario, children, lang, setLang }: { scenario:
  * The posture shown for one of my plants. Without an authorised link the
  * plant stays in its everyday posture (舒展 · Poised). Health only ever touches posture.
  */
-export function postureOf(plant: { posture: PostureId }, health: State['health']): PostureId {
+export function postureOf(plant: { posture: PostureId; giftPending?: { posture: PostureId } }, health: State['health']): PostureId {
+  if (plant.giftPending) return plant.giftPending.posture
   return health.connected ? plant.posture : 'poised'
 }
 
