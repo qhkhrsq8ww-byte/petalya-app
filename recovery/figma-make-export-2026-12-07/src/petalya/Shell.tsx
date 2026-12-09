@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { DaylightContext, useDaylight } from './daylight'
 import { dayText, useT } from './i18n'
-import { completedAt, hesitationLeft, isComplete, leftText, SLOT_PRICE, stageOf } from './lifecycle'
+import { completedAt, hesitationLeft, isComplete, leftText, PORCH, SLOT_PRICE, stageOf } from './lifecycle'
 import { InkButton } from './Scene'
 import { SPECIES } from './species'
 import { capacityOf, hasRoom, nowOf, postureOf, usedOf, useStore, type Mode, type Route, type Sheet } from './store'
@@ -310,7 +310,16 @@ function ReceiveSheet() {
   const sp = SPECIES[inv.species]
   const stage = stageOf(inv, inv.arrivedAt)
   const room = hasRoom(s)
+  const expired = nowOf(s) >= inv.arrivedAt + PORCH
   const name = t(inv.owner.name)
+  if (expired) {
+    return (
+      <>
+        <Title sub={t('这份赠花邀请已超过 7 天有效期，植物不会转移。', 'This gift invitation has passed its 7-day validity period. The plant will not be transferred.')}>{t('赠花邀请已过期', 'Gift invitation expired')}</Title>
+        <Actions><InkButton onClick={a.expireIncoming}>{t('知道了', 'Got it')}</InkButton></Actions>
+      </>
+    )
+  }
   return (
     <>
       <div className="flex gap-4">
