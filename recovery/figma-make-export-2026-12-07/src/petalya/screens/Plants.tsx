@@ -300,6 +300,25 @@ export function ArchiveList() {
           <Note className="py-4">{t('这里还没有生长记录。随着植物不断生长，属于它的记录会留在这里。', 'There are no growth records yet. As your plant continues to grow, its story will be kept here.')}</Note>
         )}
       </Section>
+      {s.giftRecords.length > 0 && (
+        <Section title={t('赠出记录', 'Gifts given')} className="mt-8 pb-[max(40px,5cqh)]">
+          {s.giftRecords.map((gift) => {
+            const sp = SPECIES[gift.species]
+            return (
+              <div key={gift.id} className="pt-hair relative flex items-center gap-5 py-4">
+                <StageThumb species={sp} stage={gift.stage} posture={gift.posture} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] font-light tracking-[0.2em] text-ink">{t(sp.name)}</span>
+                  <span className="mt-1 block text-[11.5px] font-light tracking-[0.06em] text-ink-soft">
+                    {t(sp.stages[gift.stage].name)} · {t(`赠出于 ${formatDate(gift.giftedAt, lang)}`, `Gifted ${formatDate(gift.giftedAt, lang)}`)}
+                  </span>
+                  <span className="mt-1 block text-[11px] font-light tracking-[0.05em] text-ink-faint">{t('你的记录停留在赠出的这一刻', 'Your record stays at the moment it left')}</span>
+                </span>
+              </div>
+            )
+          })}
+        </Section>
+      )}
     </PaperGround>
   )
 }
