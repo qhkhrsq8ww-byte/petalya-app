@@ -434,13 +434,13 @@ function useStoreValue(scenario: Scenario) {
             toast: toastOf('这株花已进入你的花园', 'The plant is now in your garden'),
           }
         }),
-      declineIncoming: () => patch({ incoming: null, sheet: null, toast: toastOf('暂不接收 · 链接仍然有效', 'Not now · the link still works') }),
+      declineIncoming: () => patch({ incoming: null, sheet: null, toast: toastOf('已拒绝这份赠花邀请', 'Gift invitation declined') }),
       /** Keep the gift invitation for later; it remains available for seven days and uses no planting place. */
       porchIncoming: () =>
         patch((p) => {
           if (!p.incoming) return { sheet: null }
           return {
-            porch: [{ ...p.incoming, arrivedAt: nowOf(p) }, ...p.porch],
+            porch: [{ ...p.incoming }, ...p.porch],
             incoming: null,
             sheet: null,
             tab: 'window',
