@@ -80,7 +80,7 @@ export function Composer({ id }: { id: string }) {
   const plant = s.plants.find((p) => p.id === id)
   const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' })
   const sp = plant ? SPECIES[plant.species] : SPECIES.sunflower
-  const [note, setNote] = useState(() => t('将自己的植物分享给重要的人，让他感受你的气息，告诉他你时刻都在。', 'I’m sharing my plant with you, so you can feel my presence and know I’m always here.'))
+  const [note, setNote] = useState(() => t('邀请重要的人观看你的植物，通过它的生长与姿态，了解你近期的身心状态。', 'I’d like you to see how my plant grows and changes. Its posture offers a quiet glimpse of how I’ve been lately.'))
   const [sig, setSig] = useState(s.signature)
   const [gift, setGift] = useState(false)
   const [confirmGift, setConfirmGift] = useState(false)
@@ -91,11 +91,11 @@ export function Composer({ id }: { id: string }) {
       <div className="mb-5 flex items-center gap-4">
         <StageThumb species={sp} stage={life.stage} className="aspect-square w-[52px] shrink-0 rounded-[2px] bg-paper-deep/60" />
         <div>
-          <p className="text-[11px] font-light tracking-[0.24em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('赠送植物', 'Gift a plant')}</p>
+          <p className="text-[11px] font-light tracking-[0.24em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('分享我的植物', 'Share my plant')}</p>
           <h2 className="mt-1 text-[18px] font-light tracking-[0.18em] text-ink [:lang(en)_&]:tracking-[0.01em]">
             {t(sp.name)} <span className="ml-1 text-[13px] text-umber">{t(sp.stages[life.stage].name)}</span>
           </h2>
-          <p className="mt-2 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-soft">{t('将自己的植物分享给重要的人，让他感受你的气息，告诉他你时刻都在。', 'Share your plant with someone important, so they can feel your presence and know you are always there.')}</p>
+          <p className="mt-2 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-soft">{t('邀请重要的人观看你的植物，通过它的生长与姿态，了解你近期的身心状态。', 'Invite someone important to view your plant. Its growth and posture offer a quiet glimpse of your recent well-being.')}</p>
         </div>
       </div>
 
@@ -147,20 +147,20 @@ export function Composer({ id }: { id: string }) {
       <div className="mt-6 flex items-end justify-between gap-4">
         {gift && !confirmGift ? (
           <InkButton disabled={!ok} onClick={() => setConfirmGift(true)}>
-            {t('生成植物邀请', 'Create invitation')}
+            {t('生成分享邀请', 'Create sharing invitation')}
           </InkButton>
         ) : gift ? (
-          <InkButton onClick={() => a.createShare(id, { note: note.trim(), signature: sig.trim(), gift })}>{t(`确认购买 ${SLOT_PRICE.zh} 并生成`, `Buy for ${SLOT_PRICE.en} and create`)}</InkButton>
+          <InkButton onClick={() => a.createShare(id, { note: note.trim(), signature: sig.trim(), gift })}>{t(`确认购买 ${SLOT_PRICE.zh} 并生成邀请`, `Buy for ${SLOT_PRICE.en} and create invitation`)}</InkButton>
         ) : (
           <InkButton disabled={!ok} onClick={() => a.createShare(id, { note: note.trim(), signature: sig.trim(), gift })}>
-            {t('生成植物邀请', 'Create invitation')}
+            {t('生成分享邀请', 'Create sharing invitation')}
           </InkButton>
         )}
         <button type="button" onClick={() => a.sheet(null)} className="pb-3 text-[12.5px] font-light tracking-[0.24em] text-ink-faint transition hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
           {t('取消', 'Cancel')}
         </button>
       </div>
-      {gift && confirmGift && <Fine className="mt-1">{t('确认后购买一个永久种植位，随这份邀请送出。示意价格，演示中不扣费。', 'Confirming buys one permanent place to send with this invitation. Illustrative; nothing is charged.')}</Fine>}
+      {gift && confirmGift && <Fine className="mt-1">{t('确认后购买一个永久种植位，随这份邀请送出。当前为演示价格，不会实际扣款。', 'Confirming buys one permanent place to send with this invitation. Demo price only. No payment will be taken.')}</Fine>}
     </>
   )
 }
@@ -193,7 +193,7 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   return (
     <PaperGround>
-      <PageHead title={t('植物明信片', 'Plant postcard')} sub={t('这是一扇只属于一位观看者的窗。', 'A window for one viewer only.')} />
+      <PageHead title={t('植物分享邀请', 'Plant sharing invitation')} sub={t('收到邀请的人可以通过链接，在自己的窗台观看这株植物。', 'The recipient can open the link to view this plant on their own windowsill.')} />
       <div className="mt-6 px-7">
         <Postcard plant={plant} share={share} />
       </div>
@@ -218,13 +218,13 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
         </label>
         {share.email ? (
           <p className="pt-hair relative py-4 text-[13px] font-light tracking-[0.06em] text-ink-soft">
-            <span className="text-umber">{t('已寄出', 'Sent')}</span> · {share.email}
+            <span className="text-umber">{t('已记录邮箱（未发送）', 'Email saved (not sent)')}</span> · {share.email}
           </p>
         ) : !emailOpen ? (
-          <Row label={t('通过邮箱寄出', 'Send by email')} tone="quiet" onClick={() => setEmailOpen(true)} />
+          <Row label={t('邮箱分享（演示）', 'Email sharing (demo)')} tone="quiet" onClick={() => setEmailOpen(true)} />
         ) : (
           <div className="pt-hair relative py-4">
-            <p className="text-[13px] font-light tracking-[0.06em] text-ink">{t('通过邮箱寄出', 'Send by email')}</p>
+            <p className="text-[13px] font-light tracking-[0.06em] text-ink">{t('邮箱分享（演示）', 'Email sharing (demo)')}</p>
             <div className="mt-3 flex items-end gap-3">
               <input
                 type="email"
@@ -239,11 +239,11 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
                 disabled={!validEmail}
                 onClick={() => {
                   a.updateShare(plantId, shareId, { email, label: share.label || email })
-                  a.toast({ zh: '邀请邮件已寄出', en: 'Invitation email sent' })
+                  a.toast({ zh: '演示版本尚未发送邮件，请复制邀请链接分享。', en: 'This demo does not send email. Copy the invitation link to share it.' })
                 }}
                 className="shrink-0 rounded-full border border-umber/40 px-3.5 py-1.5 text-[11.5px] font-light tracking-[0.14em] text-umber transition hover:bg-ochre/10 disabled:opacity-30 [:lang(en)_&]:tracking-[0.02em]"
               >
-                {t('发送邀请邮件', 'Send')}
+                {t('记录邮箱（演示）', 'Save email (demo)')}
               </button>
             </div>
           </div>
@@ -275,7 +275,7 @@ export function Shares({ plantId }: { plantId: string }) {
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px] font-light tracking-[0.06em] text-ink">{sh.label || t('未备注的窗', 'Unlabelled window')}</span>
               <span className="mt-1 block text-[11.5px] font-light tracking-[0.06em] text-ink-faint">
-                <span className={sh.status === 'accepted' ? 'text-umber' : ''}>{sh.status === 'accepted' ? t('已接收', 'Accepted') : t('待认领', 'Not yet opened')}</span>
+                <span className={sh.status === 'accepted' ? 'text-umber' : ''}>{sh.status === 'accepted' ? t('已接收', 'Accepted') : t('尚未接收', 'Not yet accepted')}</span>
                 {' · '}
                 {t(`${formatDate(sh.createdAt, lang)}开启`, `Opened ${formatDate(sh.createdAt, lang)}`)}
                 {sh.gift ? ` · ${t('附赠种植位', 'Place included')}` : ''}

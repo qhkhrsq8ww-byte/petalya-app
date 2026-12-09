@@ -6,7 +6,7 @@ import { SPECIES } from '../species'
 import { capacityOf, hasRoom, useNow, usedOf, useStore, type Invite } from '../store'
 import { PageHead, PaperGround, Section } from '../ui'
 
-/* ——— Porch · 礼貌门廊 ——— */
+/* ——— Received invitations · 收到的邀请 ——— */
 
 function InviteCard({ inv }: { inv: Invite }) {
   const { a } = useStore()
@@ -42,7 +42,7 @@ function InviteCard({ inv }: { inv: Invite }) {
       <div className="flex gap-4">
         <StageThumb species={sp} stage={stage} className="aspect-[3/4] w-[78px] shrink-0 rounded-[2px] bg-paper-deep/50" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('待安放的邀请', 'Waiting to be placed')}</p>
+          <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('收到的邀请', 'Gift invitation')}</p>
           <p className="mt-1.5 text-[15px] font-light leading-snug tracking-[0.12em] text-ink [:lang(en)_&]:tracking-[0.01em]">
             {t(`${name}为你打开了一扇窗`, `${name} opened a window for you`)}
           </p>
@@ -61,10 +61,10 @@ function InviteCard({ inv }: { inv: Invite }) {
       </div>
       <div className="mt-3 flex items-end justify-between">
         <InkButton className="!text-[13.5px]" onClick={() => a.welcome(inv.id)}>
-          {t('迎入窗台', 'Welcome in')}
+          {t('接收并放到窗台', 'Accept to windowsill')}
         </InkButton>
         <button type="button" onClick={() => a.dismissInvite(inv.id)} className="pb-3 text-[12px] font-light tracking-[0.22em] text-ink-faint transition hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
-          {t('忽略此邀请', 'Set aside')}
+          {t('忽略邀请', 'Ignore invitation')}
         </button>
       </div>
     </article>
@@ -77,10 +77,10 @@ export function Porch() {
   const room = hasRoom(s)
   return (
     <PaperGround>
-      <PageHead title={t('待安放邀请', 'Waiting invitations')} sub={t('礼貌门廊 · 每份邀请在这里静静停留 72 小时。', 'The porch · each invitation rests here for 72 hours.')} />
+      <PageHead title={t('收到的邀请', 'Received invitations')} sub={t('你收到的植物分享邀请会在这里保留 72 小时。', 'Plant invitations you receive stay here for 72 hours.')} />
       <Section className="mt-6">
         <p className="text-[12.5px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">
-          {t('门廊里只是一份静态的心意预览：不生长、不占用种植位，也不会常驻。你可以迎入窗台，或让它自然散去。', 'A porch card is a still preview: it doesn’t grow, uses no place and never stays for good. Welcome it in, or let it drift away.')}
+          {t('这里显示的是植物分享预览。接收后，这株植物会出现在你的窗台并占用一个种植位；忽略邀请则不会占用位置。邀请会在 72 小时后过期。', 'This is a preview of the shared plant. Accept it to place the plant on your windowsill; it will use one planting place. Ignoring it uses no place. The invitation expires after 72 hours.')}
         </p>
         <p className="mt-3 text-[11.5px] font-light tracking-[0.1em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">
           {room ? t(`现在有空位 · ${usedOf(s)} / ${capacityOf(s)}`, `A place is free · ${usedOf(s)} / ${capacityOf(s)}`) : t(`种植位已满 · ${usedOf(s)} / ${capacityOf(s)}`, `All places taken · ${usedOf(s)} / ${capacityOf(s)}`)}
@@ -90,7 +90,7 @@ export function Porch() {
         {s.porch.length ? (
           s.porch.map((inv) => <InviteCard key={inv.id} inv={inv} />)
         ) : (
-          <p className="px-2 py-10 text-center text-[13px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">{t('门廊静悄悄的', 'The porch is quiet')}</p>
+          <p className="px-2 py-10 text-center text-[13px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">{t('暂时没有收到赠花', 'No gift invitations yet')}</p>
         )}
       </div>
     </PaperGround>

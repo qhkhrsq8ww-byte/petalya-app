@@ -63,7 +63,7 @@ export function PlantDetail({ id }: { id: string }) {
       )}
 
       <Section title={t('向日葵的旅程', 'The sunflower’s journey')} className="mt-9">
-        <p className="mb-4 text-[12.5px] font-light leading-[1.8] tracking-[0.05em] text-ink-soft">{t('看看它此刻的模样，也回望一路以来的身心变化。', 'See how it looks today, and look back on how you have been along the way.')}</p>
+        <p className="mb-4 text-[12.5px] font-light leading-[1.8] tracking-[0.05em] text-ink-soft">{t('看看植物走到了哪个阶段，也回望近期姿态的变化。', 'See which stage your plant has reached and how its posture has changed recently.')}</p>
         <LifeTrack species={sp} stage={life.stage} round={1} />
         <p className="mt-5 text-[12.5px] font-light leading-[1.8] tracking-[0.05em] text-ink">{t(sp.stages[life.stage].line)}</p>
         <LifeThread progress={life.progress} className="mt-6" />
@@ -85,12 +85,12 @@ export function PlantDetail({ id }: { id: string }) {
             onClick={() => a.push({ name: 'shares', plant: id })}
           />
         )}
-        <Row label={t('赠送植物', 'Gift a plant')} hint={t('生成一份只属于一位观看者的邀请', 'Create an invitation for one viewer')} onClick={() => a.sheet({ kind: 'composer', id })} />
+        <Row label={t('分享这株植物', 'Share this plant')} hint={t('生成邀请链接，让一位亲友在自己的窗台观看', 'Create a link for one person to view it on their windowsill')} onClick={() => a.sheet({ kind: 'composer', id })} />
       </Section>
 
       <Section className="mt-6 pb-[max(40px,5cqh)]">
-        <Row label={t('静坐片刻', 'Sit a while')} hint={t('只有它和光', 'Just the plant and the light')} onClick={() => a.push({ name: 'sit', id })} />
-        <Row label={t('生命档案', 'Life archive')} hint={t('正在书写', 'Being written')} onClick={() => a.push({ name: 'archive', id })} />
+        <Row label={t('静静看一会儿', 'Spend a quiet moment')} hint={t('停下来，看看植物，随光慢慢呼吸', 'Pause, watch your plant and breathe with the light')} onClick={() => a.push({ name: 'sit', id })} />
+        <Row label={t('生命档案', 'Life archive')} hint={t('记录持续更新中', 'Record is updated as it grows')} onClick={() => a.push({ name: 'archive', id })} />
         <Row label={t('生长模式', 'Growth mode')} hint={t('播种时选定，扎根后不再改变。', 'Chosen when sown; fixed once rooted.')} value={t(modeName(plant.mode))} />
       </Section>
     </PaperGround>
@@ -186,7 +186,7 @@ function GrowingArchive({ id }: { id: string }) {
   const week: PostureId[] = Array.from({ length: n }, (_, i) => (i === n - 1 ? plant.posture : POSTURES[(seed + i * 7 + (i % 3)) % 3].id))
   return (
     <PaperGround>
-      <PageHead title={t('生命档案', 'Life archive')} sub={`${t(sp.name)} · ${t('正在书写', 'Being written')} · ${t(dayText(life.day))}`} />
+      <PageHead title={t('生命档案', 'Life archive')} sub={`${t(sp.name)} · ${t('记录持续更新中', 'Record is updated as it grows')} · ${t(dayText(life.day))}`} />
       <div className="mt-6 px-8">
         <LifeThread progress={life.progress} />
         <p className="mt-3 text-[11px] font-light tracking-[0.1em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">
@@ -228,7 +228,7 @@ function CompletedArchive({ entry }: { entry: ArchiveEntry }) {
           <p className="text-[13px] font-light tracking-[0.1em] text-ink-soft">{t(`曾为它打开 ${entry.windows} 扇窗`, `${entry.windows} window${entry.windows > 1 ? 's were' : ' was'} opened onto it`)}</p>
         </Section>
       )}
-      <Note className="px-8 pb-[max(40px,5cqh)] pt-8">{t('生命档案永久保留，不占用种植位。', 'Life archives are kept forever and use no place.')}</Note>
+      <Note className="px-8 pb-[max(40px,5cqh)] pt-8">{t('植物完成生长后，完整记录会保留在生命档案中，不占用种植位。', 'When a plant completes its life, its full record stays in the archive and uses no planting place.')}</Note>
     </PaperGround>
   )
 }
@@ -245,9 +245,9 @@ export function ArchiveList() {
   const { t, lang } = useT()
   return (
     <PaperGround>
-      <PageHead title={t('回看植物的生长', 'Look back on its growth')} sub={t('回望这一段与你相伴的时光。', 'Look back on the time you spent together.')} />
+      <PageHead title={t('回看植物的生长', 'Look back on its growth')} sub={t('查看植物从播种到完成生长的记录。', 'See the record from sowing to the end of its life.')} />
       {s.plants.length > 0 && (
-        <Section title={t('正在书写', 'Being written')} className="mt-8">
+        <Section title={t('记录持续更新中', 'Record is updated as it grows')} className="mt-8">
           {s.plants.map((p) => (
             <GrowingRow key={p.id} id={p.id} />
           ))}

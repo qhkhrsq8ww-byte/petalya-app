@@ -17,10 +17,10 @@ export function Health() {
   return (
     <PaperGround>
       <PageHead
-        title={t('演示健康链接', 'Demo health link')}
+        title={t('健康数据连接（演示）', 'Health data connection (demo)')}
         sub={h.connected && h.since ? t(`演示链接 · 自${formatDate(h.since, lang)}起`, `Demo link · since ${formatDate(h.since, lang)}`) : t('演示状态：尚未链接，植物继续自然生长。', 'Demo status: not linked — your plants continue to grow naturally.')}
       />
-      <Section title={t('演示授权项目', 'Demo permission settings')} className="mt-8">
+      <Section title={t('可选择的数据项目（演示）', 'Data access choices (demo)')} className="mt-8">
         {HEALTH_TYPES.map((x) => (
           <Row key={x.id} label={t(x.name)} hint={t(x.hint)} right={<Toggle label={t(x.name)} on={h.types[x.id]} onChange={(v) => a.setHealthType(x.id, v)} />} />
         ))}
@@ -32,10 +32,10 @@ export function Health() {
       <div className="mt-auto px-8 pb-[max(40px,5cqh)] pt-10">
         {h.connected ? (
           <button type="button" onClick={() => a.sheet({ kind: 'revoke' })} className="py-2 text-[13px] font-light tracking-[0.24em] text-umber transition duration-700 hover:text-ink [:lang(en)_&]:tracking-[0.04em]">
-            {t('撤销演示链接', 'Revoke demo link')}
+            {t('重置演示连接状态', 'Reset demo connection')}
           </button>
         ) : (
-          <InkButton onClick={() => a.sheet({ kind: 'permission' })}>{t('模拟建立身心连接', 'Simulate mind-body connection')}</InkButton>
+          <InkButton onClick={() => a.sheet({ kind: 'permission' })}>{t('模拟连接状态', 'Simulate connection')}</InkButton>
         )}
       </div>
     </PaperGround>
@@ -70,8 +70,8 @@ export function Notifications() {
   const { t } = useT()
   const items = [
     { k: 'stage' as const, label: t('进入新的生命阶段', 'A new life stage'), hint: t('轻轻告诉你一次', 'Told once, gently') },
-    { k: 'window' as const, label: t('有人认领了你的邀请', 'Someone accepts your invitation') },
-    { k: 'porch' as const, label: t('门廊有新的心意', 'Something waits on the porch'), hint: t('到期前 12 小时再轻轻提醒一次', 'Once more, 12 hours before it drifts away') },
+    { k: 'window' as const, label: t('有人接收了你的植物邀请', 'Someone accepts your plant invitation') },
+    { k: 'porch' as const, label: t('收到新的赠花邀请', 'A new plant invitation arrives'), hint: t('到期前 12 小时再轻轻提醒一次', 'Once more, 12 hours before it drifts away') },
     { k: 'quiet' as const, label: t('夜间静默', 'Quiet at night'), hint: t('22:00 – 8:00 不打扰', 'No alerts 22:00 – 8:00') },
   ]
   return (
@@ -94,8 +94,8 @@ export function Account() {
       <PageHead title={t('账户', 'Account')} />
       <Section className="mt-8">
         <Row label={t('邀请署名', 'Invitation signature')} hint={t('对方在邀请中看到的称呼，可在每次分享时修改', 'The name viewers see; editable each time you share')} value={s.signature || t('未设置', 'Not set')} />
-        <Row label={t('导出生命档案', 'Export life archives')} onClick={() => a.toast({ zh: '生命档案已准备好导出', en: 'Your archives are ready to export' })} />
-        <Row label={t('恢复购买', 'Restore purchases')} onClick={() => a.toast({ zh: '种植位已恢复', en: 'Places restored' })} />
+        <Row label={t('导出生命档案（演示）', 'Export life archives (demo)')} onClick={() => a.toast({ zh: '当前演示版本尚未提供档案导出', en: 'Archive export is not available in this demo' })} />
+        <Row label={t('恢复购买（演示）', 'Restore purchases (demo)')} onClick={() => a.toast({ zh: '当前演示版本不支持真实购买或恢复购买', en: 'Purchases and restore are not available in this demo' })} />
         <Row label={t('退出登录', 'Sign out')} tone="quiet" onClick={() => a.toast({ zh: '演示中不会真的退出', en: 'Sign-out is disabled in this demo' })} />
       </Section>
     </PaperGround>
@@ -110,7 +110,7 @@ export function Sharing() {
   const waiting = s.porch.filter((i) => now < i.arrivedAt + PORCH).length
   return (
     <PaperGround>
-      <PageHead title={t('分享与窗台', 'Sharing & window')} sub={t('让关心，有一种安静的表达。', 'A quiet way to show you care.')} />
+      <PageHead title={t('分享管理', 'Sharing settings')} sub={t('让关心，有一种安静的表达。', 'A quiet way to show you care.')} />
       <Section className="mt-4">
         <Note>{t('窗台支持独立的单向分享。主人的睡眠、活动与心率趋势只转化为植物姿态，不同步具体健康数据或健康记录。生长阶段、相伴天数和附言是否展示，由分享者自行选择。', 'Windowsill supports independent, one-way sharing. The owner’s sleep, activity and heart-rate trends are reflected only through plant posture; specific health data and health records are never shared. The sharer chooses whether to show the growth stage, days together and a personal note.')}</Note>
       </Section>
@@ -139,7 +139,7 @@ export function Sharing() {
           />
         ))}
         {!s.window.length && <Note>{t('窗台上还没有植物。打开别人发来的邀请链接，就能在这里观看。', 'Nothing on your window yet. Open an invitation link someone sends you to watch here.')}</Note>}
-        <Row label={t('待安放邀请', 'Waiting invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
+        <Row label={t('收到的邀请', 'Received invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
       </Section>
       <div className="px-8 pb-[max(40px,5cqh)] pt-2">
         <Note>{t('观看者可以通过植物的生长与姿态，感受分享者近期的身心状态，但看不到具体健康数据或隐私记录。分享的人可以随时关窗，观看的人可以随时移除。', 'Viewers can sense the sharer’s recent well-being through the plant’s growth and posture, but never see specific health data or private records. The sharer can close a window, and the viewer can remove it at any time.')}</Note>
@@ -162,18 +162,18 @@ export function Settings() {
         <Row label={t('生命档案', 'Life archive')} hint={t('永久保留，不占种植位', 'Kept forever, uses no place')} value={String(s.archives.length)} onClick={() => a.push({ name: 'archives' })} />
       </Section>
       <Section title={t('窗台与分享', 'Window & sharing')} className="mt-9">
-        <Row label={t('分享与窗台', 'Sharing & window')} hint={t('我打开的窗 · 我在观看的', 'Windows I opened · plants I watch')} onClick={() => a.push({ name: 'sharing' })} />
-        <Row label={t('待安放邀请', 'Waiting invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
+        <Row label={t('分享管理', 'Sharing settings')} hint={t('我分享的植物 · 我观看的植物', 'Plants I share · plants I watch')} onClick={() => a.push({ name: 'sharing' })} />
+        <Row label={t('收到的邀请', 'Received invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
         <Row label={t('观看者能看到什么', 'What viewers can see')} onClick={() => a.push({ name: 'privacy' })} />
       </Section>
       <Section title={t('健康', 'Health')} className="mt-9">
-        <Row label={t('健康链接', 'Health link')} value={s.health.connected ? t('已链接', 'Linked') : t('未链接', 'Not linked')} onClick={() => a.push({ name: 'health' })} />
+        <Row label={t('健康数据连接（演示）', 'Health data connection (demo)')} value={s.health.connected ? t('演示已连接', 'Demo connected') : t('未连接', 'Not connected')} onClick={() => a.push({ name: 'health' })} />
       </Section>
       <Section title={t('通用', 'General')} className="mt-9">
         <Row label={t('提醒', 'Notifications')} onClick={() => a.push({ name: 'notifications' })} />
         <Row label={t('语言', 'Language')} right={<LangSwitch />} />
         <Row label={t('账户', 'Account')} onClick={() => a.push({ name: 'account' })} />
-        <Row label={t('生长约定', 'How Petalya grows')} hint={t('犹豫期、种植位、门廊与谢幕', 'Hesitation, places, porch and curtain call')} onClick={() => a.push({ name: 'rules' })} />
+        <Row label={t('生长约定', 'How Petalya grows')} hint={t('播种后可修改的时间、种植位和植物完成后的处理规则', 'Timing after sowing, planting places and what happens when a plant completes')} onClick={() => a.push({ name: 'rules' })} />
       </Section>
 
       <p className="mt-auto px-8 pb-[max(36px,4.4cqh)] pt-10 font-latin text-[13px] italic text-ink-faint">Petalya V1.1</p>
@@ -246,7 +246,7 @@ export function Rules() {
     { h: t('萌芽犹豫期', 'Hesitation'), b: t('播种后的前 24 小时，可以收回种子重新选择。超过 24 小时，它将正式扎根，锁定直至自然完成。', 'For 24 hours after sowing you may take the seed back and choose again. After that it takes root and stays until its life completes.') },
     { h: t('种植位', 'Places'), b: t(`花园与窗台共用种植位。前 ${FREE_SLOTS} 个永久免费，从第 3 个起每个 ${SLOT_PRICE.zh}，一次购买永久拥有；也可以在分享时附赠给对方。`, `Garden and Window share places. The first ${FREE_SLOTS} are free forever; from the 3rd, each is ${SLOT_PRICE.en}, bought once and kept forever. You can also include one when sharing.`) },
     { h: t('保护', 'Protection'), b: t('正在生长的自家植物受保护，不会被窗台上的植物挤占。', 'Your growing plants are protected and never displaced by a watched plant.') },
-    { h: t('礼貌门廊', 'Porch'), b: t('没有空位时，邀请以静态预览停留 72 小时，不常驻、不占位；可迎入窗台、忽略，或让它散去。', 'With no free place, an invitation waits as a still preview for 72 hours — never staying, using no place. Welcome it, set it aside, or let it drift away.') },
+    { h: t('收到的邀请', 'Received invitations'), b: t('收到的邀请会先以静态预览保留 72 小时。接收后会出现在窗台并占用一个种植位；忽略则不会占用位置。', 'An invitation stays as a still preview for 72 hours. Accepting places it on your windowsill and uses one planting place; ignoring it uses no place.') },
     { h: t('谢幕', 'Curtain call'), b: t('窗台上的植物自然完成后，定格停留 48 小时，然后自动离开，空出种植位；也可以提前释放。', 'When a watched plant completes, it stays still for 48 hours, then leaves by itself and frees the place — or free it sooner.') },
     { h: t('生命档案', 'Life archive'), b: t('每一株植物的档案永久保留，不占用种植位。', 'Every plant’s archive is kept forever and uses no place.') },
     { h: t('一株一窗', 'One plant, one window'), b: t('没有好友关系。每次分享都为当前这株植物生成一个独立的一次性邀请；植物仍属于主人，观看者只读。', 'No friends system. Each share creates one independent, one-off invitation for that plant; the plant stays its owner’s and the viewer only watches.') },
