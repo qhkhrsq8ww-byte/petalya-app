@@ -413,23 +413,16 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
       return <GiftConsentSheet plantId={sheet.plantId} />
     case 'closeShare': {
       const plant = s.plants.find((p) => p.id === sheet.plant)
-      const sh = plant?.shares.find((x) => x.id === sheet.share)
-      if (!sh) return null
+      const invite = plant?.shares.find((x) => x.id === sheet.share)
+      if (!plant || !invite) return null
       return (
         <>
-          <Title
-            sub={
-              sh.status === 'accepted'
-                ? t('对方窗台上的这株植物会停在此刻，并安静地提示已停止分享。你的植物照常生长，不受任何影响。', 'On their window it will rest at this moment with a quiet note that sharing stopped. Your plant keeps growing, untouched.')
-                : t('这份邀请的链接会立即失效，对方将无法再认领。', 'The invitation link stops working at once; it can no longer be accepted.')
-            }
-          >
-            {t(`关闭「${sh.label || '未备注的窗'}」？`, `Close “${sh.label || 'unlabelled window'}”?`)}
+          <Title sub={t('撤回后，对方将无法再接受这株花。植物仍留在你的花园，并恢复正常生长。', 'After withdrawal, the recipient can no longer accept this plant. It stays in your garden and resumes growing.')}>
+            {t('撤回这份赠花邀请？', 'Withdraw this gift invitation?')}
           </Title>
-          {sh.gift && <Fine>{t('随邀请附赠的种植位：若对方已接收，仍永久归对方所有。', 'A place sent with it stays theirs forever if already accepted.')}</Fine>}
           <Actions>
-            <InkButton onClick={() => a.closeShare(sheet.plant, sheet.share)}>{t('停止分享', 'Stop sharing')}</InkButton>
-            <Quiet onClick={close}>{t('保持开着', 'Keep it open')}</Quiet>
+            <InkButton onClick={() => a.closeShare(sheet.plant, sheet.share)}>{t('确认撤回', 'Withdraw invitation')}</InkButton>
+            <Quiet onClick={close}>{t('暂不撤回', 'Keep invitation')}</Quiet>
           </Actions>
         </>
       )
@@ -439,24 +432,14 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
     case 'removeView': {
       const w = s.window.find((x) => x.id === sheet.id)
       if (!w) return null
-      const revoked = !!w.revokedAt
-      const curtain = !revoked && isComplete(w, now)
       return (
         <>
-          <Title
-            sub={
-              revoked
-                ? t('主人已停止分享。移除后，种植位随即释放。', 'Its owner stopped sharing. Removing it frees the place.')
-                : curtain
-                  ? t('它已自然完成，正在谢幕停留。提前释放后，它会安静离开，空出一个种植位。', 'It has completed and is taking its curtain call. Free the place now and it leaves quietly.')
-                  : t('它会从你的窗台离开，空出一个种植位。主人的植物照常生长，不会收到任何打扰。', 'It leaves your window and frees a place. The owner’s plant keeps growing, undisturbed.')
-            }
-          >
-            {revoked || curtain ? t('释放这个种植位？', 'Free this place?') : t(`不再观看来自${w.owner.name.zh}的向日葵？`, `Stop watching ${w.owner.name.en}’s sunflower?`)}
+          <Title sub={t('移除后，这株植物会从你的窗台消失，不影响植物主人的花园，也不会占用或释放你的种植位。', 'Removing it only clears your windowsill. It does not affect the owner’s garden or use/free any planting place.')}>
+            {t('从窗台移除这株植物？', 'Remove this plant from your windowsill?')}
           </Title>
           <Actions>
-            <InkButton onClick={() => a.removeView(w.id)}>{revoked ? t('移除并释放', 'Remove') : curtain ? t('提前释放', 'Free it now') : t('移除此植物', 'Remove')}</InkButton>
-            <Quiet onClick={close}>{t('留在窗台', 'Keep it')}</Quiet>
+            <InkButton onClick={() => a.removeView(w.id)}>{t('从窗台移除', 'Remove from windowsill')}</InkButton>
+            <Quiet onClick={close}>{t('暂时保留', 'Keep it')}</Quiet>
           </Actions>
         </>
       )
