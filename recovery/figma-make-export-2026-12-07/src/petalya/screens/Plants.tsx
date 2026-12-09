@@ -232,6 +232,13 @@ function CompletedArchive({ entry }: { entry: ArchiveEntry }) {
           {formatDate(entry.sownAt, lang)} — {formatDate(entry.completedAt, lang)} · {t(`完整的${zhNumber(days)}日`, `${days} whole days`)} · {t(modeName(entry.mode))}
         </p>
       </div>
+      {entry.giftOrigin && (
+        <Section title={t('赠花记录', 'Gift record')} className="mt-6">
+          <p className="text-[12.5px] font-light tracking-[0.08em] text-ink-soft">
+            {t(`这株花最初由 ${t(entry.giftOrigin.owner.name)} 赠送，于 ${formatDate(entry.giftOrigin.receivedAt, lang)} 进入你的花园。`, `Originally gifted by ${t(entry.giftOrigin.owner.name)}, and joined your garden on ${formatDate(entry.giftOrigin.receivedAt, lang)}.`)}
+          </p>
+        </Section>
+      )}
       <Timeline species={sp} g={entry} stage={5} complete posture={posture} />
       <Section title={t('最后几日的姿态', 'Its last days')}>
         <PostureWords postures={entry.postures} end={entry.completedAt} />
