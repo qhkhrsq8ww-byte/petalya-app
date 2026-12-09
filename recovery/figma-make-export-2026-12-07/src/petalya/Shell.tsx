@@ -66,7 +66,7 @@ function useLifeEvents() {
     if (s.moment) return
     const done = s.plants.find((p) => !p.giftPending && isComplete(p, now))
     if (done) return a.patch({ moment: { kind: 'complete', id: done.id }, sheet: null })
-    const rooted = s.plants.find((p) => !p.rootedSeen && hesitationLeft(p, now) <= 0)
+    const rooted = s.plants.find((p) => !p.giftPending && !p.rootedSeen && hesitationLeft(p, now) <= 0)
     if (rooted) a.patch({ moment: { kind: 'rooted', id: rooted.id }, sheet: null })
   }, [now, s.onboarded, s.window, s.plants, s.moment, a])
 }
