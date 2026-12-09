@@ -42,13 +42,14 @@ function InviteCard({ inv }: { inv: Invite }) {
       <div className="flex gap-4">
         <StageThumb species={sp} stage={stage} className="aspect-[3/4] w-[78px] shrink-0 rounded-[2px] bg-paper-deep/50" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('收到的邀请', 'Gift invitation')}</p>
+          <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('赠花邀请', 'A gift for you')}</p>
           <p className="mt-1.5 text-[15px] font-light leading-snug tracking-[0.12em] text-ink [:lang(en)_&]:tracking-[0.01em]">
-            {t(`${name}为你打开了一扇窗`, `${name} opened a window for you`)}
+            {t(`${name}送给你一株${sp.name.zh}`, `${name} gifted you a ${sp.name.en.toLowerCase()}`)}
           </p>
           <p className="mt-1.5 text-[11px] font-light tracking-[0.08em] text-ink-soft">
             <span className="text-umber">{t(sp.stages[stage].name)}</span> · {t(`送达于${formatDate(inv.arrivedAt, 'zh')}`, `Arrived ${formatDate(inv.arrivedAt, 'en')}`)}
           </p>
+          <p className="mt-3 text-[12px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在正处于${t(sp.stages[stage].name)}状态，之后随着你的身心节律继续生长。`, `This flower was cared for by ${name}. Once accepted, it will become yours and join your garden. It is currently in the ${sp.stages[stage].name.en} stage; from then on, it will continue growing with your own rhythms.`)}</p>
         </div>
       </div>
       {inv.gift && <p className="mt-3 text-[11px] font-light tracking-[0.12em] text-umber [:lang(en)_&]:tracking-[0.02em]">{t('主人已为你附赠一个永久种植位', 'Its owner included a permanent place for you')}</p>}
@@ -61,10 +62,10 @@ function InviteCard({ inv }: { inv: Invite }) {
       </div>
       <div className="mt-3 flex items-end justify-between">
         <InkButton className="!text-[13.5px]" onClick={() => a.welcome(inv.id)}>
-          {t('接收并放到窗台', 'Accept to windowsill')}
+          {t('接受赠花', 'Accept gift')}
         </InkButton>
         <button type="button" onClick={() => a.dismissInvite(inv.id)} className="pb-3 text-[12px] font-light tracking-[0.22em] text-ink-faint transition hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
-          {t('忽略邀请', 'Ignore invitation')}
+          {t('暂不接受', 'Not now')}
         </button>
       </div>
     </article>
@@ -77,10 +78,10 @@ export function Porch() {
   const room = hasRoom(s)
   return (
     <PaperGround>
-      <PageHead title={t('收到的邀请', 'Received invitations')} sub={t('你收到的植物分享邀请会在这里保留 72 小时。', 'Plant invitations you receive stay here for 72 hours.')} />
+      <PageHead title={t('收到的赠花', 'Gift invitations')} sub={t('你收到的赠花邀请会在这里等待回应。', 'Gift invitations you receive will wait here for your response.')} />
       <Section className="mt-6">
         <p className="text-[12.5px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">
-          {t('这里显示的是植物分享预览。接收后，这株植物会出现在你的窗台并占用一个种植位；忽略邀请则不会占用位置。邀请会在 72 小时后过期。', 'This is a preview of the shared plant. Accept it to place the plant on your windowsill; it will use one planting place. Ignoring it uses no place. The invitation expires after 72 hours.')}
+          {t('接受后，这株花将成为你的植物，进入你的花园。它会保留赠出时的生长阶段，之后随着你的身心节律继续生长。接受赠花需要一个空闲种植位。', 'Once accepted, this plant becomes yours and joins your garden. It keeps the growth stage it was in when gifted, then continues growing with your own rhythms. You need a free planting place to accept it.')}
         </p>
         <p className="mt-3 text-[11.5px] font-light tracking-[0.1em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">
           {room ? t(`现在有空位 · ${usedOf(s)} / ${capacityOf(s)}`, `A place is free · ${usedOf(s)} / ${capacityOf(s)}`) : t(`种植位已满 · ${usedOf(s)} / ${capacityOf(s)}`, `All places taken · ${usedOf(s)} / ${capacityOf(s)}`)}
