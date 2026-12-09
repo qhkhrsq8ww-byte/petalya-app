@@ -362,6 +362,26 @@ function ReceiveSheet() {
   )
 }
 
+function GiftConsentSheet({ plantId }: { plantId: string }) {
+  const { s, a } = useStore()
+  const { t } = useT()
+  const plant = s.plants.find((p) => p.id === plantId)
+  if (!plant?.giftOrigin) return null
+  const giver = t(plant.giftOrigin.owner.name)
+  return (
+    <>
+      <Title sub={t('分享后，这株花会出现在我的窗台。它将随着你的身心节律生长，让我知道你最近过得怎么样。', 'If you choose to share, this plant will appear on my windowsill. As it grows with your rhythms, it will give me a quiet glimpse of how you have been.')}>
+        {t('我送你的花，你愿意让我看看吗？', 'Would you let me see the flower I gave you?')}
+      </Title>
+      <Fine>{t('接受赠花不等于同意分享。你以后可以开启，也可以随时关闭。', 'Accepting a gift does not mean agreeing to share. You can turn sharing on later or switch it off at any time.')}</Fine>
+      <Actions>
+        <InkButton onClick={() => a.setGiftShareEnabled(plantId, true)}>{t('愿意分享', 'Share with me')}</InkButton>
+        <InkButton onClick={() => a.setGiftShareEnabled(plantId, false)}>{t('暂不分享', 'Not now')}</InkButton>
+      </Actions>
+      <Fine>{t(`这株花由 ${giver} 赠送。是否分享，由你决定。`, `This plant was gifted by ${giver}. Sharing is entirely your choice.`)}</Fine>
+    </>
+  )
+}
 function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
   const { s, a } = useStore()
   const { t } = useT()
@@ -389,6 +409,8 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
     }
     case 'composer':
       return <Composer key={sheet.id} id={sheet.id} />
+    case 'giftConsent':
+      return <GiftConsentSheet plantId={sheet.plantId} />
     case 'closeShare': {
       const plant = s.plants.find((p) => p.id === sheet.plant)
       const sh = plant?.shares.find((x) => x.id === sheet.share)
