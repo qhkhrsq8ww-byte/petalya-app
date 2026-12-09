@@ -53,7 +53,7 @@ export type WindowPlant = {
   revokedAt?: number
 }
 
-/** An invitation: a still preview until welcomed. On the porch it lasts 72h and uses no place. */
+/** A gift invitation: a still preview until accepted. It remains available for seven days and uses no planting place. */
 export type Invite = Omit<WindowPlant, 'placedAt' | 'revokedAt'> & { arrivedAt: number; gift: boolean }
 
 /** Life archives are kept forever and never use a planting place. */
@@ -166,7 +166,7 @@ function initial(scenario: Scenario) {
       : [],
     purchases: returning ? ([{ id: 'b-1', at: now - 40 * DAY, for: 'me' }] as Purchase[]) : ([] as Purchase[]),
     /** permanent places received with invitations */
-    received: returning ? 1 : 0,
+    received: 0,
     /** an invitation link just opened (receive modal) */
     incoming: null as Invite | null,
     /** the name I sign invitations with, remembered */
@@ -194,8 +194,8 @@ function initial(scenario: Scenario) {
 export type State = ReturnType<typeof initial>
 
 export const nowOf = (s: State) => s.tick + s.offset
-export const capacityOf = (s: State) => FREE_SLOTS + s.purchases.filter((p) => p.for === 'me').length + s.received
-export const usedOf = (s: State) => s.plants.length + s.window.length
+export const capacityOf = (s: State) => FREE_SLOTS + s.purchases.filter((p) => p.for === 'me').length
+export const usedOf = (s: State) => s.plants.length
 export const hasRoom = (s: State) => usedOf(s) < capacityOf(s)
 
 const STORAGE_KEY = 'petalya.demo.state.v1'
@@ -260,10 +260,15 @@ function useStoreValue(scenario: Scenario) {
     const patch = (p: Partial<State> | ((s: State) => Partial<State>)) => set((prev) => ({ ...prev, ...(typeof p === 'function' ? p(prev) : p) }))
     const toastOf = (zh: string, en: string) => ({ text: { zh, en }, key: Date.now() + Math.random() })
     const newPlant = (mode: Mode, now: number, posture: PostureId = 'poised'): OwnedPlant => ({ id: `p-${now}`, species: 'sunflower', mode, sownAt: now, posture, shares: [], rootedSeen: false })
-    const place = (inv: Invite, now: number): WindowPlant => {
-      const { arrivedAt: _a, gift: _g, ...rest } = inv
-      return { ...rest, id: `w-${inv.id}`, placedAt: now }
-    }
+    const plantFromGift = (inv: Invite): OwnedPlant => ({
+      id: `p-gift-${inv.id}`,
+      species: inv.species,
+      mode: inv.mode,
+      sownAt: inv.sownAt,
+      posture: inv.posture,
+      shares: [],
+      rootedSeen: true,
+    })
 
     return {
       patch,
@@ -359,21 +364,21 @@ function useStoreValue(scenario: Scenario) {
         patch((p) => {
           const inv = p.incoming
           if (!inv) return { sheet: null }
-          if (!inv.gift && !hasRoom(p)) return {}
+          if (!hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'porch' } }
+          const plant = plantFromGift(inv)
           return {
             incoming: null,
-            received: p.received + (inv.gift ? 1 : 0),
-            window: [...p.window, place(inv, nowOf(p))],
-            windowIndex: p.window.length,
-            tab: 'window',
+            plants: [plant, ...p.plants],
+            gardenIndex: 0,
+            tab: 'garden',
             stack: [],
             sheet: null,
-            toast: inv.gift ? toastOf('已迎进窗台 · 附赠的种植位永久属于你', 'Welcomed in · the gifted place is yours forever') : toastOf('已迎进窗台', 'Welcomed onto your window'),
+            toast: toastOf('这株花已进入你的花园', 'The plant is now in your garden'),
           }
         }),
       declineIncoming: () => patch({ incoming: null, sheet: null, toast: toastOf('暂不接收 · 链接仍然有效', 'Not now · the link still works') }),
-      /** "先放在门廊" or "去腾出空位": the invitation waits as a still preview for 72h */
-      porchIncoming: (thenWindow = false) =>
+      /** Keep the gift invitation for later; it remains available for seven days and uses no planting place. */
+      porchIncoming: () =>
         patch((p) => {
           if (!p.incoming) return { sheet: null }
           return {
@@ -381,10 +386,8 @@ function useStoreValue(scenario: Scenario) {
             incoming: null,
             sheet: null,
             tab: 'window',
-            stack: thenWindow ? [{ name: 'sharing' }] : [],
-            toast: thenWindow
-              ? toastOf('邀请已暂放门廊 · 移除一株植物即可迎入', 'Waiting on the porch · remove a plant to welcome it in')
-              : toastOf('已放在门廊 · 可预览 72 小时', 'On the porch · previewable for 72 hours'),
+            stack: [{ name: 'porch' }],
+            toast: toastOf('已保留赠花邀请 · 有效期 7 天', 'Gift invitation saved · valid for 7 days'),
           }
         }),
       removeView: (id: string) =>
@@ -401,14 +404,16 @@ function useStoreValue(scenario: Scenario) {
         patch((p) => {
           const inv = p.porch.find((i) => i.id === inviteId)
           if (!inv) return {}
-          if (!inv.gift && !hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'porch', invite: inviteId } }
+          if (!hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'porch', invite: inviteId } }
+          const plant = plantFromGift(inv)
           return {
             porch: p.porch.filter((i) => i.id !== inviteId),
-            received: p.received + (inv.gift ? 1 : 0),
-            window: [...p.window, place(inv, nowOf(p))],
-            windowIndex: p.window.length,
+            plants: [plant, ...p.plants],
+            gardenIndex: 0,
+            tab: 'garden',
+            stack: [],
             sheet: null,
-            toast: toastOf('已迎入窗台', 'Welcomed onto your window'),
+            toast: toastOf('这株花已进入你的花园', 'The plant is now in your garden'),
           }
         }),
       dismissInvite: (id: string) => patch((p) => ({ porch: p.porch.filter((i) => i.id !== id), toast: toastOf('已忽略这份邀请', 'Invitation set aside') })),
