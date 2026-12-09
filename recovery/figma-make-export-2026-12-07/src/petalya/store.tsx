@@ -361,7 +361,7 @@ function useStoreValue(scenario: Scenario) {
           const stage = visualStageOf(plant, now)
           const posture = plant.posture
           const share: Share = {
-            id: `g-${now}`,
+            id: `g-${plantId}-${now}`,
             createdAt: now,
             expiresAt: now + 7 * DAY,
             note: '',
@@ -526,7 +526,7 @@ function useStoreValue(scenario: Scenario) {
             plants: p.plants.filter((x) => x.id !== plant.id),
             giftRecords: [record, ...p.giftRecords],
             gardenIndex: 0,
-            stack: p.stack.filter((r) => !(r.name === 'delivery' && r.plant === plant.id)),
+            stack: [],
             tab: 'garden',
             sheet: null,
             toast: toastOf('这株花已交给对方 · 赠出记录已保存', 'The plant has been handed over · gift record saved'),
