@@ -312,7 +312,7 @@ function useStoreValue(scenario: Scenario) {
       retract: (id: string) =>
         patch((p) => {
           const plant = p.plants.find((x) => x.id === id)
-          if (!plant || hesitationLeft(plant, nowOf(p)) <= 0) return { sheet: null }
+          if (!plant || plant.giftPending || hesitationLeft(plant, nowOf(p)) <= 0) return { sheet: null }
           const plants = p.plants.filter((x) => x.id !== id)
           return { plants, gardenIndex: 0, stack: [], tab: 'garden', sheet: { kind: 'sow' }, toast: toastOf('种子已收回，可以重新选择', 'Seed taken back — choose again') }
         }),
@@ -376,7 +376,7 @@ function useStoreValue(scenario: Scenario) {
             plants: p.plants.map((x) => x.id === plantId ? { ...x, giftPending: { shareId: share.id, sentAt: now, stage, posture }, shares: [...x.shares, share] } : x),
             sheet: null,
             stack: [...p.stack, { name: 'delivery', plant: plantId, share: share.id }],
-            toast: toastOf('赠花邀请已发出 · 有效期 7 天', 'Gift invitation sent · valid for 7 days'),
+            toast: toastOf('赠花邀请已生成 · 有效期 7 天', 'Gift invitation created · valid for 7 days'),
           }
         }),
       expireGiftInvites: () =>
@@ -439,7 +439,7 @@ function useStoreValue(scenario: Scenario) {
             sheet: null,
             tab: 'window',
             stack: [{ name: 'porch' }],
-            toast: toastOf('已保留赠花邀请 · 有效期 7 天', 'Gift invitation saved · valid for 7 days'),
+            toast: toastOf('已放入收到的赠花', 'Saved to gift invitations'),
           }
         }),
       removeView: (id: string) =>
