@@ -42,7 +42,13 @@ export function PlantDetail({ id }: { id: string }) {
       <Hero species={sp} stage={life.stage} posture={posture} />
       <TitleBlock species={sp} meta={[t(dayText(life.day)), t(modeName(plant.mode)), t(`${formatDate(plant.sownAt, lang)}播种`, `Sown ${formatDate(plant.sownAt, lang)}`)]} />
 
-      {life.hesitation > 0 && !plant.giftPending ? (
+      {plant.giftPending ? (
+        <Section className="mt-7">
+          <Note className="border-l border-umber/40 pl-4">
+            {t('赠花邀请等待对方接受期间，植物会停留在赠出时的生长阶段和姿态。', 'While the gift invitation awaits acceptance, the plant stays at the growth stage and posture it had when sent.')}
+          </Note>
+        </Section>
+      ) : life.hesitation > 0 ? (
         <Section className="mt-7">
           <div className="border-l border-umber/40 pl-4">
             <p className="text-[13px] font-light tracking-[0.14em] text-umber [:lang(en)_&]:tracking-[0.02em]">{t('萌芽犹豫期', 'Hesitation period')}</p>
@@ -50,7 +56,7 @@ export function PlantDetail({ id }: { id: string }) {
               {t(`还有 ${leftText(life.hesitation).zh}。在此之前可以收回种子，重新选择；之后它将正式扎根，直至自然完成。`, `${leftText(life.hesitation).en} left. Until then you may take the seed back and choose again; after that it takes root until its life completes.`)}
             </p>
             <button type="button" onClick={() => a.sheet({ kind: 'retract', id })} className="mt-2 py-1 text-[12px] font-light tracking-[0.2em] text-ink transition hover:text-umber [:lang(en)_&]:tracking-[0.02em]">
-              {t('收回种子，重新选择', 'Take back the seed')}
+              {t('收回种子，重新选择', 'Take back this seed')}
             </button>
           </div>
         </Section>
