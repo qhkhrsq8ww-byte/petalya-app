@@ -185,9 +185,9 @@ function Link() {
   return (
     <PaperGround>
       <PageHead title={t('接入健康数据', 'Connect health data')} sub={t('让植物的生长与姿态，呈现你日常身心状态的变化。', 'Let your plant’s growth and posture reflect changes in your everyday mind and body.')} onBack={() => a.step('rhythm')} />
-      <Section title={t('我们读取什么', 'What we read')} className="mt-8">
+      <Section title={t('可用于映照的健康数据', 'Health data used as a reflection')} className="mt-8">
         <p className="mb-3 text-[13.5px] font-light leading-[2] tracking-[0.04em] text-ink-soft">
-          {t('你可以选择授权步数、睡眠和心率数据。花时会参考这些数据，呈现近期身心状态的变化。', 'You can choose to allow access to steps, sleep and heart-rate data. Petalya uses these patterns to reflect changes in your recent well-being.')}
+          {t('正式接入时，你可以选择授权步数、睡眠和心率数据。花时会参考这些数据，呈现近期身心状态的变化。当前演示不会读取真实记录。', 'In the full version, you can choose to allow access to steps, sleep and heart-rate data. Petalya will use these patterns to reflect changes in your recent well-being. This demo does not read real records.')}
         </p>
         {HEALTH_TYPES.map((h) => (
           <Row key={h.id} label={t(h.name)} hint={t(h.hint)} right={<Toggle label={t(h.name)} on={s.health.types[h.id]} onChange={(v) => a.setHealthType(h.id, v)} />} />
