@@ -24,16 +24,13 @@ export type OwnedPlant = {
   giftFrozenAt?: number
 }
 
-/**
- * One window onto one plant. There is no friends system: every share is an
- * independent, one-off link. The plant stays its owner's; the viewer only watches.
- */
+/** One-off gift invitation. Acceptance transfers the plant; viewing permission is requested separately afterward. */
 export type Share = {
   id: string
   createdAt: number
   note: string
   signature: string
-  /** a permanent place was bought and travels with the invitation */
+  /** Gift invitation marker; no planting place is included or transferred. */
   gift: boolean
   status: 'pending' | 'accepted'
   /** private label for the sender (a name, or the email it was sent to) */
@@ -46,7 +43,7 @@ export type Owner = { name: Text; place?: Text }
 
 export type GiftOrigin = { owner: Owner; receivedAt: number; shareEnabled: boolean }
 
-/** Someone's plant watched on my window (it uses one planting place). */
+/** A gifted plant shown on the giver's windowsill after the recipient grants permission. It uses no planting place. */
 export type WindowPlant = {
   id: string
   owner: Owner
@@ -65,7 +62,7 @@ export type WindowPlant = {
 /** A gift invitation: a still preview until accepted. It remains available for seven days and uses no planting place. */
 export type Invite = Omit<WindowPlant, 'placedAt' | 'revokedAt'> & { arrivedAt: number; gift: boolean }
 
-/** Life archives are kept forever and never use a planting place. */
+/** Life archives and static gift records are kept without using planting places. */
 export type ArchiveEntry = {
   id: string
   species: SpeciesId
