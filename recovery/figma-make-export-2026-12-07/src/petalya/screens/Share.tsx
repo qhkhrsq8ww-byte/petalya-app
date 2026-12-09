@@ -64,7 +64,7 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
   const posture = share.posture ?? plant.giftPending.posture
   const expiresAt = share.expiresAt ?? share.createdAt + 7 * DAY
   const expired = s.tick + s.offset >= expiresAt
-  const url = `https://petalya.app/gift/${share.id.slice(-6)}`
+  const url = `https://petalya.app/gift/${share.id}`
   const copy = () => {
     navigator.clipboard?.writeText(url).catch(() => {})
     a.toast({ zh: '赠花邀请链接已复制', en: 'Gift invitation link copied' })
