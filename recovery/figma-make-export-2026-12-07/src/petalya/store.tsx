@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Lang, Text } from './i18n'
-import { completedAt, CURTAIN, DAY, FREE_SLOTS, HOUR, hesitationLeft, lifespan, type Mode } from './lifecycle'
+import { completedAt, CURTAIN, DAY, FREE_SLOTS, HOUR, hesitationLeft, lifespan, progressOf, type Mode } from './lifecycle'
 import type { PostureId } from './postures'
 import type { SpeciesId } from './species'
 
@@ -17,6 +17,8 @@ export type OwnedPlant = {
   shares: Share[]
   /** the rooting moment (24h) has been witnessed */
   rootedSeen: boolean
+  /** The original giver and the recipient's independent windowsill consent. */
+  giftOrigin?: GiftOrigin
 }
 
 /**
@@ -38,6 +40,8 @@ export type Share = {
 
 /** Who opened a window — only the signature they chose for that invitation. */
 export type Owner = { name: Text; place?: Text }
+
+export type GiftOrigin = { owner: Owner; receivedAt: number; shareEnabled: boolean }
 
 /** Someone's plant watched on my window (it uses one planting place). */
 export type WindowPlant = {
@@ -66,6 +70,8 @@ export type ArchiveEntry = {
   postures: PostureId[]
   /** how many windows were opened onto it */
   windows: number
+  /** Kept with the recipient's complete life record when this plant was gifted. */
+  giftOrigin?: GiftOrigin
 }
 
 export type Purchase = { id: string; at: number; for: 'me' | 'gift' }
@@ -98,6 +104,7 @@ export type Sheet =
   | { kind: 'closeShare'; plant: string; share: string }
   | { kind: 'removeView'; id: string }
   | { kind: 'receive' }
+  | { kind: 'giftConsent'; plantId: string }
   | { kind: 'capacity'; reason: 'sow' | 'porch'; invite?: string }
   | { kind: 'buySelf'; then?: string }
   | null
@@ -260,15 +267,21 @@ function useStoreValue(scenario: Scenario) {
     const patch = (p: Partial<State> | ((s: State) => Partial<State>)) => set((prev) => ({ ...prev, ...(typeof p === 'function' ? p(prev) : p) }))
     const toastOf = (zh: string, en: string) => ({ text: { zh, en }, key: Date.now() + Math.random() })
     const newPlant = (mode: Mode, now: number, posture: PostureId = 'poised'): OwnedPlant => ({ id: `p-${now}`, species: 'sunflower', mode, sownAt: now, posture, shares: [], rootedSeen: false })
-    const plantFromGift = (inv: Invite): OwnedPlant => ({
-      id: `p-gift-${inv.id}`,
-      species: inv.species,
-      mode: inv.mode,
-      sownAt: inv.sownAt,
-      posture: inv.posture,
-      shares: [],
-      rootedSeen: true,
-    })
+    const plantFromGift = (inv: Invite, acceptedAt: number): OwnedPlant => {
+      // The invitation is frozen at the moment it was sent. Shift its timeline
+      // forward so waiting to accept cannot advance or skip the inherited stage.
+      const inheritedProgress = progressOf(inv, inv.arrivedAt)
+      return {
+        id: `p-gift-${inv.id}`,
+        species: inv.species,
+        mode: inv.mode,
+        sownAt: acceptedAt - inheritedProgress * lifespan(inv),
+        posture: inv.posture,
+        shares: [],
+        rootedSeen: true,
+        giftOrigin: { owner: inv.owner, receivedAt: acceptedAt, shareEnabled: false },
+      }
+    }
 
     return {
       patch,
@@ -316,6 +329,7 @@ function useStoreValue(scenario: Scenario) {
             completedAt: completedAt(plant),
             postures: ['poised', plant.posture, 'resting', 'flourishing', plant.posture],
             windows: plant.shares.length,
+            giftOrigin: plant.giftOrigin,
           }
           const plants = p.plants.filter((x) => x.id !== id)
           return {
@@ -360,19 +374,25 @@ function useStoreValue(scenario: Scenario) {
         })),
 
       /* ——— receiving ——— */
+      setGiftShareEnabled: (plantId: string, enabled: boolean) =>
+        patch((p) => ({
+          plants: p.plants.map((x) => x.id === plantId && x.giftOrigin ? { ...x, giftOrigin: { ...x.giftOrigin, shareEnabled: enabled } } : x),
+          sheet: null,
+          toast: enabled ? toastOf('已允许赠送者在窗台观看', 'The giver can now view this plant') : toastOf('已关闭窗台分享', 'Windowsill sharing is off'),
+        })),
       acceptIncoming: () =>
         patch((p) => {
           const inv = p.incoming
           if (!inv) return { sheet: null }
           if (!hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'porch' } }
-          const plant = plantFromGift(inv)
+          const plant = plantFromGift(inv, nowOf(p))
           return {
             incoming: null,
             plants: [plant, ...p.plants],
             gardenIndex: 0,
             tab: 'garden',
             stack: [],
-            sheet: null,
+            sheet: { kind: 'giftConsent', plantId: plant.id },
             toast: toastOf('这株花已进入你的花园', 'The plant is now in your garden'),
           }
         }),
@@ -405,14 +425,14 @@ function useStoreValue(scenario: Scenario) {
           const inv = p.porch.find((i) => i.id === inviteId)
           if (!inv) return {}
           if (!hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'porch', invite: inviteId } }
-          const plant = plantFromGift(inv)
+          const plant = plantFromGift(inv, nowOf(p))
           return {
             porch: p.porch.filter((i) => i.id !== inviteId),
             plants: [plant, ...p.plants],
             gardenIndex: 0,
             tab: 'garden',
             stack: [],
-            sheet: null,
+            sheet: { kind: 'giftConsent', plantId: plant.id },
             toast: toastOf('这株花已进入你的花园', 'The plant is now in your garden'),
           }
         }),

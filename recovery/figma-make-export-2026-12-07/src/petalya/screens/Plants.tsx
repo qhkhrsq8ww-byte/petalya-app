@@ -5,7 +5,7 @@ import { POSTURES, type PostureId } from '../postures'
 import { ArtDetail, InkButton } from '../Scene'
 import { artFor, SPECIES, type Species } from '../species'
 import { capacityOf, postureOf, useStore, usedOf, type ArchiveEntry } from '../store'
-import { LifeTrack, PageHead, PaperGround, PostureLine, Row, Section } from '../ui'
+import { LifeTrack, PageHead, PaperGround, PostureLine, Row, Section, Toggle } from '../ui'
 import { Hero, LifeThread, modeName, StagePicture, StageThumb, useLife } from './common'
 
 function TitleBlock({ species, meta }: { species: Species; meta: string[] }) {
@@ -77,16 +77,29 @@ export function PlantDetail({ id }: { id: string }) {
         <PostureLine id={posture} />
       </Section>
 
-      <Section title={t('分享', 'Sharing')} className="mt-9">
-        {plant.shares.length > 0 && (
+      {plant.giftOrigin && (
+        <Section title={t('赠花分享', 'Gift sharing')} className="mt-9">
           <Row
-            label={t(`已开启 ${plant.shares.length} 扇窗`, `${plant.shares.length} window${plant.shares.length > 1 ? 's' : ''} open`)}
-            hint={t(`${plant.shares.filter((x) => x.status === 'accepted').length} 扇已接收 · ${plant.shares.filter((x) => x.status === 'pending').length} 扇待认领`, `${plant.shares.filter((x) => x.status === 'accepted').length} accepted · ${plant.shares.filter((x) => x.status === 'pending').length} not yet opened`)}
-            onClick={() => a.push({ name: 'shares', plant: id })}
+            label={t('让赠花的人在窗台看见这株花', 'Let the person who gifted it see this plant')}
+            hint={plant.giftOrigin.shareEnabled ? t('已开启 · 可随时关闭', 'On · you can turn it off at any time') : t('暂未分享 · 只有你能看见', 'Off · only you can see it')}
+            right={<Toggle label={t('窗台分享', 'Windowsill sharing')} on={plant.giftOrigin.shareEnabled} onChange={(v) => a.setGiftShareEnabled(plant.id, v)} />}
           />
-        )}
-        <Row label={t('分享这株植物', 'Share this plant')} hint={t('生成邀请链接，让一位亲友在自己的窗台观看', 'Create a link for one person to view it on their windowsill')} onClick={() => a.sheet({ kind: 'composer', id })} />
-      </Section>
+          <Note className="mt-2">{t('只分享植物图片、生长阶段和姿态，不会分享你的步数、睡眠、心率等健康数据。', 'Only the plant image, growth stage and posture are shared — never your steps, sleep, heart rate or other health data.')}</Note>
+        </Section>
+      )}
+
+      {!plant.giftOrigin && (
+        <Section title={t('分享', 'Sharing')} className="mt-9">
+          {plant.shares.length > 0 && (
+            <Row
+              label={t(`已开启 ${plant.shares.length} 扇窗`, `${plant.shares.length} window${plant.shares.length > 1 ? 's' : ''} open`)}
+              hint={t(`${plant.shares.filter((x) => x.status === 'accepted').length} 扇已接收 · ${plant.shares.filter((x) => x.status === 'pending').length} 扇待认领`, `${plant.shares.filter((x) => x.status === 'pending').length} pending · ${plant.shares.filter((x) => x.status === 'accepted').length} accepted`)}
+              onClick={() => a.push({ name: 'shares', plant: id })}
+            />
+          )}
+          <Row label={t('分享这株植物', 'Share this plant')} hint={t('生成邀请链接，让一位亲友在自己的窗台观看', 'Create a link for one person to view it on their windowsill')} onClick={() => a.sheet({ kind: 'composer', id })} />
+        </Section>
+      )}
 
       <Section className="mt-6 pb-[max(40px,5cqh)]">
         <Row label={t('静静看一会儿', 'Spend a quiet moment')} hint={t('停下来，看看植物，随光慢慢呼吸', 'Pause, watch your plant and breathe with the light')} onClick={() => a.push({ name: 'sit', id })} />
@@ -219,6 +232,13 @@ function CompletedArchive({ entry }: { entry: ArchiveEntry }) {
           {formatDate(entry.sownAt, lang)} — {formatDate(entry.completedAt, lang)} · {t(`完整的${zhNumber(days)}日`, `${days} whole days`)} · {t(modeName(entry.mode))}
         </p>
       </div>
+      {entry.giftOrigin && (
+        <Section title={t('赠花记录', 'Gift record')} className="mt-6">
+          <p className="text-[12.5px] font-light tracking-[0.08em] text-ink-soft">
+            {t(`这株花最初由 ${t(entry.giftOrigin.owner.name)} 赠送，于 ${formatDate(entry.giftOrigin.receivedAt, lang)} 进入你的花园。`, `Originally gifted by ${t(entry.giftOrigin.owner.name)}, and joined your garden on ${formatDate(entry.giftOrigin.receivedAt, lang)}.`)}
+          </p>
+        </Section>
+      )}
       <Timeline species={sp} g={entry} stage={5} complete posture={posture} />
       <Section title={t('最后几日的姿态', 'Its last days')}>
         <PostureWords postures={entry.postures} end={entry.completedAt} />
