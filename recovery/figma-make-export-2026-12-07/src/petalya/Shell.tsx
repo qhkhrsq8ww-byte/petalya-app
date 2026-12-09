@@ -62,8 +62,9 @@ function useLifeEvents() {
     if (!s.onboarded) return
     const ended = s.window.filter((w) => !!w.revokedAt || now >= completedAt(w)).map((w) => w.id)
     if (ended.length) a.releaseWindows(ended)
+    a.expireGiftInvites()
     if (s.moment) return
-    const done = s.plants.find((p) => isComplete(p, now))
+    const done = s.plants.find((p) => !p.giftPending && isComplete(p, now))
     if (done) return a.patch({ moment: { kind: 'complete', id: done.id }, sheet: null })
     const rooted = s.plants.find((p) => !p.rootedSeen && hesitationLeft(p, now) <= 0)
     if (rooted) a.patch({ moment: { kind: 'rooted', id: rooted.id }, sheet: null })
