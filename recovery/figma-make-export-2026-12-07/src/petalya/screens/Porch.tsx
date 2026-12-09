@@ -42,7 +42,7 @@ function InviteCard({ inv }: { inv: Invite }) {
       <div className="flex gap-4">
         <StageThumb species={sp} stage={stage} className="aspect-[3/4] w-[78px] shrink-0 rounded-[2px] bg-paper-deep/50" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('收到的邀请', 'Gift invitation')}</p>
+          <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('收到的赠花', 'Gift invitation')}</p>
           <p className="mt-1.5 text-[15px] font-light leading-snug tracking-[0.12em] text-ink [:lang(en)_&]:tracking-[0.01em]">
             {t(`${name}送给你一株${sp.name.zh}`, `${name} sent you a ${sp.name.en.toLowerCase()}`)}
           </p>
@@ -51,7 +51,7 @@ function InviteCard({ inv }: { inv: Invite }) {
           </p>
         </div>
       </div>
-      {inv.gift && <p className="mt-3 text-[11px] font-light tracking-[0.12em] text-umber [:lang(en)_&]:tracking-[0.02em]">{t('这株花将占用你自己的一个种植位', 'This plant will use one of your own planting places')}</p>}
+      
       <p className="mt-4 text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在正处于${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage, and will continue growing with your own rhythms.`)}</p>
       <div className="mt-4 flex items-center gap-3">
         <span className="relative h-px flex-1 bg-ink/10">
