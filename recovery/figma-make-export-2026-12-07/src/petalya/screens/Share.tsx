@@ -198,7 +198,7 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
         <Postcard plant={plant} share={share} />
       </div>
       <div className="mt-7 flex items-end justify-between px-8">
-        <InkButton onClick={systemShare}>{t('发送给对方', 'Save email (demo) it')}</InkButton>
+        <InkButton onClick={systemShare}>{t('发送给对方', 'Send it')}</InkButton>
         <button type="button" onClick={copy} className="pb-3 text-[12.5px] font-light tracking-[0.2em] text-ink-soft transition hover:text-ink [:lang(en)_&]:tracking-[0.04em]">
           {t('复制邀请链接', 'Copy link')}
         </button>
@@ -239,7 +239,7 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
                 disabled={!validEmail}
                 onClick={() => {
                   a.updateShare(plantId, shareId, { email, label: share.label || email })
-                  a.toast({ zh: '邀请邮件已生成邀请', en: 'Invitation email sent' })
+                  a.toast({ zh: '演示版本尚未发送邮件，请复制邀请链接分享。', en: 'This demo does not send email. Copy the invitation link to share it.' })
                 }}
                 className="shrink-0 rounded-full border border-umber/40 px-3.5 py-1.5 text-[11.5px] font-light tracking-[0.14em] text-umber transition hover:bg-ochre/10 disabled:opacity-30 [:lang(en)_&]:tracking-[0.02em]"
               >
