@@ -5,7 +5,7 @@ import { POSTURES, type PostureId } from '../postures'
 import { ArtDetail, InkButton } from '../Scene'
 import { artFor, SPECIES, type Species } from '../species'
 import { capacityOf, postureOf, useStore, usedOf, type ArchiveEntry } from '../store'
-import { LifeTrack, PageHead, PaperGround, PostureLine, Row, Section } from '../ui'
+import { LifeTrack, PageHead, PaperGround, PostureLine, Row, Section, Toggle } from '../ui'
 import { Hero, LifeThread, modeName, StagePicture, StageThumb, useLife } from './common'
 
 function TitleBlock({ species, meta }: { species: Species; meta: string[] }) {
@@ -76,6 +76,17 @@ export function PlantDetail({ id }: { id: string }) {
       <Section title={t('此刻的姿态', 'Posture today')} className="mt-9">
         <PostureLine id={posture} />
       </Section>
+
+      {plant.giftOrigin && (
+        <Section title={t('赠花分享', 'Gift sharing')} className="mt-9">
+          <Row
+            label={t('让赠花的人在窗台看见这株花', 'Let the person who gifted it see this plant')}
+            hint={plant.giftOrigin.shareEnabled ? t('已开启 · 可随时关闭', 'On · you can turn it off at any time') : t('暂未分享 · 只有你能看见', 'Off · only you can see it')}
+            right={<Toggle label={t('窗台分享', 'Windowsill sharing')} on={plant.giftOrigin.shareEnabled} onChange={(v) => a.setGiftShareEnabled(plant.id, v)} />}
+          />
+          <Note className="mt-2">{t('只分享植物图片、生长阶段和姿态，不会分享你的步数、睡眠、心率等健康数据。', 'Only the plant image, growth stage and posture are shared — never your steps, sleep, heart rate or other health data.')}</Note>
+        </Section>
+      )}
 
       <Section title={t('分享', 'Sharing')} className="mt-9">
         {plant.shares.length > 0 && (
