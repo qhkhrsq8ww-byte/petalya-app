@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { formatDate, useT } from '../i18n'
 import { DAY } from '../lifecycle'
 import { InkButton } from '../Scene'
@@ -17,6 +18,7 @@ function Quiet({ children, onClick }: { children: React.ReactNode; onClick: () =
 export function Composer({ id }: { id: string }) {
   const { s, a } = useStore()
   const { t } = useT()
+  const [recipient, setRecipient] = useState('')
   const plant = s.plants.find((p) => p.id === id)
   const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' }, plant?.giftPending?.sentAt)
   if (!plant || plant.giftPending) return null
@@ -33,6 +35,10 @@ export function Composer({ id }: { id: string }) {
       <p className="text-[13px] font-light leading-[1.9] tracking-[0.06em] text-ink-soft">
         {t('把自己养护过的植物，送给一位重要的人。对方接受后，这株植物将成为对方的植物，进入对方的花园，保留赠出时的生长阶段和姿态，之后随着对方的身心节律继续生长。', 'Give a plant you have cared for to someone important. Once accepted, it becomes theirs and joins their garden, keeping the growth stage and posture it had when gifted before continuing with their own rhythms.')}
       </p>
+      <label className="mt-6 block">
+        <span className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('送给谁（选填）', 'Recipient (optional)')}</span>
+        <input value={recipient} maxLength={20} onChange={(e) => setRecipient(e.target.value)} placeholder={t('填写对方称呼', 'Add a name')} className="mt-2 w-full border-b border-ink/15 bg-transparent pb-2 text-[14px] font-light tracking-[0.08em] text-ink outline-none placeholder:text-ink-faint/60 focus:border-umber/50" />
+      </label>
       <Section className="mt-6">
         <Row label={t('邀请有效期', 'Invitation valid for')} value={t('7 天', '7 days')} />
         <Row label={t('接受前', 'Before acceptance')} hint={t('你可以撤回；植物仍留在你的花园，并暂停生长。', 'You can withdraw it. The plant stays in your garden and pauses its growth.')} />
@@ -40,7 +46,7 @@ export function Composer({ id }: { id: string }) {
       </Section>
       <Fine className="mt-5">{t('赠送的是植物，不是健康数据。对方是否愿意在窗台与你分享，由对方收下后单独决定。', 'You are giving the plant, not health data. The recipient decides separately whether to share it with you on their windowsill.')}</Fine>
       <div className="mt-7 flex items-end justify-between gap-4">
-        <InkButton onClick={() => a.createGiftInvite(id)}>{t('生成赠花邀请', 'Create gift invitation')}</InkButton>
+        <InkButton onClick={() => a.createGiftInvite(id, recipient)}>{t('生成赠花邀请', 'Create gift invitation')}</InkButton>
         <Quiet onClick={() => a.sheet(null)}>{t('取消', 'Cancel')}</Quiet>
       </div>
     </>
