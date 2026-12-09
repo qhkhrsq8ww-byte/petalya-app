@@ -108,15 +108,14 @@ export function Slots() {
 
   ]
   const bought0 = s.purchases.filter((p) => p.for === 'me').length
-  const slots = Array.from({ length: Math.max(cap, occupants.length) }, (_, i) => ({ i, who: occupants[i], free: i < FREE_SLOTS, gifted: i >= FREE_SLOTS + bought0 }))
+  const slots = Array.from({ length: Math.max(cap, occupants.length) }, (_, i) => ({ i, who: occupants[i], free: i < FREE_SLOTS }))
   const bought = s.purchases.filter((p) => p.for === 'me')
-  const gifts = s.purchases.filter((p) => p.for !== 'me')
   return (
     <PaperGround>
       <PageHead title={t('种植位', 'Planting places')} sub={t(`${usedOf(s)} / ${cap} 已有植物 · 仅计算花园植物`, `${usedOf(s)} / ${cap} in use · garden plants only`)} />
       <Section className="mt-8">
         <ol className="grid grid-cols-3 gap-3">
-          {slots.map(({ i, who, free, gifted }) => (
+          {slots.map(({ i, who, free }) => (
             <li key={i} className={`relative flex aspect-[3/4] flex-col justify-between rounded-[3px] p-3 ${who ? 'bg-ivory/80 shadow-[0_10px_24px_-18px_rgba(74,52,36,.5)]' : 'border border-dashed border-ink/20'}`}>
               <span className="text-[10px] font-light tracking-[0.2em] text-ink-faint">{lang === 'zh' ? `第${'一二三四五六七八九十'[i] ?? i + 1}位` : `No. ${i + 1}`}</span>
               {who ? (
@@ -124,7 +123,7 @@ export function Slots() {
               ) : (
                 <span className="text-[11.5px] font-light tracking-[0.1em] text-ink-faint">{t('空着', 'Free')}</span>
               )}
-              <span className="text-[9.5px] font-light tracking-[0.16em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{free ? t('永久免费', 'Free forever') : gifted ? t('受赠 · 永久', 'Gifted · forever') : t('已购 · 永久', 'Owned forever')}</span>
+              <span className="text-[9.5px] font-light tracking-[0.16em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{free ? t('永久免费', 'Free forever') : t('已购 · 永久', 'Owned forever')}</span>
             </li>
           ))}
           <li>
@@ -146,10 +145,10 @@ export function Slots() {
 
       </div>
       <Section title={t('记录', 'History')} className="mt-10 pb-[max(40px,5cqh)]">
-        {bought.length + gifts.length === 0 && <p className="py-2 text-[11.5px] font-light text-ink-faint">{t('还没有购买记录。', 'Nothing bought yet.')}</p>}
-        {[...bought, ...gifts].map((p) => (
+        {bought.length === 0 && <p className="py-2 text-[11.5px] font-light text-ink-faint">{t('还没有购买记录。', 'Nothing bought yet.')}</p>}
+        {bought.map((p) => (
           <p key={p.id} className="pt-hair relative flex justify-between py-3 text-[12.5px] font-light tracking-[0.06em] text-ink-soft">
-            <span>{p.for === 'me' ? t('为自己添了一个种植位', 'A place for me') : t('随邀请附赠了一个种植位', 'A place sent with an invitation')}</span>
+            <span>{t('为自己添了一个种植位', 'A place for me')}</span>
             <span className="text-ink-faint">{formatDate(p.at, lang)}</span>
           </p>
         ))}
