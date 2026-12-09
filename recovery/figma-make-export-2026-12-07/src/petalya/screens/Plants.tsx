@@ -49,9 +49,11 @@ export function PlantDetail({ id }: { id: string }) {
             <p className="mt-1 text-[12px] font-light leading-[1.8] tracking-[0.04em] text-ink-soft">
               {t(`还有 ${leftText(life.hesitation).zh}。在此之前可以收回种子，重新选择；之后它将正式扎根，直至自然完成。`, `${leftText(life.hesitation).en} left. Until then you may take the seed back and choose again; after that it takes root until its life completes.`)}
             </p>
-            <button type="button" onClick={() => a.sheet({ kind: 'retract', id })} className="mt-2 py-1 text-[12px] font-light tracking-[0.2em] text-ink transition hover:text-umber [:lang(en)_&]:tracking-[0.02em]">
-              {t('收回种子，重新选择', 'Take back the seed')}
-            </button>
+            {!plant.giftPending && (
+              <button type="button" onClick={() => a.sheet({ kind: 'retract', id })} className="mt-2 py-1 text-[12px] font-light tracking-[0.2em] text-ink transition hover:text-umber [:lang(en)_&]:tracking-[0.02em]">
+                {t('收回种子，重新选择', 'Take back the seed')}
+              </button>
+            )}
           </div>
         </Section>
       ) : (
@@ -89,15 +91,20 @@ export function PlantDetail({ id }: { id: string }) {
       )}
 
       {!plant.giftOrigin && (
-        <Section title={t('分享', 'Sharing')} className="mt-9">
-          {plant.shares.length > 0 && (
+        <Section title={t('赠花', 'Gift this plant')} className="mt-9">
+          {plant.giftPending ? (
             <Row
-              label={t(`已开启 ${plant.shares.length} 扇窗`, `${plant.shares.length} window${plant.shares.length > 1 ? 's' : ''} open`)}
-              hint={t(`${plant.shares.filter((x) => x.status === 'accepted').length} 扇已接收 · ${plant.shares.filter((x) => x.status === 'pending').length} 扇待认领`, `${plant.shares.filter((x) => x.status === 'pending').length} pending · ${plant.shares.filter((x) => x.status === 'accepted').length} accepted`)}
+              label={t('赠花邀请已发出', 'Gift invitation sent')}
+              hint={t('等待对方接受 · 7 天内有效', 'Waiting for acceptance · valid for 7 days')}
               onClick={() => a.push({ name: 'shares', plant: id })}
             />
+          ) : (
+            <Row
+              label={t('赠送这株植物', 'Gift this plant')}
+              hint={t('把亲手养护的植物送给重要的人', 'Send a plant you have cared for to someone important')}
+              onClick={() => a.sheet({ kind: 'composer', id })}
+            />
           )}
-          <Row label={t('分享这株植物', 'Share this plant')} hint={t('生成邀请链接，让一位亲友在自己的窗台观看', 'Create a link for one person to view it on their windowsill')} onClick={() => a.sheet({ kind: 'composer', id })} />
         </Section>
       )}
 
