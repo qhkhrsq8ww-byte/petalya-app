@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { formatDate, useT } from '../i18n'
-import { DAY } from '../lifecycle'
+import { DAY, SLOT_PRICE } from '../lifecycle'
 import { InkButton } from '../Scene'
 import { SPECIES } from '../species'
 import { useStore } from '../store'
@@ -19,6 +19,7 @@ export function Composer({ id }: { id: string }) {
   const { s, a } = useStore()
   const { t } = useT()
   const [recipient, setRecipient] = useState('')
+  const [giftPlace, setGiftPlace] = useState(false)
   const plant = s.plants.find((p) => p.id === id)
   const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' }, plant?.giftPending?.sentAt)
   if (!plant || plant.giftPending) return null
@@ -44,9 +45,25 @@ export function Composer({ id }: { id: string }) {
         <Row label={t('接受前', 'Before acceptance')} hint={t('你可以撤回；植物仍留在你的花园，并暂停生长。', 'You can withdraw it. The plant stays in your garden and pauses its growth.')} />
         <Row label={t('接受后', 'After acceptance')} hint={t('植物转入对方花园，你的种植位随之释放。', 'The plant moves to their garden and your planting place is freed.')} />
       </Section>
+      <button
+        type="button"
+        aria-pressed={giftPlace}
+        onClick={() => setGiftPlace((value) => !value)}
+        className="pt-hair relative mt-6 flex w-full items-center gap-3 py-4 text-left transition-colors duration-500 hover:bg-paper-deep/20"
+      >
+        <span className={`grid h-4 w-4 shrink-0 place-items-center border transition-colors duration-500 ${giftPlace ? 'border-umber' : 'border-ink/25'}`}>
+          {giftPlace && <span className="h-1.5 w-1.5 bg-umber" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-light tracking-[0.08em] text-ink">{t('同时为对方添一个种植位', 'Add a planting place for them')}</span>
+          <span className="mt-1 block text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t('对方接受赠花后，这个种植位永久归对方所有。', 'The place becomes theirs permanently when they accept the gift.')}</span>
+        </span>
+        <span className="shrink-0 font-latin text-[17px] font-light text-ink">{t(SLOT_PRICE)}</span>
+      </button>
+      <Fine>{t('演示版仅模拟购买，不会真实扣费。邀请撤回或过期时，赠礼状态会标记为退回。', 'This demo simulates the purchase only. No real payment is taken; withdrawn or expired gifts are marked as refunded.')}</Fine>
       <Fine className="mt-5">{t('赠送的是植物，不是健康数据。对方是否愿意在窗台与你分享，由对方收下后单独决定。', 'You are giving the plant, not health data. The recipient decides separately whether to share it with you on their windowsill.')}</Fine>
       <div className="mt-7 flex items-end justify-between gap-4">
-        <InkButton onClick={() => a.createGiftInvite(id, recipient)}>{t('生成赠花邀请', 'Create gift invitation')}</InkButton>
+        <InkButton onClick={() => a.createGiftInvite(id, recipient, giftPlace)}>{t(giftPlace ? `确认赠花 · ${SLOT_PRICE.zh}` : '生成赠花邀请', giftPlace ? `Gift + place · ${SLOT_PRICE.en}` : 'Create gift invitation')}</InkButton>
         <Quiet onClick={() => a.sheet(null)}>{t('取消', 'Cancel')}</Quiet>
       </div>
     </>
@@ -91,6 +108,7 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
         <Fine className="mt-3">{expired ? t('邀请已过期。植物仍在你的花园。', 'This invitation has expired. The plant remains in your garden.') : t('待接受 · 邀请有效期至 ' + formatDate(expiresAt, lang), 'Awaiting acceptance · expires ' + formatDate(expiresAt, lang))}</Fine>
       </Section>
       {!expired && <div className="mt-7 flex items-end justify-between px-8"><InkButton onClick={send}>{t('发送给对方', 'Send invitation')}</InkButton><button type="button" onClick={copy} className="pb-3 text-[12.5px] font-light tracking-[0.2em] text-ink-soft transition hover:text-ink [:lang(en)_&]:tracking-[0.04em]">{t('复制邀请链接', 'Copy link')}</button></div>}
+      {share.giftPlace && <Fine className="mt-2 px-8">{t('已为对方添置一个种植位 · 接受后永久归对方所有。', 'A planting place has been added for them · it becomes theirs after acceptance.')}</Fine>}
       <Fine className="mt-2 px-8">{t('通过微信、iMessage、WhatsApp 等发送。当前演示版尚未接入跨账号同步。', 'Send via WeChat, iMessage, WhatsApp and more. Cross-account sync is not yet connected in this demo.')}</Fine>
       <div className="px-8 pb-[max(40px,5cqh)] pt-8"><Row label={t('撤回赠花邀请', 'Withdraw gift invitation')} hint={t('撤回后，植物留在你的花园并恢复生长。', 'The plant stays in your garden and resumes growing.')} tone="quiet" onClick={() => a.sheet({ kind: 'closeShare', plant: plantId, share: shareId })} /></div>
     </PaperGround>
