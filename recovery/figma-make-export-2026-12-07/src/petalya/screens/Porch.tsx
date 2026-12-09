@@ -64,7 +64,7 @@ function InviteCard({ inv }: { inv: Invite }) {
           {t('接受赠花', 'Accept Gift')}
         </InkButton>
         <button type="button" onClick={() => a.dismissInvite(inv.id)} className="pb-3 text-[12px] font-light tracking-[0.22em] text-ink-faint transition hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
-          {t('暂不接受', 'Not now')}
+          {t('拒绝赠花', 'Decline gift')}
         </button>
       </div>
     </article>
