@@ -38,6 +38,8 @@ export type Share = {
   stage?: number
   posture?: PostureId
   expiresAt?: number
+  /** Optional permanent planting place purchased by the giver for the recipient. */
+  giftPlace?: boolean
 }
 
 /** Who opened a window — only the signature they chose for that invitation. */
@@ -62,7 +64,7 @@ export type WindowPlant = {
 }
 
 /** A gift invitation: a still preview until accepted. It remains available for seven days and uses no planting place. */
-export type Invite = Omit<WindowPlant, 'placedAt' | 'revokedAt'> & { arrivedAt: number; gift: boolean }
+export type Invite = Omit<WindowPlant, 'placedAt' | 'revokedAt'> & { arrivedAt: number; gift: boolean; giftPlace?: boolean }
 
 /** Life archives are kept forever and never use a planting place. */
 export type ArchiveEntry = {
@@ -78,7 +80,7 @@ export type ArchiveEntry = {
 
 export type GiftRecord = { id: string; species: SpeciesId; mode: Mode; sownAt: number; stage: number; posture: PostureId; giftedAt: number; recipient: string }
 
-export type Purchase = { id: string; at: number; for: 'me' | 'gift' }
+export type Purchase = { id: string; at: number; for: 'me' | 'gift'; giftInviteId?: string; status?: 'pending' | 'redeemed' | 'refunded' }
 
 export type Route =
   | { name: 'plant'; id: string }
@@ -110,7 +112,7 @@ export type Sheet =
   | { kind: 'receive' }
   | { kind: 'giftConsent'; plantId: string }
   | { kind: 'capacity'; reason: 'sow' | 'porch'; invite?: string }
-  | { kind: 'buySelf' }
+  | { kind: 'buySelf'; invite?: string; acceptIncoming?: boolean }
   | null
 
 export type Moment = { kind: 'rooted' | 'complete'; id: string } | null
@@ -352,7 +354,7 @@ function useStoreValue(scenario: Scenario) {
         })),
 
       /* ——— gifting: ownership moves only after the recipient accepts ——— */
-      createGiftInvite: (plantId: string, recipient: string) =>
+      createGiftInvite: (plantId: string, recipient: string, giftPlace = false) =>
         patch((p) => {
           const plant = p.plants.find((x) => x.id === plantId)
           if (!plant || plant.giftPending) return { sheet: null }
@@ -370,9 +372,11 @@ function useStoreValue(scenario: Scenario) {
             stage,
             posture,
             label: recipient.trim() || '一位重要的人',
+            giftPlace,
           }
           return {
             plants: p.plants.map((x) => x.id === plantId ? { ...x, giftPending: { shareId: share.id, sentAt: now, stage, posture }, shares: [...x.shares, share] } : x),
+            purchases: giftPlace ? [...p.purchases, { id: `b-${now}`, at: now, for: 'gift' as const, giftInviteId: share.id, status: 'pending' as const }] : p.purchases,
             sheet: null,
             stack: [...p.stack, { name: 'delivery', plant: plantId, share: share.id }],
             toast: toastOf('赠花邀请已生成 · 有效期 7 天', 'Gift invitation created · valid for 7 days'),
@@ -388,6 +392,7 @@ function useStoreValue(scenario: Scenario) {
               ? { ...x, sownAt: x.sownAt + Math.max(0, now - x.giftPending.sentAt), giftPending: undefined, shares: x.shares.filter((sh) => !expired.includes(sh.id)) }
               : x),
             stack: p.stack.filter((r) => !(r.name === 'delivery' && expired.includes(r.share))),
+            purchases: p.purchases.map((purchase) => purchase.giftInviteId && expired.includes(purchase.giftInviteId) && purchase.status === 'pending' ? { ...purchase, status: 'refunded' as const } : purchase),
             toast: toastOf('赠花邀请已过期 · 植物恢复正常生长', 'Gift invitation expired · the plant has resumed growing'),
           }
         }),
@@ -405,6 +410,7 @@ function useStoreValue(scenario: Scenario) {
             } : x),
             sheet: null,
             stack: p.stack.filter((r) => !(r.name === 'delivery' && r.plant === plantId && r.share === shareId)),
+            purchases: p.purchases.map((purchase) => purchase.giftInviteId === shareId && purchase.status === 'pending' ? { ...purchase, status: 'refunded' as const } : purchase),
             toast: toastOf('已撤回赠花邀请 · 植物继续留在你的花园', 'Gift invitation withdrawn · the plant stays in your garden'),
           }
         }),
@@ -420,11 +426,12 @@ function useStoreValue(scenario: Scenario) {
         patch((p) => {
           const inv = p.incoming
           if (!inv) return { sheet: null }
-          if (!hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'porch' } }
+          if (!hasRoom(p) && !inv.giftPlace) return { sheet: { kind: 'capacity', reason: 'porch' } }
           const plant = plantFromGift(inv, nowOf(p))
           return {
             incoming: null,
             plants: [plant, ...p.plants],
+            purchases: inv.giftPlace ? [...p.purchases, { id: `gift-place-${inv.id}`, at: nowOf(p), for: 'me' as const, status: 'redeemed' as const }] : p.purchases,
             gardenIndex: 0,
             tab: 'garden',
             stack: [],
@@ -460,11 +467,12 @@ function useStoreValue(scenario: Scenario) {
         patch((p) => {
           const inv = p.porch.find((i) => i.id === inviteId)
           if (!inv) return {}
-          if (!hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'porch', invite: inviteId } }
+          if (!hasRoom(p) && !inv.giftPlace) return { sheet: { kind: 'capacity', reason: 'porch', invite: inviteId } }
           const plant = plantFromGift(inv, nowOf(p))
           return {
             porch: p.porch.filter((i) => i.id !== inviteId),
             plants: [plant, ...p.plants],
+            purchases: inv.giftPlace ? [...p.purchases, { id: `gift-place-${inv.id}`, at: nowOf(p), for: 'me' as const, status: 'redeemed' as const }] : p.purchases,
             gardenIndex: 0,
             tab: 'garden',
             stack: [],
@@ -489,6 +497,7 @@ function useStoreValue(scenario: Scenario) {
             note: { zh: '这株花由我亲手养护，想送给你。', en: 'I have cared for this plant and would love to give it to you.' },
             arrivedAt: now,
             gift: true,
+            giftPlace: kind === 'gift',
           }
           // Fill the recipient's actual Garden places for the full-capacity test.
           const extra = kind === 'full' ? Math.max(0, capacityOf(p) - usedOf(p)) : 0
@@ -518,6 +527,7 @@ function useStoreValue(scenario: Scenario) {
                 giftPending: undefined,
                 shares: x.shares.filter((sh) => sh.id !== pending.id),
               } : x),
+              purchases: p.purchases.map((purchase) => purchase.giftInviteId === pending.id && purchase.status === 'pending' ? { ...purchase, status: 'refunded' as const } : purchase),
               stack: p.stack.filter((r) => !(r.name === 'delivery' && r.plant === plant.id)),
               toast: toastOf('赠花邀请已过期 · 植物已恢复正常生长', 'Gift invitation expired · the plant has resumed growing'),
             }
@@ -535,6 +545,7 @@ function useStoreValue(scenario: Scenario) {
           return {
             plants: p.plants.filter((x) => x.id !== plant.id),
             giftRecords: [record, ...p.giftRecords],
+            purchases: p.purchases.map((purchase) => purchase.giftInviteId === pending.id && purchase.status === 'pending' ? { ...purchase, status: 'redeemed' as const } : purchase),
             gardenIndex: 0,
             stack: [],
             tab: 'garden',
