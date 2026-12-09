@@ -336,7 +336,7 @@ function ReceiveSheet() {
           </p>
         </div>
       </div>
-      <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在正处于${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage, and will continue growing with your own rhythms.`)}</p>
+      <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在是${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage and will continue growing with your own rhythms.`)}</p>
 
       {room ? (
         <>
@@ -345,8 +345,9 @@ function ReceiveSheet() {
           </p>
           <Actions>
             <InkButton onClick={a.acceptIncoming}>{t('接受赠花', 'Accept Gift')}</InkButton>
-            <Quiet onClick={a.declineIncoming}>{t('暂不接受', 'Not now')}</Quiet>
+            <Quiet onClick={a.porchIncoming}>{t('稍后处理', 'Decide later')}</Quiet>
           </Actions>
+          <button type="button" onClick={a.declineIncoming} className="mt-3 text-[11.5px] font-light tracking-[0.16em] text-ink-faint transition hover:text-ink-soft">{t('拒绝赠花', 'Decline gift')}</button>
         </>
       ) : (
         <>
@@ -356,6 +357,7 @@ function ReceiveSheet() {
           <div className="mt-3">
             <Row label={t('前往花园整理种植位', 'Make room in your garden')} hint={t('整理后再回来接受这株花', 'Return to accept the plant once you have made room')} onClick={() => { a.sheet(null); a.setTab('garden') }} />
             <Row label={t('暂放在收到的赠花', 'Keep it in gift invitations')} hint={t('邀请有效期为 7 天，不占用种植位', 'The invitation remains valid for 7 days and uses no place')} onClick={() => a.porchIncoming()} />
+            <button type="button" onClick={a.declineIncoming} className="mt-3 text-[11.5px] font-light tracking-[0.16em] text-ink-faint transition hover:text-ink-soft">{t('拒绝赠花', 'Decline gift')}</button>
           </div>
         </>
       )}
