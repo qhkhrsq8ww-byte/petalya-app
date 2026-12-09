@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { DaylightContext, useDaylight } from './daylight'
 import { dayText, useT } from './i18n'
-import { completedAt, hesitationLeft, isComplete, leftText, SLOT_PRICE, stageOf } from './lifecycle'
+import { completedAt, hesitationLeft, isComplete, leftText, PORCH, SLOT_PRICE, stageOf } from './lifecycle'
 import { InkButton } from './Scene'
 import { SPECIES } from './species'
 import { capacityOf, hasRoom, nowOf, postureOf, usedOf, useStore, type Mode, type Route, type Sheet } from './store'
@@ -60,12 +60,14 @@ function useLifeEvents() {
   const now = nowOf(s)
   useEffect(() => {
     if (!s.onboarded) return
+    const expiredGifts = s.plants.flatMap((p) => p.shares.filter((sh) => sh.status === 'pending' && now >= sh.createdAt + PORCH).map((sh) => ({ plantId: p.id, shareId: sh.id })))
+    if (expiredGifts.length) a.expireGifts(expiredGifts)
     const ended = s.window.filter((w) => !!w.revokedAt || now >= completedAt(w)).map((w) => w.id)
     if (ended.length) a.releaseWindows(ended)
     if (s.moment) return
-    const done = s.plants.find((p) => isComplete(p, now))
+    const done = s.plants.find((p) => !p.giftPending && isComplete(p, now))
     if (done) return a.patch({ moment: { kind: 'complete', id: done.id }, sheet: null })
-    const rooted = s.plants.find((p) => !p.rootedSeen && hesitationLeft(p, now) <= 0)
+    const rooted = s.plants.find((p) => !p.giftPending && !p.rootedSeen && hesitationLeft(p, now) <= 0)
     if (rooted) a.patch({ moment: { kind: 'rooted', id: rooted.id }, sheet: null })
   }, [now, s.onboarded, s.window, s.plants, s.moment, a])
 }
@@ -312,7 +314,7 @@ function BuySelfSheet({ then }: { then?: string }) {
   )
 }
 
-/** Opening an invitation link: 5A with a free (or gifted) place, 5B when full. */
+/** Opening a gift invitation: accept only when the recipient has a free garden place. */
 function ReceiveSheet() {
   const { s, a } = useStore()
   const { t } = useT()
@@ -417,19 +419,12 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
       if (!sh) return null
       return (
         <>
-          <Title
-            sub={
-              sh.status === 'accepted'
-                ? t('对方窗台上的这株植物会停在此刻，并安静地提示已停止分享。你的植物照常生长，不受任何影响。', 'On their window it will rest at this moment with a quiet note that sharing stopped. Your plant keeps growing, untouched.')
-                : t('这份邀请的链接会立即失效，对方将无法再认领。', 'The invitation link stops working at once; it can no longer be accepted.')
-            }
-          >
-            {t(`关闭「${sh.label || '未备注的窗'}」？`, `Close “${sh.label || 'unlabelled window'}”?`)}
+          <Title sub={t('撤回后，邀请链接会立即失效。这株植物解除锁定，继续留在你的花园中生长。', 'The invitation link will stop working immediately. The plant is unlocked and continues growing in your garden.')}>
+            {t('撤回这份赠花邀请？', 'Withdraw this gift invitation?')}
           </Title>
-          {sh.gift && <Fine>{t('随邀请附赠的种植位：若对方已接收，仍永久归对方所有。', 'A place sent with it stays theirs forever if already accepted.')}</Fine>}
           <Actions>
-            <InkButton onClick={() => a.closeShare(sheet.plant, sheet.share)}>{t('停止分享', 'Stop sharing')}</InkButton>
-            <Quiet onClick={close}>{t('保持开着', 'Keep it open')}</Quiet>
+            <InkButton onClick={() => a.closeShare(sheet.plant, sheet.share)}>{t('确认撤回', 'Withdraw gift')}</InkButton>
+            <Quiet onClick={close}>{t('暂不撤回', 'Keep invitation')}</Quiet>
           </Actions>
         </>
       )

@@ -300,10 +300,11 @@ export function ModeChoice({ species, value, onChange }: { species: Species; val
 }
 
 /** Everything about a sown plant at this moment, derived from time alone. */
-export function useLife(g: Sown, frozenAt?: number) {
+export function useLife(g: Sown & { giftFrozenAt?: number }, frozenAt?: number) {
   const real = useNow()
-  // a closed window stops the picture where it was
-  const now = frozenAt !== undefined ? Math.min(real, frozenAt) : real
+  // A pending gift invitation freezes the plant at the exact moment it was sent.
+  const freezeAt = frozenAt ?? g.giftFrozenAt
+  const now = freezeAt !== undefined ? Math.min(real, freezeAt) : real
   const stage = visualStageOf(g, now)
   const complete = isComplete(g, now)
   return {

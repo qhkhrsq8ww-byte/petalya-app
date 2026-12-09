@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Lang, Text } from './i18n'
-import { completedAt, CURTAIN, DAY, FREE_SLOTS, HOUR, hesitationLeft, lifespan, progressOf, type Mode } from './lifecycle'
+import { completedAt, CURTAIN, DAY, FREE_SLOTS, HOUR, hesitationLeft, lifespan, progressOf, stageOf, type Mode } from './lifecycle'
 import type { PostureId } from './postures'
 import type { SpeciesId } from './species'
 
@@ -19,18 +19,18 @@ export type OwnedPlant = {
   rootedSeen: boolean
   /** The original giver and the recipient's independent windowsill consent. */
   giftOrigin?: GiftOrigin
+  /** Locks the plant while its gift invitation is pending. */
+  giftPending?: string
+  giftFrozenAt?: number
 }
 
-/**
- * One window onto one plant. There is no friends system: every share is an
- * independent, one-off link. The plant stays its owner's; the viewer only watches.
- */
+/** One-off gift invitation. Acceptance transfers the plant; viewing permission is requested separately afterward. */
 export type Share = {
   id: string
   createdAt: number
   note: string
   signature: string
-  /** a permanent place was bought and travels with the invitation */
+  /** Gift invitation marker; no planting place is included or transferred. */
   gift: boolean
   status: 'pending' | 'accepted'
   /** private label for the sender (a name, or the email it was sent to) */
@@ -43,7 +43,7 @@ export type Owner = { name: Text; place?: Text }
 
 export type GiftOrigin = { owner: Owner; receivedAt: number; shareEnabled: boolean }
 
-/** Someone's plant watched on my window (it uses one planting place). */
+/** A gifted plant shown on the giver's windowsill after the recipient grants permission. It uses no planting place. */
 export type WindowPlant = {
   id: string
   owner: Owner
@@ -62,7 +62,7 @@ export type WindowPlant = {
 /** A gift invitation: a still preview until accepted. It remains available for seven days and uses no planting place. */
 export type Invite = Omit<WindowPlant, 'placedAt' | 'revokedAt'> & { arrivedAt: number; gift: boolean }
 
-/** Life archives are kept forever and never use a planting place. */
+/** Life archives and static gift records are kept without using planting places. */
 export type ArchiveEntry = {
   id: string
   species: SpeciesId
@@ -76,7 +76,9 @@ export type ArchiveEntry = {
   giftOrigin?: GiftOrigin
 }
 
-export type Purchase = { id: string; at: number; for: 'me' | 'gift' }
+export type GiftRecord = { id: string; species: SpeciesId; stage: number; posture: PostureId; giftedAt: number; recipient?: string }
+
+export type Purchase = { id: string; at: number; for: 'me' }
 
 export type Route =
   | { name: 'plant'; id: string }
@@ -130,10 +132,7 @@ function initial(scenario: Scenario) {
             sownAt: now - 23 * DAY - 5 * HOUR,
             posture: 'poised',
             rootedSeen: true,
-            shares: [
-              { id: 's-1', createdAt: now - 20 * DAY, note: '它开了，想让你也看看。', signature: '小满', gift: false, status: 'accepted', label: '林夕' },
-              { id: 's-2', createdAt: now - 2 * DAY, note: '给你留了一扇窗。', signature: '小满', gift: true, status: 'pending', label: 'mira@petal.mail', email: 'mira@petal.mail' },
-            ],
+            shares: [],
           },
         ]
       : scenario === 'sown'
@@ -156,10 +155,11 @@ function initial(scenario: Scenario) {
       : [],
     porch: returning
       ? ([
-          { id: 'i-mira', owner: { name: { zh: 'Mira', en: 'Mira' }, place: { zh: '里斯本', en: 'Lisbon' } }, species: 'sunflower', mode: 'virtual', sownAt: now - 12 * DAY, posture: 'poised', note: { zh: '想让你也看看它。', en: 'I wanted you to see it too.' }, arrivedAt: now - 11 * HOUR, gift: false },
-          { id: 'i-he', owner: { name: { zh: '阿禾', en: 'He' } }, species: 'sunflower', mode: 'natural', sownAt: now - 20 * DAY, posture: 'flourishing', arrivedAt: now - 76 * HOUR, gift: false },
+          { id: 'i-mira', owner: { name: { zh: 'Mira', en: 'Mira' }, place: { zh: '里斯本', en: 'Lisbon' } }, species: 'sunflower', mode: 'virtual', sownAt: now - 12 * DAY, posture: 'poised', arrivedAt: now - 11 * HOUR, gift: true },
+          { id: 'i-he', owner: { name: { zh: '阿禾', en: 'He' } }, species: 'sunflower', mode: 'natural', sownAt: now - 20 * DAY, posture: 'flourishing', arrivedAt: now - 76 * HOUR, gift: true },
         ] as Invite[])
       : [],
+    giftRecords: [] as GiftRecord[],
     archives: returning
       ? ([
           {
@@ -234,6 +234,7 @@ function useStoreValue(scenario: Scenario) {
           set((current) => ({
             ...current,
             ...value,
+            giftRecords: value.giftRecords ?? [],
             tick: Date.now(),
             offset: 0,
             stack: [],
@@ -312,7 +313,7 @@ function useStoreValue(scenario: Scenario) {
       retract: (id: string) =>
         patch((p) => {
           const plant = p.plants.find((x) => x.id === id)
-          if (!plant || hesitationLeft(plant, nowOf(p)) <= 0) return { sheet: null }
+          if (!plant || plant.giftPending || hesitationLeft(plant, nowOf(p)) <= 0) return { sheet: null }
           const plants = p.plants.filter((x) => x.id !== id)
           return { plants, gardenIndex: 0, stack: [], tab: 'garden', sheet: { kind: 'sow' }, toast: toastOf('种子已收回，可以重新选择', 'Seed taken back — choose again') }
         }),
@@ -322,7 +323,7 @@ function useStoreValue(scenario: Scenario) {
       archive: (id: string) =>
         patch((p) => {
           const plant = p.plants.find((x) => x.id === id)
-          if (!plant) return { moment: null }
+          if (!plant || plant.giftPending) return { moment: null }
           const entry: ArchiveEntry = {
             id: `a-${plant.id}`,
             species: plant.species,
@@ -357,22 +358,51 @@ function useStoreValue(scenario: Scenario) {
       createShare: (plantId: string, d: { note: string; signature: string; gift: boolean }) =>
         patch((p) => {
           const now = nowOf(p)
-          const share: Share = { id: `s-${now}`, createdAt: now, note: d.note, signature: d.signature, gift: d.gift, status: 'pending' }
+          const plant = p.plants.find((x) => x.id === plantId)
+          if (!plant || plant.giftPending || plant.giftOrigin) return { sheet: null }
+          const share: Share = { id: `s-${now}`, createdAt: now, note: '', signature: d.signature, gift: true, status: 'pending' }
           return {
             signature: d.signature,
-            plants: p.plants.map((x) => (x.id === plantId ? { ...x, shares: [...x.shares, share] } : x)),
-            purchases: d.gift ? [...p.purchases, { id: `b-${now}`, at: now, for: 'gift' as const }] : p.purchases,
+            plants: p.plants.map((x) => (x.id === plantId ? { ...x, shares: [...x.shares, share], giftPending: share.id, giftFrozenAt: now } : x)),
             sheet: null,
             stack: [...p.stack, { name: 'delivery', plant: plantId, share: share.id }],
           }
         }),
       updateShare: (plantId: string, shareId: string, d: Partial<Share>) =>
         patch((p) => ({ plants: p.plants.map((x) => (x.id === plantId ? { ...x, shares: x.shares.map((sh) => (sh.id === shareId ? { ...sh, ...d } : sh)) } : x)) })),
+      expireGifts: (expired: { plantId: string; shareId: string }[]) =>
+        patch((p) => ({
+          plants: p.plants.map((x) => {
+            const ids = expired.filter((item) => item.plantId === x.id).map((item) => item.shareId)
+            if (!ids.length) return x
+            const expiredPending = x.shares.some((sh) => ids.includes(sh.id) && sh.status === 'pending')
+            const frozenFor = expiredPending && x.giftFrozenAt !== undefined ? nowOf(p) - x.giftFrozenAt : 0
+            return {
+              ...x,
+              sownAt: x.sownAt + frozenFor,
+              shares: x.shares.filter((sh) => !ids.includes(sh.id)),
+              giftPending: ids.includes(x.giftPending ?? '') ? undefined : x.giftPending,
+              giftFrozenAt: ids.includes(x.giftPending ?? '') ? undefined : x.giftFrozenAt,
+            }
+          }),
+          toast: toastOf('赠花邀请已过期 · 植物继续在你的花园生长', 'Gift invitation expired · the plant continues growing in your garden'),
+        })),
       closeShare: (plantId: string, shareId: string) =>
         patch((p) => ({
-          plants: p.plants.map((x) => (x.id === plantId ? { ...x, shares: x.shares.filter((sh) => sh.id !== shareId) } : x)),
+          plants: p.plants.map((x) => {
+            if (x.id !== plantId) return x
+            const frozenFor = x.giftPending === shareId && x.giftFrozenAt !== undefined ? nowOf(p) - x.giftFrozenAt : 0
+            return {
+              ...x,
+              sownAt: x.sownAt + frozenFor,
+              shares: x.shares.filter((sh) => sh.id !== shareId),
+              giftPending: x.giftPending === shareId ? undefined : x.giftPending,
+              giftFrozenAt: x.giftPending === shareId ? undefined : x.giftFrozenAt,
+            }
+          }),
           sheet: null,
-          toast: toastOf('这扇窗已关上 · 链接随之失效', 'Window closed · the link no longer works'),
+          stack: p.stack.filter((r) => !(r.name === 'delivery' && r.plant === plantId && r.share === shareId)),
+          toast: toastOf('赠花邀请已撤回 · 植物继续在你的花园生长', 'Gift invitation withdrawn · the plant continues growing in your garden'),
         })),
 
       /* ——— receiving ——— */
@@ -451,36 +481,42 @@ function useStoreValue(scenario: Scenario) {
             mode: kind === 'gift' ? 'natural' : 'virtual',
             sownAt: now - (kind === 'gift' ? 40 : 14) * DAY,
             posture: 'flourishing',
-            note: kind === 'gift' ? { zh: '给你留了一个位置，和它。', en: 'I saved you a place — and this.' } : { zh: '它今天朝着你的方向。', en: 'It faced your way today.' },
             arrivedAt: now,
-            gift: kind === 'gift',
+            gift: true,
           }
-          // "full": fill every free place first so the porch path shows
           const extra = kind === 'full' ? Math.max(0, capacityOf(p) - usedOf(p)) : 0
-          const fillers: WindowPlant[] = Array.from({ length: extra }, (_, i) => ({
-            id: `w-fill-${now}-${i}`,
-            owner: { name: { zh: '远山', en: 'Yuan Shan' } },
+          const fillers: OwnedPlant[] = Array.from({ length: extra }, (_, i) => ({
+            id: `p-fill-${now}-${i}`,
             species: 'sunflower',
             mode: 'natural',
             sownAt: now - (20 + i * 9) * DAY,
             posture: 'poised',
-            placedAt: now - DAY,
+            shares: [],
+            rootedSeen: true,
           }))
-          const window = kind === 'room' && !hasRoom(p) ? p.window.slice(0, -1) : [...p.window, ...fillers]
-          return { window, incoming: inv, sheet: { kind: 'receive' }, stack: [], tab: 'window' }
+          return { plants: [...p.plants, ...fillers], incoming: inv, sheet: { kind: 'receive' }, stack: [], tab: 'window' }
         }),
       demoClaim: () =>
         patch((p) => {
-          let done = false
-          const plants = p.plants.map((x) => ({
-            ...x,
-            shares: x.shares.map((sh) => {
-              if (done || sh.status !== 'pending') return sh
-              done = true
-              return { ...sh, status: 'accepted' as const }
-            }),
-          }))
-          return done ? { plants, toast: toastOf('对方已认领你的邀请', 'Your invitation was accepted') } : { toast: toastOf('没有待认领的邀请', 'No invitation is waiting') }
+          const plant = p.plants.find((x) => !!x.giftPending)
+          if (!plant || !plant.giftPending) return { toast: toastOf('没有待接受的赠花邀请', 'No gift invitation is waiting') }
+          const share = plant.shares.find((sh) => sh.id === plant.giftPending)
+          if (!share) return { toast: toastOf('赠花邀请已不存在', 'Gift invitation not found') }
+          const record: GiftRecord = {
+            id: `gift-${share.id}`,
+            species: plant.species,
+            stage: stageOf(plant, plant.giftFrozenAt ?? nowOf(p)),
+            posture: plant.posture,
+            giftedAt: share.createdAt,
+            recipient: share.label,
+          }
+          return {
+            plants: p.plants.filter((x) => x.id !== plant.id),
+            giftRecords: [record, ...p.giftRecords],
+            stack: [],
+            sheet: null,
+            toast: toastOf('这株花已交给对方 · 你的记录停留在赠出的这一刻', 'The plant has been gifted · your record stays at the moment it left'),
+          }
         }),
       demoRevoke: () =>
         patch((p) => {
@@ -490,11 +526,11 @@ function useStoreValue(scenario: Scenario) {
         }),
 
       /* ——— places ——— */
-      buy: (forWhom: 'me' | 'gift') =>
+      buy: (forWhom: 'me') =>
         patch((p) => ({ purchases: [...p.purchases, { id: `b-${Date.now()}`, at: nowOf(p), for: forWhom }] })),
 
       /* ——— other ——— */
-      updatePlant: (id: string, d: Partial<OwnedPlant>) => patch((p) => ({ plants: p.plants.map((x) => (x.id === id ? { ...x, ...d } : x)) })),
+      updatePlant: (id: string, d: Partial<OwnedPlant>) => patch((p) => ({ plants: p.plants.map((x) => (x.id === id && !x.giftPending ? { ...x, ...d } : x)) })),
       setHealthType: (k: keyof State['health']['types'], v: boolean) => patch((p) => ({ health: { ...p.health, types: { ...p.health.types, [k]: v } } })),
       connectHealth: () => patch((p) => ({ health: { ...p.health, connected: true, since: nowOf(p) }, sheet: null })),
       revokeHealth: () =>

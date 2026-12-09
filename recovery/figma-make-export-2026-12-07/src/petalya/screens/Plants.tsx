@@ -49,9 +49,11 @@ export function PlantDetail({ id }: { id: string }) {
             <p className="mt-1 text-[12px] font-light leading-[1.8] tracking-[0.04em] text-ink-soft">
               {t(`还有 ${leftText(life.hesitation).zh}。在此之前可以收回种子，重新选择；之后它将正式扎根，直至自然完成。`, `${leftText(life.hesitation).en} left. Until then you may take the seed back and choose again; after that it takes root until its life completes.`)}
             </p>
-            <button type="button" onClick={() => a.sheet({ kind: 'retract', id })} className="mt-2 py-1 text-[12px] font-light tracking-[0.2em] text-ink transition hover:text-umber [:lang(en)_&]:tracking-[0.02em]">
-              {t('收回种子，重新选择', 'Take back the seed')}
-            </button>
+            {!plant.giftPending && (
+              <button type="button" onClick={() => a.sheet({ kind: 'retract', id })} className="mt-2 py-1 text-[12px] font-light tracking-[0.2em] text-ink transition hover:text-umber [:lang(en)_&]:tracking-[0.02em]">
+                {t('收回种子，重新选择', 'Take back the seed')}
+              </button>
+            )}
           </div>
         </Section>
       ) : (
@@ -77,6 +79,13 @@ export function PlantDetail({ id }: { id: string }) {
         <PostureLine id={posture} />
       </Section>
 
+      {plant.giftPending && (
+        <Section title={t('赠花邀请待处理', 'Gift invitation pending')} className="mt-9">
+          <Note>{t('这株花暂时停留在赠出时的阶段和姿态。对方接受前，你可以撤回；邀请有效期为 7 天。', 'This plant stays at the stage and posture it had when gifted. You can withdraw before acceptance; the invitation is valid for 7 days.')}</Note>
+          <Row label={t('管理赠花邀请', 'Manage gift invitation')} hint={t('查看链接或撤回邀请', 'View the link or withdraw it')} onClick={() => a.push({ name: 'shares', plant: id })} />
+        </Section>
+      )}
+
       {plant.giftOrigin && (
         <Section title={t('赠花分享', 'Gift sharing')} className="mt-9">
           <Row
@@ -89,15 +98,20 @@ export function PlantDetail({ id }: { id: string }) {
       )}
 
       {!plant.giftOrigin && (
-        <Section title={t('分享', 'Sharing')} className="mt-9">
-          {plant.shares.length > 0 && (
+        <Section title={t('赠花', 'Gift this plant')} className="mt-9">
+          {plant.giftPending ? (
             <Row
-              label={t(`已开启 ${plant.shares.length} 扇窗`, `${plant.shares.length} window${plant.shares.length > 1 ? 's' : ''} open`)}
-              hint={t(`${plant.shares.filter((x) => x.status === 'accepted').length} 扇已接收 · ${plant.shares.filter((x) => x.status === 'pending').length} 扇待认领`, `${plant.shares.filter((x) => x.status === 'pending').length} pending · ${plant.shares.filter((x) => x.status === 'accepted').length} accepted`)}
+              label={t('赠花邀请已发出', 'Gift invitation sent')}
+              hint={t('等待对方接受 · 7 天内有效', 'Waiting for acceptance · valid for 7 days')}
               onClick={() => a.push({ name: 'shares', plant: id })}
             />
+          ) : (
+            <Row
+              label={t('赠送这株植物', 'Gift this plant')}
+              hint={t('把亲手养护的植物送给重要的人', 'Send a plant you have cared for to someone important')}
+              onClick={() => a.sheet({ kind: 'composer', id })}
+            />
           )}
-          <Row label={t('分享这株植物', 'Share this plant')} hint={t('生成邀请链接，让一位亲友在自己的窗台观看', 'Create a link for one person to view it on their windowsill')} onClick={() => a.sheet({ kind: 'composer', id })} />
         </Section>
       )}
 
@@ -293,6 +307,25 @@ export function ArchiveList() {
           <Note className="py-4">{t('这里还没有生长记录。随着植物不断生长，属于它的记录会留在这里。', 'There are no growth records yet. As your plant continues to grow, its story will be kept here.')}</Note>
         )}
       </Section>
+      {s.giftRecords.length > 0 && (
+        <Section title={t('赠出记录', 'Gifts given')} className="mt-8 pb-[max(40px,5cqh)]">
+          {s.giftRecords.map((gift) => {
+            const sp = SPECIES[gift.species]
+            return (
+              <div key={gift.id} className="pt-hair relative flex items-center gap-5 py-4">
+                <StageThumb species={sp} stage={gift.stage} posture={gift.posture} className="aspect-square w-[64px] shrink-0 rounded-[2px] bg-paper-deep/60" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] font-light tracking-[0.2em] text-ink">{t(sp.name)}</span>
+                  <span className="mt-1 block text-[11.5px] font-light tracking-[0.06em] text-ink-soft">
+                    {t(sp.stages[gift.stage].name)} · {t(`赠出于 ${formatDate(gift.giftedAt, lang)}`, `Gifted ${formatDate(gift.giftedAt, lang)}`)}
+                  </span>
+                  <span className="mt-1 block text-[11px] font-light tracking-[0.05em] text-ink-faint">{t('你的记录停留在赠出的这一刻', 'Your record stays at the moment it left')}</span>
+                </span>
+              </div>
+            )
+          })}
+        </Section>
+      )}
     </PaperGround>
   )
 }
