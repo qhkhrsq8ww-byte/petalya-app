@@ -138,7 +138,7 @@ function initial(scenario: Scenario) {
       : scenario === 'sown'
         ? [{ id: 'p-new', species: 'sunflower', mode: 'virtual', sownAt: now - 3 * HOUR, posture: 'poised', shares: [], rootedSeen: false }]
         : []
-  const zhouSown = now - 35 * DAY - 10 * HOUR // completed ten hours ago → curtain call
+  const zhouSown = now - 35 * DAY - 10 * HOUR // completed ten hours ago
   return {
     onboarded: scenario !== 'new',
     step: 'brand' as OnboardingStep,
@@ -343,7 +343,7 @@ function useStoreValue(scenario: Scenario) {
             toast: toastOf('已收入生命档案 · 空出一个种植位', 'Kept in your life archive · a place is free'),
           }
         }),
-      /** After the 48h curtain call a friend's plant leaves the window by itself. */
+      /** Remove a windowsill plant immediately when sharing is revoked or its life completes. */
       releaseWindows: (ids: string[]) =>
         patch((p) => ({
           window: p.window.filter((w) => !ids.includes(w.id)),
