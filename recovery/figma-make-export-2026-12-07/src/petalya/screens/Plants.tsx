@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { dayText, formatDate, useT, zhNumber, type Text } from '../i18n'
-import { completedAt, CURTAIN, CYCLE_DAYS, daysLeftText, leftText, stageStart, type Sown } from '../lifecycle'
+import { completedAt, CYCLE_DAYS, daysLeftText, leftText, stageStart, type Sown } from '../lifecycle'
 import { POSTURES, type PostureId } from '../postures'
 import { ArtDetail, InkButton } from '../Scene'
 import { artFor, SPECIES, type Species } from '../species'
@@ -353,7 +353,7 @@ export function PlantsList() {
   const full = usedOf(s) >= capacityOf(s)
   return (
     <PaperGround>
-      <PageHead title={t('我的植物', 'My plants')} sub={t(`种植位 ${usedOf(s)} / ${capacityOf(s)} · 窗台占用 ${s.window.length}`, `Places ${usedOf(s)} / ${capacityOf(s)} · ${s.window.length} on your window`)} />
+      <PageHead title={t('我的植物', 'My plants')} sub={t(`种植位 ${usedOf(s)} / ${capacityOf(s)} · 窗台观看 ${s.window.length} 株（不占种植位）`, `Places ${usedOf(s)} / ${capacityOf(s)} · ${s.window.length} watched on your window (no place used)`)} />
       <Section className="mt-6">
         {s.plants.map((p, i) => (
           <div
