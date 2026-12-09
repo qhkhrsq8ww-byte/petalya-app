@@ -52,7 +52,7 @@ function InviteCard({ inv }: { inv: Invite }) {
         </div>
       </div>
       {inv.gift && <p className="mt-3 text-[11px] font-light tracking-[0.12em] text-umber [:lang(en)_&]:tracking-[0.02em]">{t('这株花将占用你自己的一个种植位', 'This plant will use one of your own planting places')}</p>}
-      {inv.note && <p className="mt-4 text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">“{t(inv.note)}”</p>}
+      <p className="mt-4 text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在正处于${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage, and will continue growing with your own rhythms.`)}</p>
       <div className="mt-4 flex items-center gap-3">
         <span className="relative h-px flex-1 bg-ink/10">
           <span className="absolute inset-y-0 left-0 bg-umber/50" style={{ width: `${(left / PORCH) * 100}%` }} />
