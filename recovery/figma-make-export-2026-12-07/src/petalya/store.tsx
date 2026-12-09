@@ -166,7 +166,7 @@ function initial(scenario: Scenario) {
       : [],
     purchases: returning ? ([{ id: 'b-1', at: now - 40 * DAY, for: 'me' }] as Purchase[]) : ([] as Purchase[]),
     /** permanent places received with invitations */
-    received: returning ? 1 : 0,
+    received: 0,
     /** an invitation link just opened (receive modal) */
     incoming: null as Invite | null,
     /** the name I sign invitations with, remembered */
@@ -194,8 +194,8 @@ function initial(scenario: Scenario) {
 export type State = ReturnType<typeof initial>
 
 export const nowOf = (s: State) => s.tick + s.offset
-export const capacityOf = (s: State) => FREE_SLOTS + s.purchases.filter((p) => p.for === 'me').length + s.received
-export const usedOf = (s: State) => s.plants.length + s.window.length
+export const capacityOf = (s: State) => FREE_SLOTS + s.purchases.filter((p) => p.for === 'me').length
+export const usedOf = (s: State) => s.plants.length
 export const hasRoom = (s: State) => usedOf(s) < capacityOf(s)
 
 const STORAGE_KEY = 'petalya.demo.state.v1'
