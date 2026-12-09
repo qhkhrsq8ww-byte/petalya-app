@@ -130,10 +130,10 @@ function GardenFoot({ plant, count, index }: { plant: OwnedPlant; count: number;
   const { a } = useStore()
   const { t } = useT()
   const sp = SPECIES[plant.species]
-  const life = useLife(plant)
+  const life = useLife(plant, plant.giftPending?.sentAt)
   return (
     <div className={`pt-arrive-late ${footAt}`}>
-      {life.hesitation > 0 && (
+      {life.hesitation > 0 && !plant.giftPending && (
         <div className="mb-5 flex items-center justify-between gap-3 rounded-full bg-paper/75 py-2 pl-4 pr-2 backdrop-blur-sm" style={{ animation: 'pt-fade-in 1s ease both' }}>
           <p className="min-w-0 text-[11px] font-light leading-snug tracking-[0.1em] text-ink-soft [:lang(en)_&]:tracking-[0.02em]">
             <span className="text-umber">{t('萌芽犹豫期', 'Hesitation')}</span>
