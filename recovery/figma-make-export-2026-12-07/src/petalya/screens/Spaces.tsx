@@ -255,7 +255,7 @@ export function WindowSpace() {
       {waiting > 0 && (
         <button type="button" onClick={() => a.push({ name: 'porch' })} className="mr-1 flex items-center gap-1.5 rounded-full bg-paper/70 px-3 py-1.5 text-[11px] font-light tracking-[0.12em] text-umber backdrop-blur-sm transition hover:bg-paper [:lang(en)_&]:tracking-[0.02em]">
           <Icon.porch />
-          {t(`收到的赠花（${waiting}）`, `Gift invitations (${waiting})`)}
+          {t(`收到的邀请（${waiting}）`, `Invitations (${waiting})`)}
         </button>
       )}
       <IconButton label={t('分享管理', 'Sharing settings')} onClick={() => a.push({ name: 'sharing' })}>
