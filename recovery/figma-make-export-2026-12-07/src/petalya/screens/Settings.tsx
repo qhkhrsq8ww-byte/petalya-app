@@ -108,7 +108,7 @@ export function Sharing() {
     <PaperGround>
       <PageHead title={t('分享管理', 'Sharing settings')} sub={t('让关心，有一种安静的表达。', 'A quiet way to show you care.')} />
       <Section className="mt-4">
-        <Note>{t('窗台支持独立的单向分享。主人的睡眠、活动与心率趋势只转化为植物姿态，不同步具体健康数据或健康记录。生长阶段、相伴天数和附言是否展示，由分享者自行选择。', 'Windowsill supports independent, one-way sharing. The owner’s sleep, activity and heart-rate trends are reflected only through plant posture; specific health data and health records are never shared. The sharer chooses whether to show the growth stage, days together and a personal note.')}</Note>
+        <Note>{t('窗台是赠花后由收花人主动开启的一扇窗。分享时只展示植物图片、生长阶段、植物姿态和最近更新时间，不同步具体健康数据或健康记录。', 'A windowsill is opened by the recipient after accepting a gift. Sharing shows only the plant image, growth stage, posture and last updated time — never specific health data or health records.')}</Note>
       </Section>
       <Section title={t('我打开的窗', 'Windows I opened')} className="mt-8">
         {s.plants.map((p) => (
