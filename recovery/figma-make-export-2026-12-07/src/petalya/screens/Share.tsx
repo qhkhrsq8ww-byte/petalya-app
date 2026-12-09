@@ -218,7 +218,7 @@ export function Delivery({ plantId, shareId }: { plantId: string; shareId: strin
         </label>
         {share.email ? (
           <p className="pt-hair relative py-4 text-[13px] font-light tracking-[0.06em] text-ink-soft">
-            <span className="text-umber">{t('已生成邀请', 'Invitation created')}</span> · {share.email}
+            <span className="text-umber">{t('已记录邮箱（未发送）', 'Email saved (not sent)')}</span> · {share.email}
           </p>
         ) : !emailOpen ? (
           <Row label={t('邮箱分享（演示）', 'Email sharing (demo)')} tone="quiet" onClick={() => setEmailOpen(true)} />
