@@ -167,7 +167,7 @@ export function Settings() {
         <Row label={t('观看者能看到什么', 'What viewers can see')} onClick={() => a.push({ name: 'privacy' })} />
       </Section>
       <Section title={t('健康', 'Health')} className="mt-9">
-        <Row label={t('健康数据连接', 'Health data connection')} value={s.health.connected ? t('演示已连接', 'Demo connected') : t('未连接', 'Not connected')} onClick={() => a.push({ name: 'health' })} />
+        <Row label={t('健康数据连接（演示）', 'Health data connection (demo)')} value={s.health.connected ? t('演示已连接', 'Demo connected') : t('未连接', 'Not connected')} onClick={() => a.push({ name: 'health' })} />
       </Section>
       <Section title={t('通用', 'General')} className="mt-9">
         <Row label={t('提醒', 'Notifications')} onClick={() => a.push({ name: 'notifications' })} />
