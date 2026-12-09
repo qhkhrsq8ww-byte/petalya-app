@@ -314,7 +314,7 @@ function BuySelfSheet({ then }: { then?: string }) {
   )
 }
 
-/** Opening an invitation link: 5A with a free (or gifted) place, 5B when full. */
+/** Opening a gift invitation: accept only when the recipient has a free garden place. */
 function ReceiveSheet() {
   const { s, a } = useStore()
   const { t } = useT()
