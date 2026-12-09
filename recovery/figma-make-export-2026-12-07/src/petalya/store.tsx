@@ -359,7 +359,7 @@ function useStoreValue(scenario: Scenario) {
         })),
 
       /* ——— gifting: ownership moves only after the recipient accepts ——— */
-      createGiftInvite: (plantId: string) =>
+      createGiftInvite: (plantId: string, recipient: string) =>
         patch((p) => {
           const plant = p.plants.find((x) => x.id === plantId)
           if (!plant || plant.giftPending) return { sheet: null }
@@ -376,6 +376,7 @@ function useStoreValue(scenario: Scenario) {
             status: 'pending',
             stage,
             posture,
+            label: recipient.trim() || '一位重要的人',
           }
           return {
             plants: p.plants.map((x) => x.id === plantId ? { ...x, giftPending: { shareId: share.id, sentAt: now, stage, posture }, shares: [...x.shares, share] } : x),
@@ -525,7 +526,7 @@ function useStoreValue(scenario: Scenario) {
             stage: plant.giftPending.stage,
             posture: plant.giftPending.posture,
             giftedAt: now,
-            recipient: pending.label || '对方',
+            recipient: pending.label || '一位重要的人',
           }
           return {
             plants: p.plants.filter((x) => x.id !== plant.id),
