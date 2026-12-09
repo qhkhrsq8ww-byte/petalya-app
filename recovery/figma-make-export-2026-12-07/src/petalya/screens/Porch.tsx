@@ -53,6 +53,7 @@ function InviteCard({ inv }: { inv: Invite }) {
       </div>
       
       <p className="mt-4 text-[13px] font-light leading-[1.8] tracking-[0.06em] text-ink">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在是${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage and will continue growing with your own rhythms.`)}</p>
+      {inv.giftPlace && <p className="mt-3 text-[11.5px] font-light tracking-[0.06em] text-umber">{t('这份赠花附带一个种植位 · 接受后永久归你', 'This gift includes a planting place · yours forever after acceptance')}</p>}
       <div className="mt-4 flex items-center gap-3">
         <span className="relative h-px flex-1 bg-ink/10">
           <span className="absolute inset-y-0 left-0 bg-umber/50" style={{ width: `${(left / PORCH) * 100}%` }} />
@@ -80,10 +81,10 @@ export function Porch() {
       <PageHead title={t('收到的邀请', 'Received invitations')} sub={t('赠花邀请将在这里保留 7 天。', 'Gift invitations stay here for 7 days.')} />
       <Section className="mt-6">
         <p className="text-[12.5px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">
-          {t('接受后，这株植物将进入你的花园，并占用一个种植位。花园没有空位时，需要先整理花园。邀请将在 7 天后失效。', 'Once accepted, the plant joins your garden and uses one planting place. If your garden is full, make room first. The invitation expires after 7 days.')}
+          {t('接受后，植物会进入你的花园。没有空位时，可以整理花园或添置一个种植位；如果赠花附带种植位，也可以直接接受。邀请将在 7 天后失效。', 'Once accepted, the plant joins your garden. If you have no free place, make room or add one; gifts that include a place can be accepted directly. Invitations expire after 7 days.')}
         </p>
         <p className="mt-3 text-[11.5px] font-light tracking-[0.1em] text-ink-faint [:lang(en)_&]:tracking-[0.02em]">
-          {room ? t(`现在有空位 · ${usedOf(s)} / ${capacityOf(s)}`, `A place is free · ${usedOf(s)} / ${capacityOf(s)}`) : t(`种植位已满 · ${usedOf(s)} / ${capacityOf(s)}`, `All places taken · ${usedOf(s)} / ${capacityOf(s)}`)}
+          {room ? t(`现在有空位 · ${usedOf(s)} / ${capacityOf(s)}`, `A place is free · ${usedOf(s)} / ${capacityOf(s)}`) : t(`种植位已满 · ${usedOf(s)} / ${capacityOf(s)} · 附带种植位的赠花仍可接受`, `All places taken · ${usedOf(s)} / ${capacityOf(s)} · gifts with a place can still be accepted`)}
         </p>
       </Section>
       <div className="mt-7 space-y-5 px-6 pb-[max(40px,5cqh)]">
@@ -109,6 +110,8 @@ export function Slots() {
   ]
   const slots = Array.from({ length: Math.max(cap, occupants.length) }, (_, i) => ({ i, who: occupants[i], free: i < FREE_SLOTS }))
   const bought = s.purchases.filter((p) => p.for === 'me')
+  const giftedPlaces = s.purchases.filter((p) => p.for === 'gift')
+  const boughtCount = bought.length
   return (
     <PaperGround>
       <PageHead title={t('种植位', 'Planting places')} sub={t(`${usedOf(s)} / ${cap} 已有植物 · 仅计算花园植物`, `${usedOf(s)} / ${cap} in use · garden plants only`)} />
@@ -122,7 +125,7 @@ export function Slots() {
               ) : (
                 <span className="text-[11.5px] font-light tracking-[0.1em] text-ink-faint">{t('空着', 'Free')}</span>
               )}
-              <span className="text-[9.5px] font-light tracking-[0.16em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{free ? t('永久免费', 'Free forever') : t('已购 · 永久', 'Owned forever')}</span>
+              <span className="text-[9.5px] font-light tracking-[0.16em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{free ? t('永久免费', 'Free forever') : i < FREE_SLOTS + boughtCount ? t('已购 · 永久', 'Owned forever') : t('赠花所得 · 永久', 'Gifted · forever')}</span>
             </li>
           ))}
           <li>
@@ -148,6 +151,12 @@ export function Slots() {
         {bought.map((p) => (
           <p key={p.id} className="pt-hair relative flex justify-between py-3 text-[12.5px] font-light tracking-[0.06em] text-ink-soft">
             <span>{t('为自己添了一个种植位', 'A place for me')}</span>
+            <span className="text-ink-faint">{formatDate(p.at, lang)}</span>
+          </p>
+        ))}
+        {giftedPlaces.map((p) => (
+          <p key={p.id} className="pt-hair relative flex justify-between py-3 text-[12.5px] font-light tracking-[0.06em] text-ink-soft">
+            <span>{t(p.status === 'refunded' ? '赠送种植位 · 已退回' : p.status === 'redeemed' ? '赠送种植位 · 已交付' : '赠送种植位 · 待接受', p.status === 'refunded' ? 'Gifted place · refunded' : p.status === 'redeemed' ? 'Gifted place · delivered' : 'Gifted place · pending')}</span>
             <span className="text-ink-faint">{formatDate(p.at, lang)}</span>
           </p>
         ))}
