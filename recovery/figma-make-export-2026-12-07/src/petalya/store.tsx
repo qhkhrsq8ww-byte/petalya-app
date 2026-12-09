@@ -512,7 +512,13 @@ function useStoreValue(scenario: Scenario) {
           if (!pending) return { toast: toastOf('赠花邀请已失效', 'This gift invitation is no longer available') }
           if ((pending.expiresAt ?? pending.createdAt + 7 * DAY) <= now) {
             return {
-              plants: p.plants.map((x) => x.id === plant.id ? { ...x, giftPending: undefined, shares: x.shares.filter((sh) => sh.id !== pending.id) } : x),
+              plants: p.plants.map((x) => x.id === plant.id ? {
+                ...x,
+                sownAt: x.sownAt + Math.max(0, now - (x.giftPending?.sentAt ?? now)),
+                giftPending: undefined,
+                shares: x.shares.filter((sh) => sh.id !== pending.id),
+              } : x),
+              stack: p.stack.filter((r) => !(r.name === 'delivery' && r.plant === plant.id)),
               toast: toastOf('赠花邀请已过期 · 植物已恢复正常生长', 'Gift invitation expired · the plant has resumed growing'),
             }
           }
