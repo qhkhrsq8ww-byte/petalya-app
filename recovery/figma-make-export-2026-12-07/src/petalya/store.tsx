@@ -57,7 +57,7 @@ export type WindowPlant = {
   placedAt: number
   /** Most recent plant-state update visible on the window. */
   updatedAt?: number
-  /** the owner closed this window; the picture stops where it was */
+  /** legacy revocation marker; revoked windows are removed immediately */
   revokedAt?: number
 }
 
@@ -468,7 +468,8 @@ function useStoreValue(scenario: Scenario) {
             toast: toastOf('这株花已进入你的花园', 'The plant is now in your garden'),
           }
         }),
-      dismissInvite: (id: string) => patch((p) => ({ porch: p.porch.filter((i) => i.id !== id), toast: toastOf('已拒绝这份赠花邀请', 'Gift invitation declined') })),
+      dismissInvite: (id: string) => patch((p) => ({ porch: p.porch.filter((i) => i.id !== id), toast: toastOf('已移除过期邀请', 'Expired invitation removed') })),
+      declineInvite: (id: string) => patch((p) => ({ porch: p.porch.filter((i) => i.id !== id), toast: toastOf('已拒绝这份赠花邀请', 'Gift invitation declined') })),
 
       /* ——— demo: the other side of the window ——— */
       demoInvite: (kind: 'room' | 'full' | 'gift') =>
