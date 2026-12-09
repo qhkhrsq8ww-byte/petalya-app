@@ -46,7 +46,7 @@ function GardenPicture({ plant }: { plant: OwnedPlant }) {
   const { s } = useStore()
   const { t } = useT()
   const sp = SPECIES[plant.species]
-  const life = useLife(plant)
+  const life = useLife(plant, plant.giftPending?.sentAt)
   const posture = postureOf(plant, s.health)
   const w = useWhisper(posture)
   return (
