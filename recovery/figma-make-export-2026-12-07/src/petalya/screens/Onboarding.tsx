@@ -208,7 +208,7 @@ function Link() {
       </Section>
       <Section title={t('Demo 数据说明', 'Demo data')} className="mt-6">
         <p className="text-[11.5px] font-light leading-[1.85] tracking-[0.04em] text-umber">
-          {t('当前版本为交互演示，使用模拟健康数据展示植物变化；不会查看连接说明，也不会读取真实健康记录。', 'This interactive demo uses simulated health data to show how the plant may change. It does not connect to Apple Health or read real health records.')}
+          {t('当前版本为交互演示，使用模拟健康数据展示植物变化；不会连接 Apple 健康，也不会读取真实健康记录。', 'This interactive demo uses simulated health data to show how the plant may change. It does not connect to Apple Health or read real health records.')}
         </p>
       </Section>
       <Section title={t('隐私承诺', 'Privacy promise')} className="mt-7">
@@ -222,7 +222,7 @@ function Link() {
             a.step('growth')
           }}
         >
-          {t('查看连接说明', 'View connection details')}
+          {t('使用模拟数据继续', 'Continue with demo data')}
         </InkButton>
         <button type="button" onClick={() => a.step('growth')} className="pb-3 text-[12.5px] font-light tracking-[0.28em] text-ink-faint transition duration-700 hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
           {t('暂不连接', 'Not now')}
