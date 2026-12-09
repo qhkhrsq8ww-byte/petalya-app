@@ -269,7 +269,7 @@ function BuySelfSheet({ then }: { then?: string }) {
   if (phase === 'done') {
     return (
       <>
-        <Title sub={t('它永久属于你，花园与窗台都可以使用。', 'It is yours forever, for the garden or the window.')}>{t(`第 ${n} 个种植位已为你留好`, `Place ${n} is ready for you`)}</Title>
+        <Title sub={t('它永久属于你，可用于在花园中种植新的植物。', 'It is yours forever and can be used to grow another plant in your garden.')}>{t(`第 ${n} 个种植位已为你留好`, `Place ${n} is ready for you`)}</Title>
         <Actions>
           <InkButton
             onClick={() => {
