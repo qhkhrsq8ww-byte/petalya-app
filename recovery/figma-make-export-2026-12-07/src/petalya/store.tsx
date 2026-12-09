@@ -169,7 +169,6 @@ function initial(scenario: Scenario) {
             sownAt: now - 130 * DAY,
             completedAt: now - 95 * DAY,
             postures: ['poised', 'flourishing', 'resting', 'poised', 'flourishing'],
-            windows: 1,
           },
         ] as ArchiveEntry[])
       : [],
