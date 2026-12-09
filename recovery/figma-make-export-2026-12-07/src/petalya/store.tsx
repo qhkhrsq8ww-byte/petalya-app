@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Lang, Text } from './i18n'
-import { completedAt, CURTAIN, DAY, FREE_SLOTS, HOUR, hesitationLeft, lifespan, progressOf, visualStageOf, type Mode } from './lifecycle'
+import { completedAt, DAY, FREE_SLOTS, HOUR, hesitationLeft, lifespan, progressOf, visualStageOf, type Mode } from './lifecycle'
 import type { PostureId } from './postures'
 import type { SpeciesId } from './species'
 
@@ -553,7 +553,6 @@ function useStoreValue(scenario: Scenario) {
       advance: (ms: number) => patch((p) => ({ offset: p.offset + ms })),
       /** move one of my plants to the instant it completes */
       completeNow: (id: string) => patch((p) => ({ plants: p.plants.map((x) => (x.id === id ? { ...x, sownAt: nowOf(p) - lifespan(x) } : x)) })),
-      endCurtains: () => patch((p) => ({ offset: p.offset + CURTAIN })),
     }
   }, [])
   return { s, a: actions }
