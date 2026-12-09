@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Lang, Text } from './i18n'
-import { completedAt, DAY, FREE_SLOTS, HOUR, hesitationLeft, lifespan, progressOf, visualStageOf, type Mode } from './lifecycle'
+import { completedAt, DAY, FREE_SLOTS, HOUR, PORCH, hesitationLeft, lifespan, progressOf, visualStageOf, type Mode } from './lifecycle'
 import type { PostureId } from './postures'
 import type { SpeciesId } from './species'
 
@@ -420,8 +420,10 @@ function useStoreValue(scenario: Scenario) {
         patch((p) => {
           const inv = p.incoming
           if (!inv) return { sheet: null }
+          const now = nowOf(p)
+          if (now >= inv.arrivedAt + PORCH) return { incoming: null, sheet: null, toast: toastOf('赠花邀请已过期', 'Gift invitation expired') }
           if (!hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'porch' } }
-          const plant = plantFromGift(inv, nowOf(p))
+          const plant = plantFromGift(inv, now)
           return {
             incoming: null,
             plants: [plant, ...p.plants],
@@ -433,10 +435,12 @@ function useStoreValue(scenario: Scenario) {
           }
         }),
       declineIncoming: () => patch({ incoming: null, sheet: null, toast: toastOf('已拒绝这份赠花邀请', 'Gift invitation declined') }),
+      expireIncoming: () => patch({ incoming: null, sheet: null, toast: toastOf('赠花邀请已过期', 'Gift invitation expired') }),
       /** Keep the gift invitation for later; it remains available for seven days and uses no planting place. */
       porchIncoming: () =>
         patch((p) => {
           if (!p.incoming) return { sheet: null }
+          if (nowOf(p) >= p.incoming.arrivedAt + PORCH) return { incoming: null, sheet: null, toast: toastOf('赠花邀请已过期', 'Gift invitation expired') }
           return {
             porch: [{ ...p.incoming }, ...p.porch],
             incoming: null,
@@ -460,8 +464,10 @@ function useStoreValue(scenario: Scenario) {
         patch((p) => {
           const inv = p.porch.find((i) => i.id === inviteId)
           if (!inv) return {}
+          const now = nowOf(p)
+          if (now >= inv.arrivedAt + PORCH) return { porch: p.porch.filter((i) => i.id !== inviteId), sheet: null, toast: toastOf('赠花邀请已过期', 'Gift invitation expired') }
           if (!hasRoom(p)) return { sheet: { kind: 'capacity', reason: 'porch', invite: inviteId } }
-          const plant = plantFromGift(inv, nowOf(p))
+          const plant = plantFromGift(inv, now)
           return {
             porch: p.porch.filter((i) => i.id !== inviteId),
             plants: [plant, ...p.plants],
