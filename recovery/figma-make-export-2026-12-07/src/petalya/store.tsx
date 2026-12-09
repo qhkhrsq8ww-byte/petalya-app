@@ -110,7 +110,7 @@ export type Sheet =
   | { kind: 'receive' }
   | { kind: 'giftConsent'; plantId: string }
   | { kind: 'capacity'; reason: 'sow' | 'porch'; invite?: string }
-  | { kind: 'buySelf'; then?: string }
+  | { kind: 'buySelf' }
   | null
 
 export type Moment = { kind: 'rooted' | 'complete'; id: string } | null
@@ -539,8 +539,8 @@ function useStoreValue(scenario: Scenario) {
         }),
 
       /* ——— places ——— */
-      buy: (forWhom: 'me' | 'gift') =>
-        patch((p) => ({ purchases: [...p.purchases, { id: `b-${Date.now()}`, at: nowOf(p), for: forWhom }] })),
+      buy: () =>
+        patch((p) => ({ purchases: [...p.purchases, { id: `b-${Date.now()}`, at: nowOf(p), for: 'me' as const }] })),
 
       /* ——— other ——— */
       updatePlant: (id: string, d: Partial<OwnedPlant>) => patch((p) => ({ plants: p.plants.map((x) => (x.id === id ? { ...x, ...d } : x)) })),
