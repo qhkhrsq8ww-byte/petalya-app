@@ -225,7 +225,7 @@ function Link() {
           {t('查看连接说明', 'View connection details')}
         </InkButton>
         <button type="button" onClick={() => a.step('growth')} className="pb-3 text-[12.5px] font-light tracking-[0.28em] text-ink-faint transition duration-700 hover:text-ink-soft [:lang(en)_&]:tracking-[0.04em]">
-          {t('稍后连接', 'Connect later')}
+          {t('暂不连接', 'Not now')}
         </button>
       </div>
     </PaperGround>
