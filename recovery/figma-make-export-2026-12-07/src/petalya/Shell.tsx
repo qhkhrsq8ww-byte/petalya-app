@@ -335,7 +335,6 @@ function ReceiveSheet() {
           </p>
         </div>
       </div>
-      {inv.note && <p className="mt-5 text-[15px] font-light leading-[1.8] tracking-[0.06em] text-ink">“{t(inv.note)}”</p>}
       <p className="mt-4 text-[11.5px] font-light leading-[1.8] tracking-[0.04em] text-ink-faint">{t(`这株花由 ${name} 亲手养护。接受后，它将成为你的植物，进入你的花园。它现在正处于${sp.stages[stage].name.zh}状态，之后随着你的身心节律继续生长。`, `${name} has cared for this flower. Once accepted, it becomes yours and joins your garden. It is currently at the ${sp.stages[stage].name.en.toLowerCase()} stage, and will continue growing with your own rhythms.`)}</p>
 
       {room ? (
@@ -344,7 +343,7 @@ function ReceiveSheet() {
             {t(`接受后占用 1 个种植位 · 现有 ${usedOf(s)} / ${capacityOf(s)}`, `Accepting uses 1 planting place · ${usedOf(s)} / ${capacityOf(s)} in use`)}
           </p>
           <Actions>
-            <InkButton onClick={a.acceptIncoming}>{t('迎进窗台', 'Welcome it in')}</InkButton>
+            <InkButton onClick={a.acceptIncoming}>{t('接受赠花', 'Accept Gift')}</InkButton>
             <Quiet onClick={a.declineIncoming}>{t('暂不接收', 'Not now')}</Quiet>
           </Actions>
         </>
@@ -355,7 +354,7 @@ function ReceiveSheet() {
           </p>
           <div className="mt-3">
             <Row label={t(`添置新种植位并迎入 · ${SLOT_PRICE.zh}`, `Add a place and welcome it · ${SLOT_PRICE.en}`)} hint={t('一次购买，永久拥有', 'Bought once, yours forever')} onClick={() => a.sheet({ kind: 'buySelf', then: 'incoming' })} />
-            <Row label={t('前往窗台腾出一个空位', 'Free a place on your window')} hint={t('邀请会先在门廊等你', 'The invitation waits on the porch meanwhile')} onClick={() => a.porchIncoming(true)} />
+            <Row label={t('前往花园整理种植位', 'Make room in your garden')} hint={t('整理后再回来接受这株花', 'Return to accept the plant once you have made room')} onClick={() => { a.sheet(null); a.setTab('garden') }} />
             <Row label={t('暂放在收到的赠花', 'Keep it in gift invitations')} hint={t('邀请有效期为 7 天，不占用种植位', 'The invitation remains valid for 7 days and uses no place')} onClick={() => a.porchIncoming()} />
           </div>
         </>
