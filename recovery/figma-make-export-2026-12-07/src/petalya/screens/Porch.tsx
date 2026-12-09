@@ -71,7 +71,7 @@ function InviteCard({ inv }: { inv: Invite }) {
   )
 }
 
-export function Received invitations() {
+export function Porch() {
   const { s } = useStore()
   const { t } = useT()
   const room = hasRoom(s)
