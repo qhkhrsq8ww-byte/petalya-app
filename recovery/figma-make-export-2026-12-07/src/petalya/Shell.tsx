@@ -353,7 +353,7 @@ function ReceiveSheet() {
       ) : (
         <>
           <p className="mt-4 border-l border-umber/40 pl-3 text-[12.5px] font-light leading-[1.8] tracking-[0.05em] text-ink-soft">
-            {t(`你的种植位已满（${usedOf(s)} / ${capacityOf(s)}），整理花园腾出一个位置后，就可以接受这株花。`, `Your garden is full (${usedOf(s)} / ${capacityOf(s)}). Make room in your garden before accepting this plant.`)}
+            {t(`你的种植位已满（${usedOf(s)} / ${capacityOf(s)}）。整理花园，或添置一个种植位，就可以接受这株花。`, `Your garden is full (${usedOf(s)} / ${capacityOf(s)}). Make room or add a planting place to accept this gift.`)}
           </p>
           <div className="mt-3">
             <Row label={t(`为这株花添一个种植位 · ${SLOT_PRICE.zh}`, `Add a place for this gift · ${SLOT_PRICE.en}`)} hint={t('一次购买，永久拥有；购买后直接收下这株花。', 'One-time purchase, yours forever; then accept this gift.')} onClick={() => a.sheet({ kind: 'buySelf', acceptIncoming: true })} />
@@ -453,7 +453,7 @@ function SheetBody({ sheet }: { sheet: NonNullable<Sheet> }) {
       const inv = sheet.invite ? s.porch.find((i) => i.id === sheet.invite) : undefined
       const isGift = sheet.reason === 'porch'
       const body = isGift
-        ? t(`花园已满（${usedOf(s)} / ${capacityOf(s)}）。整理花园，腾出一个种植位后，就可以接受${inv ? '这株花' : '这份赠花'}。`, `Your garden is full (${usedOf(s)} / ${capacityOf(s)}). Make room in your garden before accepting this gift.`)
+        ? t(`花园已满（${usedOf(s)} / ${capacityOf(s)}）。整理花园，或添置一个种植位后，就可以接受${inv ? '这株花' : '这份赠花'}。`, `Your garden is full (${usedOf(s)} / ${capacityOf(s)}). Make room or add a planting place to accept this gift.`)
         : t('播下新的种子需要一个空着的种植位。正在生长的植物都受保护，不会被移走。', 'Sowing needs a free place. Growing plants are protected and won’t be moved.')
       return (
         <>
