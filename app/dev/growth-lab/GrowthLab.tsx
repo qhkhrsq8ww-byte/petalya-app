@@ -45,7 +45,7 @@ export default function GrowthLab() {
             {renderer === "procedural" && <div><div className="mb-2 flex justify-between text-sm"><label htmlFor="lab-day">时间轴</label><span>{day} d</span></div><input id="lab-day" type="range" min="0" max={LAB_LIFECYCLE_DAYS} value={day} onChange={(event) => setDay(Number(event.target.value))} className="w-full accent-[#7d865f]"/><div className="mt-1 flex justify-between text-xs text-[#978a74]"><span>播种</span><span>盛开</span><span>成熟</span></div></div>}
             {renderer === "procedural" && <div className="space-y-3 border-t border-[#d8cdbb] pt-5 text-sm">
               <Metric label="茎秆长度参数" value={plant.stemHeight.toFixed(2)}/><Metric label="叶片数量" value={String(plant.leafCount)}/><Metric label="叶片展开" value={plant.leafUnfold.toFixed(2)}/><Metric label="花苞发育" value={plant.budScale.toFixed(2)}/><Metric label="花朵开放" value={plant.flowerOpen.toFixed(2)}/>
-            </div>
+            </div>}
             <p className="break-all border-t border-[#d8cdbb] pt-4 text-[10px] leading-relaxed text-[#9a8b74]">{renderer === "procedural" ? `STATE HASH · ${plant.stateHash}` : "TEVY v1 · CC0 · single merged mesh · _WIND attribute"}</p>
           </aside>
         </section>
