@@ -4,10 +4,24 @@ on:
   push:
     branches:
       - docs/petalya-botanical-engine-v1.1
+    paths:
+      - 'app/dev/growth-lab/**'
+      - 'src/botanical/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/growth-lab-ci.yml'
   pull_request:
     branches:
       - main
       - docs/petalya-botanical-engine-v1.1
+    paths:
+      - 'app/dev/growth-lab/**'
+      - 'src/botanical/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/growth-lab-ci.yml'
 
 concurrency:
   group: growth-lab-${{ github.workflow }}-${{ github.head_ref || github.ref }}
