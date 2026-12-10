@@ -44,6 +44,14 @@ jobs:
         with:
           node-version: 22
       - run: pnpm install --frozen-lockfile
+      - name: Fetch existing eight-stage sunflower art references from Git LFS
+        run: |
+          git lfs install
+          git lfs pull --include="recovery/figma-make-export-2026-12-07/art/sunflower/round-2-final/final/*.png"
+          mkdir -p public/botanical/sunflower/art-reference
+          cp recovery/figma-make-export-2026-12-07/art/sunflower/round-2-final/final/*.png public/botanical/sunflower/art-reference/
+          test "$(find public/botanical/sunflower/art-reference -maxdepth 1 -name '*.png' | wc -l)" -eq 8
+          test "$(find public/botanical/sunflower/art-reference -maxdepth 1 -type f -size +1k | wc -l)" -eq 8
       - name: Download and inspect pinned Tevy sunflower GLB and local KTX2 decoders
         run: node scripts/inspect-tevy-sunflower.mjs
       - name: Download and inspect Grab3D four-stage sunflower GLB
