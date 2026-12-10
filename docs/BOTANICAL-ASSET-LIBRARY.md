@@ -248,3 +248,25 @@ The pinned LOD0 GLB was downloaded by the Growth Lab CI job, parsed as GLB 2.0, 
 **Adoption decision:** approve for isolated Growth Lab comparison only; do not replace the procedural engine or Garden artwork. Keep the pinned version and hash. For production integration, either write a vertex shader that consumes `_WIND`, or bake the GLB to a supported runtime format after preserving source provenance. Organ-level lifecycle remains owned by Petalya's deterministic state engine.
 
 CI artifact: `growth-lab-browser-renders-and-asset-audit` (run `48493369523`, artifact `16375811444`). It contains the untouched GLB, inspection JSON, source/license note and five procedural-stage screenshots.
+
+
+## 13. Grab3D Sunflower Crop Stages — actual binary inspection (2026-12-10)
+
+The official Grab3D static JSON API was used to resolve the model's published GLB URL; the model was downloaded in CI and parsed as GLB 2.0. Grab3D documents this keyless API and states that its library models are CC0. Its manifest also records model origin / AI disclosure. See [Grab3D developer API](https://grab3d.com/developers/).
+
+- Source page: https://grab3d.com/models/nature/sunflower-crop-stages/
+- API record: https://grab3d.com/api/v1/models/sunflower-crop-stages.json
+- Download: https://grab3d.com/dl/sunflower-crop-stages/sunflower-crop-stages.glb
+- Source-declared license: CC0-1.0
+- Actual file: 1,330,880 bytes; 18,439 triangles; 1K textures
+- SHA-256: `22d15ffb1f695bde563a3e47941db25d7b65ca715ba7744a6059774170bd3ef1`
+- GLB 2.0; 5 nodes, including one root and four named stage nodes; four distinct mesh objects and four PBR materials.
+- Stage nodes: `sunflower-crop-stages_stage1` through `stage4`; each stage node references its own mesh and has no child nodes.
+- 12 embedded JPEG texture images (three per stage: normal, base color, metallic-roughness).
+- Origin metadata: procedural geometry; `aiContent: false`; `aiAssistedCode: true` (the Blender scripts were written with AI coding assistance).
+
+**Engineering conclusion:** this is materially more useful for stage-state comparison than Tevy's merged mesh. Each whole-plant stage is independently addressable by node visibility. However, each stage is still a separate complete static plant mesh—not a rigged plant and not independently controllable organs. It can validate four silhouette checkpoints and stage switching, but it cannot supply continuous stem elongation, individual leaf emergence or flower opening.
+
+**Decision:** approve for isolated Growth Lab stage benchmark only. The audit script copies the exact downloaded GLB into the build's temporary `public/botanical/sunflower/` path and retains the untouched source binary, license/source note and inspection JSON in the CI artifact. No binary is committed to the repository.
+
+CI audit: run `48495269709`, artifact `16376756140`. Browser screenshot artifact includes the Tevy benchmark and procedural day 0/12/35/60/80. The new Grab3D renderer and screenshot were added after this run and require the next CI pass.
