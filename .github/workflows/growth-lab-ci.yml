@@ -27,3 +27,27 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Install Chromium for browser rendering
+        run: pnpm dlx playwright install --with-deps chromium
+      - name: Start production server
+        run: |
+          pnpm start -- --hostname 127.0.0.1 > /tmp/petalya-next.log 2>&1 &
+          for attempt in $(seq 1 40); do
+            if curl --silent --fail http://127.0.0.1:3000/dev/growth-lab?day=60 > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/petalya-next.log
+          exit 1
+      - name: Capture browser renders at representative growth ages
+        run: |
+          mkdir -p artifacts
+          for day in 0 12 35 60 80; do
+            pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=$day" "artifacts/growth-lab-day-$day.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: growth-lab-browser-renders
+          path: artifacts/growth-lab-day-*.png
+          if-no-files-found: error
