@@ -755,3 +755,22 @@ Phase 0 完成后，才决定 Phase 1 是否将 Growth Engine 接入正式 Garde
 | 正式 Garden 集成 | Phase 0 通过后再做 | 暂不执行 |
 
 **最终原则：Growth Engine 决定植物是什么样；Renderer 决定用户如何看见它；动画不能替代生长逻辑。**
+
+
+## Renderer-independent organ model (Phase 0C)
+
+The Growth Engine produces canonical biological state. The botanical organ model converts that state into renderer-neutral organ descriptors, and the renderer is responsible only for geometry/material/lighting/animation.
+
+```text
+Growth Clock → Growth Engine → Plant Organ Model → Three.js Renderer
+  timestamps     seed + age      stem / leaves / flower    meshes + materials
+```
+
+- Module: `src/botanical/core/organs.ts`
+- Public function: `describePlantOrgans(growth: GrowthState): PlantOrganModel`
+- Output: stem descriptor, ordered leaf descriptors (stable IDs, angle, height ratio, length, droop, senescence), and optional flower descriptor.
+- The module imports no React, Three.js, browser APIs, random source, timers, or storage.
+- Current renderer now consumes the organ descriptors for stem/leaf placement and flower parameters. Geometry and materials remain renderer-owned.
+- Determinism is covered by `tests/botanical-organs.test.mjs`; stage progression, organ count and finite parameters are asserted.
+
+This is the first separation boundary, not a final botanical morphology model. Next refinements should introduce species-specific organ topology (alternate leaf phyllotaxis, internode lengths, leaf shape profiles, capitulum/receptacle and ray/disc florets) as data, while keeping the organ descriptor interface stable. Do not add a generic plant model that erases species-specific architecture.
