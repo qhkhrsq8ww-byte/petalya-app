@@ -796,12 +796,12 @@ Regression coverage includes fractional-age preservation, continuous leaf emerge
 
 A new optional environment input may modulate the sunflower's morphology and phenology:
 - light-like cue: low values create bounded shade stretch; higher values support bloom potential and leaf spread;
-- water-like cue: affects leaf turgor/droop and bounded stress/flower longevity;
-- temperature-like cue: gently shifts biological pace and stress window.
+- water-like cue (sleep): affects a gentle leaf turgor/droop response and bounded flower-longevity pressure;
+- temperature-like cue (heart-rate trend): gently shifts biological pace and stress window.
 
 The human-rhythm adapter is deliberately metaphorical and opt-in:
 - movement regularity -> light-like cue;
-- cardiovascular trend stability -> water-like care-rhythm cue (never interpreted as hydration);
-- sleep sufficiency/regularity -> temperature/rest-rhythm cue.
+- sleep sufficiency/regularity -> water-like care-rhythm cue (a metaphor, never a hydration estimate);
+- long-term heart-rate trend -> temperature-like rhythm cue (never interpreted as body temperature).
 
 The adapter accepts only normalized 0..1 summaries. It must not ingest raw heart-rate values, diagnose health, infer actual soil moisture, or punish missing data. Missing values default to neutral 0.5. Environment is optional; omitting it preserves a neutral baseline. All responses are bounded and deterministic for replay. This mapping is an interaction metaphor requiring product validation, not a biological claim.
