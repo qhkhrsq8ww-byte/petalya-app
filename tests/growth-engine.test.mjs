@@ -13,9 +13,11 @@ test("different seeds create stable individual variation", () => {
   assert.equal(a.variation.stemLean, evaluateGrowth({ seed: "a", ageDays: 60 }).variation.stemLean)
 })
 
-test("age is clamped and stages follow the lab-only profile", () => {
+test("age is clamped, non-finite input is safe, and stages follow the lab-only profile", () => {
   assert.equal(evaluateGrowth({ seed: "x", ageDays: -10 }).ageDays, 0)
   assert.equal(evaluateGrowth({ seed: "x", ageDays: 999 }).ageDays, 80)
+  assert.equal(evaluateGrowth({ seed: "x", ageDays: Number.NaN }).ageDays, 0)
+  assert.equal(evaluateGrowth({ seed: "x", ageDays: Number.POSITIVE_INFINITY }).ageDays, 0)
   assert.equal(evaluateGrowth({ seed: "x", ageDays: 60 }).stage, "blooming")
 })
 
