@@ -11,6 +11,7 @@ export interface GrowthInput {
 
 export interface GrowthState {
   ageDays: number
+  biologicalAgeDays: number
   stage: LabStage
   stemHeight: number
   emergence: number
@@ -98,10 +99,11 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     rayFloretScale: range(input.seed, "ray-floret-scale", 0.94, 1.06),
     flowerHue: range(input.seed, "flower-hue", -4.5, 4.5),
   }
-  const values = [ageDays, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
+  const values = [ageDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
     ageDays,
+    biologicalAgeDays: biologicalAge,
     stage: stageAt(biologicalAge),
     stemHeight: (0.12 + vegetative * 0.78) * emergence,
     emergence,
