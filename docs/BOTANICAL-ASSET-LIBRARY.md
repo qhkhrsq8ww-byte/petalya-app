@@ -121,3 +121,55 @@ Growth Engine 的最终验证仍需要可控的茎、叶、花苞、花瓣参数
 - [Nature Flower Kit](https://3d.freegameui.net/en/models/nature-flower-kit)
 - [Poly Haven License](https://polyhaven.com/license)
 - [ambientCG License](https://docs.ambientcg.com/license/)
+
+
+---
+
+## 9. Expert shortlist review (2026-12-10)
+
+This section adds procedural generators and stage-based crop packs to the initial inventory. Treat all candidates as **prototype tools**, not approved production dependencies. Feature and license claims below are based on currently accessible project pages; inspect the exact downloaded artifact before adding it to the repository.
+
+### 9.1 Highest-priority candidates
+
+| ID | Candidate | What is currently supported by source | License / caveat | Petalya test |
+|---|---|---|---|---|
+| GEN-001 | [FABOTANIC](https://modelingtechnote.com/2026/10/01/fabotanic-plant-generator/) | A 2026-09-28 launch article reports 41 plant types, numeric/seed controls, GLB, transparent PNG and Three.js ZIP export | The accessible evidence is a third-party launch report, not the tool's own terms. Confirm official license, export contents, repeatability and sunflower species before relying on commercial-use claims. | First test for seed → plant variant workflow. Generate five variants and compare repeated exports with the same seed. |
+| GEN-002 | [@nbot/flowers](https://www.npmjs.com/package/@nbot/flowers) | npm lists v1.2.0, MIT, deterministic botanical flowers, SVG and Three.js rendering; tags include sunflower, daisy and passionflower | Verify package README, exact API, supported sunflower preset, and reproducibility in our runtime before adopting. MIT covers package code; separately inspect any bundled assets/data. | Very high value for testing deterministic seed/genome → flower morphology. Run as a spike before writing our own flower generator. |
+| GEN-003 | [SeedThree](https://github.com/SkyeShark/SeedThree) | README documents WebGPU-first Three.js generator, ten tree/desert species, seed reseeding, LOD, wind, translucency and GLB export | MIT; explicitly v0.1.0-alpha. WebGPU-capable Chrome/Edge intended; WebGL2 fallback exists. Current species list does not include sunflower. | Reference implementation for foliage cards, wind, LOD and export; not the sunflower generator. |
+| GEN-004 | [Quaternius Ultimate Crops Pack](https://quaternius.com/packs/ultimatecrops.html) | Official page: 100+ crop models in five growth stages; FBX, OBJ, Blend; pack page marks CC0 | This particular pack is marked CC0. Do not confuse it with other Quaternius packs that may use QAL. | Excellent benchmark for stage-based model loading and day-scrubber transitions. Verify individual crop availability and object hierarchy after download. |
+
+### 9.2 Secondary candidates and caveats
+
+| ID | Candidate | Verified facts | Caveat / use |
+|---|---|---|---|
+| GEN-005 | [Meshy community Plant models](https://www.meshy.ai/tags/plant) | Current page reports 5,013+ plant models (not 39,000+). Gallery community assets are described as CC0; page lists GLB/FBX/OBJ etc. | Model count varies by category/page and is not a quality metric. Downloading requires a free account according to the page. Inspect each model and creator rights; CC0 only covers rights the uploader can grant. Meshy models are described as solid geometry rather than foliage cards, so expect potentially higher polygon cost. |
+| GEN-006 | [metaverse-vegetation](https://www.jsdelivr.com/package/npm/metaverse-vegetation?tab=files) | npm/CDN listing identifies v0.1.0, MIT, ES module, Three.js point-based vegetation rendering with instanced sprite parts for grass, flowers, shrubs, trees, firs and bamboo. | The available listing does not establish the detailed wind/light-control claims in the expert note. No homepage/docs surfaced in the listing. Treat as a quick sprite-rendering experiment only; inspect source/API before adoption. |
+| ENV-002 | [Poly Haven Namaqualand collection](https://polyhaven.com/collections/namaqualand) | Poly Haven lists 45 collection assets: 10 HDRIs, 5 textures and 30 models. Poly Haven describes its library as CC0. | This is a desert ecosystem collection with different species/assets, not a documented set of growth stages for one plant. Use for photoreal foliage, flowers, rocks, ground and environment-lighting references. |
+
+### 9.3 Foliage atlas and HDRI
+
+- [ambientCG Leaf Set 014](https://ambientcg.com/view?id=LeafSet014), [Leaf Set 023](https://ambientcg.com/view?id=LeafSet023), and other Leaf Set pages provide downloadable PBR map packages. ambientCG states its assets are CC0.
+- Verify the exact package includes the opacity map before wiring it into a foliage-card material. Do not assume every JPG package contains an alpha/opacity channel; select the PNG package if needed and inspect the ZIP contents.
+- In Three.js, map color data to `map` and opacity data to `alphaMap` (or a custom shader path); test color-space handling, alphaTest, side/double-sided lighting and edge halos.
+- [Poly Haven](https://polyhaven.com/) is a strong first source for CC0 HDRIs and PBR materials. Pick one neutral daylight and one warm low-angle light for controlled comparison.
+
+### 9.4 Corrections to claims in the external expert note
+
+1. **Meshy count:** the currently indexed Plant page says 5,013+ rather than 39,000+. Counts change and should not be used as a procurement guarantee.
+2. **Quaternius:** the Ultimate Crops Pack official page itself states 100+ crops and five growth stages, FBX/OBJ/Blend and CC0. This is a strong, directly evidenced recommendation.
+3. **Namaqualand:** the Poly Haven collection is 30 models + 10 HDRIs + 5 textures. It is not documented as a same-species multi-stage growth pack.
+4. **metaverse-vegetation:** MIT and sprite-oriented vegetation are supported by the package listing; the more specific wind/lighting API claims remain unverified.
+5. **FABOTANIC:** the reported feature set is promising, but a third-party article is not sufficient license evidence. Capture the official terms and exact exported file metadata before marking approved.
+6. **“No license risk”:** do not use this phrase for any third-party library. CC0 is a strong permission basis, but keep provenance and confirm the uploader owns the rights being waived.
+
+### 9.5 Revised test order
+
+1. **@nbot/flowers** — quickest direct test of deterministic flower morphology and sunflower preset.
+2. **FABOTANIC** — test five seed variants and inspect Three.js ZIP/GLB export; verify terms directly.
+3. **Quaternius Ultimate Crops Pack** — test five-stage asset loading and timeline interpolation; convert FBX/Blend to GLB only after inspection.
+4. **Tevy / Grab3D sunflower models from Sections 1–3** — static whole-plant appearance, materials and lighting benchmarks.
+5. **ambientCG Leaf Set + Poly Haven HDRI** — foliage card alpha and lighting baseline.
+6. **SeedThree** — isolated reference lab for LOD, wind and translucency; keep outside the main app dependency graph until compatibility is proven.
+7. **metaverse-vegetation** — optional 30-minute sprite experiment only if package API is straightforward.
+
+The first technical spike should be a small comparison harness, not a full asset download dump: one deterministic flower generator, one stage-based crop pack, one static sunflower GLB, one foliage atlas, one HDRI. Record load time, mesh/material counts, triangles, draw calls, seed reproducibility, and whether parts can be controlled independently.
