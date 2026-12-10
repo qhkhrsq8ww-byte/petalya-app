@@ -315,3 +315,8 @@ The Quaternius Ultimate Crops Pack is confirmed by its official page as a CC0 pa
 The additional CC0 plant-biology models for seed germination and root anatomy are anatomical teaching references, not sunflower growth rigs. They should inform shape/structure, not be imported as runtime plant meshes.
 
 Validation target for this increment: ensure node attachment arrays remain deterministic and bounded, petioles exist only on emerged true leaves, and the production Growth Lab render remains stable.
+
+
+## 16. Inflorescence expansion and maturation descriptors (2026-12-10)
+
+The next procedural increment gives the sunflower capitulum independent continuous parameters for receptacle expansion, involucre/bract scale, ray-floret abscission, disc maturity and head droop. These remain derived from deterministic biological age and the existing long-term environment response; ray/disc floret topology and lifecycle stage order remain fixed. Lower leaves now enter senescence earlier than upper leaves, reflecting their older position on the stem. Growth Lab rendering uses these values to swell the receptacle, scale the bracts, progressively retract ray florets, darken the disc and incline the mature head. This is a procedural approximation for calibration against botanical references, not a claim of a validated sunflower cultivar model.
