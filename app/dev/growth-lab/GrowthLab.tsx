@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { evaluateGrowth, LAB_LIFECYCLE_DAYS } from '@/src/botanical/core/growth'
+import { mapHumanRhythmsToEnvironment } from '@/src/botanical/core/environment'
 
 const Plant3D = dynamic(() => import('./Plant3D'), { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-sm text-[#897b64]">正在准备植物场景…</div> })
 
@@ -20,6 +21,9 @@ const stageNames = {
 export default function GrowthLab() {
   const [day, setDay] = useState(0)
   const [seed, setSeed] = useState('petalya-sunflower-01')
+  const [movement, setMovement] = useState(0.5)
+  const [sleep, setSleep] = useState(0.5)
+  const [heartRateTrend, setHeartRateTrend] = useState(0.5)
   const [renderer, setRenderer] = useState<'procedural' | 'tevy' | 'grab3d'>('procedural')
   const [benchmarkStage, setBenchmarkStage] = useState(4)
   useEffect(() => {
@@ -33,7 +37,8 @@ export default function GrowthLab() {
       setDay(Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, Math.floor(requestedDay))))
     }
   }, [])
-  const plant = useMemo(() => evaluateGrowth({ ageDays: day, seed }), [day, seed])
+  const environment = useMemo(() => mapHumanRhythmsToEnvironment({ movement, sleep, heartRateTrend }), [movement, sleep, heartRateTrend])
+  const plant = useMemo(() => evaluateGrowth({ ageDays: day, seed, environment }), [day, seed, environment])
   return (
     <main className="min-h-screen bg-[#eee7d9] px-5 py-8 text-[#3a3428] md:px-10">
       <div className="mx-auto max-w-5xl">
@@ -43,16 +48,17 @@ export default function GrowthLab() {
         </header>
         <section className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex min-h-[440px] items-center justify-center overflow-hidden rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_45%,#f8f3e8_0%,#e4dac8_72%)] p-2 shadow-inner">
-            <div className="h-[430px] w-full">{renderer === "procedural" ? <Plant3D day={day} seed={seed}/> : renderer === "tevy" ? <TevyBenchmark3D /> : <Grab3DBenchmark3D stage={benchmarkStage} />}</div>
+            <div className="h-[430px] w-full">{renderer === "procedural" ? <Plant3D day={day} seed={seed} environment={environment}/> : renderer === "tevy" ? <TevyBenchmark3D /> : <Grab3DBenchmark3D stage={benchmarkStage} />}</div>
           </div>
           <aside className="space-y-6 rounded-3xl border border-[#c8bba5] bg-[#f6f0e5] p-6">
             <div className="flex gap-2 rounded-xl bg-[#e9dfcf] p-1 text-xs"><button type="button" onClick={() => setRenderer("procedural")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "procedural" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>程序化生长</button><button type="button" onClick={() => setRenderer("tevy")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "tevy" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>Tevy 整株</button><button type="button" onClick={() => setRenderer("grab3d")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "grab3d" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>四阶段模型</button></div>
             <div><p className="text-xs tracking-widest text-[#897b64]">CURRENT STATE</p><p className="mt-2 text-2xl">{stageNames[plant.stage]}</p><p className="mt-1 text-sm text-[#897b64]">第 {day} / {LAB_LIFECYCLE_DAYS} 天</p></div>
             {renderer === "grab3d" && <label className="block text-sm">模型阶段<select value={benchmarkStage} onChange={(event) => setBenchmarkStage(Number(event.target.value))} className="mt-2 w-full rounded-xl border border-[#c8bba5] bg-white/70 px-3 py-2"><option value={1}>阶段 1 · 子叶</option><option value={2}>阶段 2 · 幼苗</option><option value={3}>阶段 3 · 花苞</option><option value={4}>阶段 4 · 盛开</option></select></label>}
             {renderer === "procedural" && <label className="block text-sm">植物 Seed<input value={seed} onChange={(event) => setSeed(event.target.value)} className="mt-2 w-full rounded-xl border border-[#c8bba5] bg-white/70 px-3 py-2 outline-none focus:border-[#7d865f]" /></label>}
+            {renderer === "procedural" && <div className="space-y-4 rounded-xl border border-[#d8cdbb] p-3"><p className="text-xs tracking-widest text-[#897b64]">RHYTHM INPUT · NORMALIZED 0–1</p><RhythmSlider label="运动节律 · 光照" value={movement} onChange={setMovement}/><RhythmSlider label="睡眠节律 · 水分" value={sleep} onChange={setSleep}/><RhythmSlider label="心率趋势 · 温度节律" value={heartRateTrend} onChange={setHeartRateTrend}/><button type="button" onClick={() => { setMovement(0.5); setSleep(0.5); setHeartRateTrend(0.5) }} className="text-xs text-[#897b64] underline">恢复中性节律</button></div>}
             {renderer === "procedural" && <div><div className="mb-2 flex justify-between text-sm"><label htmlFor="lab-day">时间轴</label><span>{day} d</span></div><input id="lab-day" type="range" min="0" max={LAB_LIFECYCLE_DAYS} value={day} onChange={(event) => setDay(Number(event.target.value))} className="w-full accent-[#7d865f]"/><div className="mt-1 flex justify-between text-xs text-[#978a74]"><span>播种</span><span>盛开</span><span>成熟</span></div></div>}
             {renderer === "procedural" && <div className="space-y-3 border-t border-[#d8cdbb] pt-5 text-sm">
-              <Metric label="茎秆长度参数" value={plant.stemHeight.toFixed(2)}/><Metric label="叶片数量" value={String(plant.leafCount)}/><Metric label="叶片展开" value={plant.leafUnfold.toFixed(2)}/><Metric label="花苞发育" value={plant.budScale.toFixed(2)}/><Metric label="花朵开放" value={plant.flowerOpen.toFixed(2)}/><Metric label="生长节奏" value={`${plant.response.pace.toFixed(2)}×`}/><Metric label="植物姿态" value={plant.posture}/>
+              <Metric label="茎秆长度参数" value={plant.stemHeight.toFixed(2)}/><Metric label="叶片数量" value={String(plant.leafCount)}/><Metric label="叶片展开" value={plant.leafUnfold.toFixed(2)}/><Metric label="花苞发育" value={plant.budScale.toFixed(2)}/><Metric label="花朵开放" value={plant.flowerOpen.toFixed(2)}/><Metric label="生长节奏" value={`${plant.response.pace.toFixed(2)}×`}/><Metric label="植物姿态" value={plant.posture}/><Metric label="花期长度参数" value={`${plant.response.floweringDurationDays.toFixed(1)} d`}/><Metric label="花色偏移" value={`${plant.response.flowerHueShift.toFixed(1)}°`}/>
             </div>}
             <p className="break-all border-t border-[#d8cdbb] pt-4 text-[10px] leading-relaxed text-[#9a8b74]">{renderer === "procedural" ? `STATE HASH · ${plant.stateHash}` : renderer === "tevy" ? "TEVY v1 · CC0 · single merged mesh · _WIND attribute" : `GRAB3D · CC0 · four independent stage meshes · stage ${benchmarkStage}/4`}</p>
           </aside>
@@ -63,6 +69,6 @@ export default function GrowthLab() {
   )
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function RhythmSlider({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {\n  return <label className="block text-xs text-[#82745e]"><span className="mb-1 flex justify-between"><span>{label}</span><span className="font-mono">{value.toFixed(2)}</span></span><input type="range" min="0" max="1" step="0.01" value={value} onChange={(event) => onChange(Number(event.target.value))} className="w-full accent-[#7d865f]"/></label>\n}\n\nfunction Metric({ label, value }: { label: string; value: string }) {
   return <div className="flex items-center justify-between"><span className="text-[#82745e]">{label}</span><span className="font-mono tabular-nums">{value}</span></div>
 }
