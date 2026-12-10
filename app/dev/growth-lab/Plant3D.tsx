@@ -80,7 +80,7 @@ function Stem({ height, lean }: { height: number; lean: number }) {
   </mesh>
 }
 
-function Leaves({ count, height, spread, unfold }: { count: number; height: number; spread: number; unfold: number }) {
+function Leaves({ count, height, spread, unfold, senescence }: { count: number; height: number; spread: number; unfold: number; senescence: number }) {
   const geometry = useMemo(makeLeafGeometry, [])
   const veinGeometry = useMemo(() => new THREE.TubeGeometry(
     new THREE.LineCurve3(new THREE.Vector3(0, 0.02, 0.009), new THREE.Vector3(0, 0.96, 0.009)),
@@ -90,16 +90,16 @@ function Leaves({ count, height, spread, unfold }: { count: number; height: numb
     // Sunflower stem leaves are alternate; golden-angle phyllotaxis belongs on the capitulum disk.
     const angle = index * Math.PI + (index % 2 === 0 ? -0.12 : 0.12)
     const vertical = (index + 1) / (count + 1)
-    const length = (0.26 + Math.sin(vertical * Math.PI) * 0.24) * spread * (0.42 + unfold * 0.58)
+    const length = (0.26 + Math.sin(vertical * Math.PI) * 0.24) * spread * (0.42 + unfold * 0.58) * (1 - senescence * 0.12)
     const y = height * (0.12 + vertical * 0.68)
-    const droop = 0.12 + vertical * 0.34
+    const droop = 0.12 + vertical * 0.34 + senescence * (0.22 + vertical * 0.18)
     return { key: index, angle, y, length, droop }
-  }), [count, height, spread, unfold])
+  }), [count, height, spread, unfold, senescence])
 
   return <group>
     {leaves.map((leaf) => <group key={leaf.key} position={[0, leaf.y, 0]} rotation={[0, leaf.angle, -Math.PI / 2 + leaf.droop]} scale={[leaf.length, leaf.length, leaf.length]}>
       <mesh geometry={geometry} castShadow receiveShadow>
-        <meshPhysicalMaterial color="#718957" roughness={0.78} side={THREE.DoubleSide} transmission={0.16} thickness={0.08} ior={1.36} attenuationColor="#9dbb72" attenuationDistance={0.35} sheen={0.2} sheenRoughness={0.9} />
+        <meshPhysicalMaterial color={new THREE.Color('#718957').lerp(new THREE.Color('#9a8054'), senescence * 0.72)} roughness={0.78 + senescence * 0.16} side={THREE.DoubleSide} transmission={0.16 * (1 - senescence)} thickness={0.08} ior={1.36} attenuationColor="#9dbb72" attenuationDistance={0.35} sheen={0.2} sheenRoughness={0.9} />
       </mesh>
       <mesh geometry={veinGeometry}>
         <meshStandardMaterial color="#b9c394" roughness={0.95} emissive="#8ea76b" emissiveIntensity={0.08} />
@@ -149,7 +149,7 @@ function makePetalGeometry(): THREE.BufferGeometry {
   return geometry
 }
 
-function FlowerHead({ open, scale }: { open: number; scale: number }) {
+function FlowerHead({ open, scale, senescence }: { open: number; scale: number; senescence: number }) {
   const petalGeometry = useMemo(makePetalGeometry, [])
   const petalCount = 42
   const petalRadius = 0.075 + open * 0.065 * scale
@@ -174,9 +174,9 @@ function FlowerHead({ open, scale }: { open: number; scale: number }) {
     })}
     {[0, 1].map((row) => Array.from({ length: petalCount }, (_, index) => {
       const angle = (index + row * 0.5) * Math.PI * 2 / petalCount
-      const petalScale = open * (0.88 + 0.12 * Math.sin(index * 2.4 + row))
+      const petalScale = open * (1 - senescence * 0.28) * (0.88 + 0.12 * Math.sin(index * 2.4 + row))
       return <mesh key={row + '-' + index} geometry={petalGeometry} position={[Math.cos(angle) * (petalRadius + row * 0.018), Math.sin(angle) * (petalRadius + row * 0.018), 0.004 + row * 0.002]} rotation={[0, 0, angle - Math.PI / 2]} scale={[petalScale * 0.9, petalScale * 0.94, 1]} castShadow>
-        <meshPhysicalMaterial color={index % 7 === 0 ? '#f0cf79' : '#e3ad48'} roughness={0.62} sheen={0.35} sheenRoughness={0.8} side={THREE.DoubleSide} />
+        <meshPhysicalMaterial color={new THREE.Color(index % 7 === 0 ? '#f0cf79' : '#e3ad48').lerp(new THREE.Color('#9b8656'), senescence * 0.62)} roughness={0.62 + senescence * 0.28} sheen={0.35 * (1 - senescence)} sheenRoughness={0.8} side={THREE.DoubleSide} />
       </mesh>
     }))}
     <mesh position={[0, 0, 0.012]} scale={[0.17, 0.17, 0.045]} castShadow>
@@ -201,11 +201,11 @@ function Sunflower({ day, seed }: { day: number; seed: string }) {
   return <group position={[0, -0.9, 0]}>
     <Stem height={height} lean={plant.variation.stemLean} />
     <group ref={windRef}>
-      <Leaves count={plant.leafCount} height={height} spread={plant.variation.leafSpread} unfold={plant.leafUnfold} />
+      <Leaves count={plant.leafCount} height={height} spread={plant.variation.leafSpread} unfold={plant.leafUnfold} senescence={plant.senescence} />
       {plant.budScale > 0.02 && <group position={[plant.variation.stemLean * 0.026, height, 0]}>
-        {plant.flowerOpen < 0.08
+        {plant.stage === 'budding'
           ? <mesh scale={[0.12 + plant.budScale * 0.04, 0.15 + plant.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>
-          : <FlowerHead open={plant.flowerOpen} scale={plant.variation.bloomScale} />}
+          : <FlowerHead open={Math.max(0.72, plant.flowerOpen)} scale={plant.variation.bloomScale} senescence={plant.senescence} />}
       </group>}
     </group>
     <mesh position={[0, 0.015, 0]} scale={[0.17, 0.035, 0.13]} receiveShadow><sphereGeometry args={[1, 24, 12]}/><meshStandardMaterial color="#76644b" roughness={1}/></mesh>
