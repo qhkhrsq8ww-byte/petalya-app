@@ -1,0 +1,11 @@
+{
+  "assetId": "SUN-003",
+  "name": "Grab3D Sunflower Crop Stages",
+  "sourcePage": "https://grab3d.com/models/nature/sunflower-crop-stages/",
+  "metadataApi": "https://grab3d.com/api/v1/models/sunflower-crop-stages.json",
+  "license": "CC0-1.0 (source-declared; audit script also records the API manifest)",
+  "intendedUse": "Growth Lab stage-transition and scene-structure benchmark only",
+  "notFor": "Do not treat the four static stages as continuous organ-level growth or final Petalya art",
+  "modified": false,
+  "retrieval": "CI audit downloads the GLB URL exposed by the official Grab3D metadata API and records its SHA-256 and GLB hierarchy."
+}
