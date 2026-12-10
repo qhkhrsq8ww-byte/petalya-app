@@ -46,6 +46,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Download and inspect pinned Tevy sunflower GLB and local KTX2 decoders
         run: node scripts/inspect-tevy-sunflower.mjs
+      - name: Download and inspect Grab3D four-stage sunflower GLB
+        run: node scripts/inspect-grab3d-sunflower-stages.mjs
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
@@ -96,5 +98,6 @@ jobs:
             artifacts/growth-lab-day-*.png
             artifacts/growth-lab-tevy-day-*.png
             artifacts/asset-audit/tevy-sunflower-v1/**
+            artifacts/asset-audit/grab3d-sunflower-crop-stages/**
 
           if-no-files-found: error
