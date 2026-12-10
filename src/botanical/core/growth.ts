@@ -81,7 +81,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   // Long-term rhythm summaries gently influence pace/posture and bounded phenotype/phenology.
   const rhythmScore = clamp01(light * 0.4 + water * 0.35 + temperature * 0.25)
   const pace = 0.92 + rhythmScore * 0.16
-  const posture: PlantPosture = rhythmScore >= 0.66 ? "flourishing" : rhythmScore <= 0.34 ? "resting" : "poised""
+  const posture: PlantPosture = rhythmScore >= 0.66 ? "flourishing" : rhythmScore <= 0.34 ? "resting" : "poised"
   const leafVigor = 0.86 + light * 0.14
   const leafTurgor = 0.78 + water * 0.22
   const bloomPotential = 0.82 + light * 0.10 + water * 0.08
