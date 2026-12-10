@@ -4,7 +4,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { evaluateGrowth, hashSeed } from '@/src/botanical/core/growth'
-import { describePlantOrgans, type CotyledonOrgan, type LeafOrgan } from '@/src/botanical/core/organs'
+import { describePlantOrgans, type CotyledonOrgan, type LeafOrgan, type RootSystemOrgan } from '@/src/botanical/core/organs'
 import type { PlantEnvironment } from '@/src/botanical/core/environment'
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
@@ -145,6 +145,47 @@ function Leaves({ organs, height }: { organs: LeafOrgan[]; height: number }) {
   </group>
 }
 
+function makeRootGeometry(length: number, radius: number, angle = 0, lateral = false, taprootLength = 0): THREE.TubeGeometry {
+  const points = lateral
+    ? [
+        new THREE.Vector3(0, -taprootLength * 0.28, 0),
+        new THREE.Vector3(Math.cos(angle) * length * 0.34, -taprootLength * 0.38, Math.sin(angle) * length * 0.34),
+        new THREE.Vector3(Math.cos(angle) * length * 0.72, -taprootLength * 0.48, Math.sin(angle) * length * 0.72),
+        new THREE.Vector3(Math.cos(angle) * length, -taprootLength * 0.58, Math.sin(angle) * length),
+      ]
+    : [
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.006, -length * 0.38, 0),
+        new THREE.Vector3(-0.004, -length * 0.72, 0.004),
+        new THREE.Vector3(0, -length, 0),
+      ]
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 20, radius, 6, false)
+}
+
+function RootSystem({ roots }: { roots: RootSystemOrgan | null }) {
+  const taprootGeometry = useMemo(
+    () => roots ? makeRootGeometry(roots.taproot.length, roots.taproot.radius) : null,
+    [roots?.taproot.length, roots?.taproot.radius],
+  )
+  const lateralGeometries = useMemo(
+    () => roots ? roots.laterals.map((root) => ({
+      id: root.id,
+      visibility: root.visibility,
+      geometry: makeRootGeometry(root.length, root.radius, root.angle, true, roots.taproot.length),
+    })) : [],
+    [roots],
+  )
+  if (!roots || !taprootGeometry) return null
+  return <group>
+    <mesh geometry={taprootGeometry} scale={[1, roots.taproot.visibility, 1]} castShadow>
+      <meshStandardMaterial color="#9a7650" roughness={1} />
+    </mesh>
+    {lateralGeometries.map((root) => <mesh key={root.id} geometry={root.geometry} scale={[root.visibility, root.visibility, root.visibility]} castShadow>
+      <meshStandardMaterial color="#ad8a62" roughness={1} />
+    </mesh>)}
+  </group>
+}
+
 function makeDiscFloretTransforms(count: number): THREE.Matrix4[] {
   const transforms: THREE.Matrix4[] = []
   const dummy = new THREE.Object3D()
@@ -240,6 +281,7 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
   return (
     <group position={[0, -0.9, 0]}>
       <group scale={[1.28, 1.28, 1.28]}>
+        <RootSystem roots={organs.roots} />
         {organs.stem === null ? <Seed /> : <><Stem height={organs.stem.height} lean={organs.stem.lean} /><StemNodes heights={organs.stem.nodeHeights} visibility={organs.stem.nodeVisibility} height={organs.stem.height} /></>}
         {plant.emergence >= 0.04 && (
           <group ref={windRef}>
@@ -273,7 +315,7 @@ export default function Plant3D({ day, seed, environment }: { day: number; seed:
       <directionalLight position={[0, 3, -4]} intensity={0.65} color="#d8e8b6" />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.91, 0]} receiveShadow>
         <circleGeometry args={[2.2, 64]} />
-        <meshStandardMaterial color="#e2d7c3" roughness={1} />
+        <meshStandardMaterial color="#b9a17e" roughness={1} transparent opacity={0.24} depthWrite={false} />
       </mesh>
       <Sunflower day={day} seed={seed} environment={environment} />
     </Canvas>
