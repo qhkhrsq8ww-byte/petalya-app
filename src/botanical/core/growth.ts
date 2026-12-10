@@ -20,7 +20,7 @@ export interface GrowthState {
   senescence: number
   environment: PlantEnvironment
   response: { shadeStretch: number; turgor: number; bloomPotential: number; pace: number; stress: number }
-  variation: { stemLean: number; leafSpread: number; bloomScale: number; phyllotaxisPhase: number; internodeScale: number; leafShape: number; rayFloretScale: number }
+  variation: { stemLean: number; leafSpread: number; bloomScale: number; phyllotaxisPhase: number; internodeScale: number; leafShape: number; rayFloretScale: number; flowerHue: number }
   stateHash: string
 }
 
@@ -97,8 +97,9 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     internodeScale: range(input.seed, "internode-scale", 0.92, 1.08),
     leafShape: range(input.seed, "leaf-shape", 0.94, 1.06),
     rayFloretScale: range(input.seed, "ray-floret-scale", 0.94, 1.06),
+    flowerHue: range(input.seed, "flower-hue", -4.5, 4.5),
   }
-  const values = [ageDays, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, stress, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale]
+  const values = [ageDays, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, stress, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
     ageDays,
