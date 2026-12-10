@@ -118,7 +118,7 @@ function makeDiscFloretTransforms(count: number): THREE.Matrix4[] {
     const y = Math.sin(angle) * radius
     const size = 0.72 + 0.28 * Math.sin(index * 12.9898)
     dummy.position.set(x, y, 0.015 + (1 - radius / 0.158) * 0.012)
-    dummy.rotation.set(0.12 * Math.sin(angle), 0, angle)
+    dummy.rotation.set(Math.PI / 2 + 0.12 * Math.sin(angle), 0, angle)
     dummy.scale.set(0.006 * size, 0.006 * size, 0.018 * size)
     dummy.updateMatrix()
     transforms.push(dummy.matrix.clone())
@@ -126,18 +126,17 @@ function makeDiscFloretTransforms(count: number): THREE.Matrix4[] {
   return transforms
 }
 
-function DiscFlorets({ open }: { open: number }) {
+function DiscFlorets() {
   const meshRef = useRef<THREE.InstancedMesh>(null)
   const transforms = useMemo(() => makeDiscFloretTransforms(420), [])
+  const geometry = useMemo(() => new THREE.ConeGeometry(1, 2, 5), [])
+  const material = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b87932', roughness: 0.92 }), [])
   useLayoutEffect(() => {
     if (!meshRef.current) return
     transforms.forEach((matrix, index) => meshRef.current!.setMatrixAt(index, matrix))
     meshRef.current.instanceMatrix.needsUpdate = true
   }, [transforms])
-  return <instancedMesh ref={meshRef} args={[undefined, undefined, transforms.length]} frustumCulled={false}>
-    <coneGeometry args={[1, 2, 5]} />
-    <meshStandardMaterial color="#b87932" roughness={0.92} />
-  </instancedMesh>
+  return <instancedMesh ref={meshRef} args={[geometry, material, transforms.length]} frustumCulled={false} />
 }
 
 function makePetalGeometry(): THREE.BufferGeometry {
@@ -184,7 +183,7 @@ function FlowerHead({ open, scale }: { open: number; scale: number }) {
       <cylinderGeometry args={[0.17, 0.17, 0.025, 48]} />
       <meshStandardMaterial color="#694522" roughness={1} />
     </mesh>
-    <DiscFlorets open={open} />
+    <DiscFlorets />
   </group>
 }
 
