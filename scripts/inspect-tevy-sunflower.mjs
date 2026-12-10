@@ -8,6 +8,9 @@ const metadataUrl = 'https://tevy.dev/models/sunflower.json'
 const sourcePage = 'https://tevy.dev/models/sunflower'
 
 await mkdir(root, { recursive: true })
+const runtimeRoot = path.resolve('public/botanical')
+await mkdir(path.join(runtimeRoot, 'sunflower'), { recursive: true })
+await mkdir(path.join(runtimeRoot, 'basis'), { recursive: true })
 const response = await fetch(modelUrl, { redirect: 'follow' })
 if (!response.ok) throw new Error(`Tevy GLB download failed: HTTP ${response.status}`)
 const bytes = Buffer.from(await response.arrayBuffer())
@@ -60,7 +63,14 @@ const report = {
   sourceMetadata,
 }
 await writeFile(path.join(root, 'sunflower-v1-lod0.glb'), bytes)
-await writeFile(path.join(root, 'inspection.json'), JSON.stringify(report, null, 2) + '\\n')
+await writeFile(path.join(runtimeRoot, 'sunflower/tevy-sunflower-v1-lod0.glb'), bytes)
+for (const filename of ['basis_transcoder.js', 'basis_transcoder.wasm']) {
+  const decoderUrl = `https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/libs/basis/${filename}`
+  const decoderResponse = await fetch(decoderUrl)
+  if (!decoderResponse.ok) throw new Error(`Basis transcoder download failed: ${filename} HTTP ${decoderResponse.status}`)
+  await writeFile(path.join(runtimeRoot, 'basis', filename), Buffer.from(await decoderResponse.arrayBuffer()))
+}
+await writeFile(path.join(root, 'inspection.json'), JSON.stringify(report, null, 2) + '\n')
 await writeFile(path.join(root, 'LICENSE-AND-SOURCE.txt'), [
   'Asset: Tevy Sunflower v1 LOD0',
   'Source page: ' + sourcePage,
@@ -69,5 +79,5 @@ await writeFile(path.join(root, 'LICENSE-AND-SOURCE.txt'), [
   'License: https://creativecommons.org/publicdomain/zero/1.0/',
   'This is an unmodified source download for internal Growth Lab benchmarking.',
   'SHA-256: ' + sha256,
-].join('\\n') + '\\n')
+].join('\n') + '\n')
 console.log(JSON.stringify({ bytes: bytes.length, sha256, extensionsRequired: report.extensionsRequired, nodes: report.nodes, meshes: report.meshes, materials: report.materials, images: report.images }, null, 2))
