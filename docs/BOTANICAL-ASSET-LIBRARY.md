@@ -210,3 +210,19 @@ A second search pass found two more useful references and one candidate worth mo
 - **Growth transitions**: compare our daily state reconstruction against Grab3D's four stage meshes and Quaternius' five-stage crops.
 - **Seed/age deformation**: if budget/license allows, inspect FoliMesh as a benchmark for age-dependent shape and wind-weight implementation.
 - **Decision gate**: no imported model becomes the production sunflower until we have actual GLB inspection, per-organ controllability results, texture/material review, license evidence and screenshot comparison.
+
+
+### 11.1 Importer notes from the Tevy technical documentation
+
+The Tevy documentation adds implementation details that affect a real importer:
+- Model files are GLB with meshopt-compressed geometry and KTX2 textures.
+- Three.js loading requires both `MeshoptDecoder` and `KTX2Loader`; KTX2 must call `detectSupport(renderer)`.
+- The model's wind data is a per-vertex `_WIND` attribute (GLTFLoader exposes it as `_wind`): R = sway amount, G = phase, B = leaf flutter.
+- Tevy says model URLs are plain HTTPS, CORS-enabled and pinned version URLs do not change. Metadata JSON is available at `/models/<slug>.json`.
+- The docs explicitly distinguish pinned version URLs from mutable latest URLs; use pinned URLs for any reproducible benchmark.
+
+Sources: [Tevy docs](https://tevy.dev/docs), [Sunflower v1](https://tevy.dev/models/sunflower).
+
+FoliMesh's own terms add a relevant deterministic-generation claim: same parameters and seed produce the same asset. This is worth benchmarking against our pure-function engine, but its export/download is metered and commercial use requires a paid license; do not treat its browser preview as a free distributable asset.
+
+Source: [FoliMesh terms](https://folimesh.com/terms).
