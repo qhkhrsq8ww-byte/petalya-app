@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - uses: pnpm/action-setup@v4
         with:
           version: 12.3.4
@@ -32,7 +34,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "chore: add pnpm lockfile"
-            git push
+            git push origin HEAD:refs/heads/${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
           fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
