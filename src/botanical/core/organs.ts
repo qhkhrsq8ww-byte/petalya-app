@@ -30,6 +30,11 @@ export interface FlowerOrgan {
   discFloretCount: number
   colorHue: number
   colorSaturation: number
+  receptacleScale: number
+  bractScale: number
+  rayFloretAbscission: number
+  discMaturity: number
+  headDroop: number
 }
 export interface PlantOrganModel { stem: StemOrgan | null; roots: RootSystemOrgan | null; cotyledons: CotyledonOrgan[]; leaves: LeafOrgan[]; flower: FlowerOrgan | null }
 
@@ -97,7 +102,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
       petioleLength: length * (0.19 + unfold * 0.07),
       widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1) * (0.92 + growth.response.leafVigor * 0.08),
       droop: clamp01((morphology.leaf.matureDroop + nodeRatio * 0.18 + (1 - growth.response.leafTurgor) * 0.28 + (0.5 - growth.response.rhythmScore) * 0.12 + growth.senescence * (0.22 + nodeRatio * 0.18)) / 0.8) * 0.8,
-      visibility, unfold, senescence: growth.senescence,
+      visibility, unfold, senescence: clamp01(growth.senescence * (1.2 - nodeRatio * 0.45)),
     }
   }).filter((leaf) => leaf.visibility > 0.001) : []
 
@@ -114,6 +119,11 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     colorHue: 43 + growth.variation.flowerHue + growth.response.flowerHueShift,
     colorSaturation: growth.response.flowerSaturation,
     discFloretCount: morphology.capitulum.discFlorets,
+    receptacleScale: 0.62 + 0.38 * smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 24),
+    bractScale: 0.72 + 0.28 * smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 16),
+    rayFloretAbscission: smoothstep((growth.senescence - 0.18) / 0.62),
+    discMaturity: smoothstep((growth.biologicalAgeDays - 67) / 11),
+    headDroop: clamp01(growth.senescence * 0.72 + Math.max(0, -growth.response.rhythmScore + 0.35) * 0.06),
   }
   return { stem, roots, cotyledons, leaves, flower }
 }
