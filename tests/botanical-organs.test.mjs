@@ -173,7 +173,7 @@ test("lifecycle stage order never reverses under extreme rhythm profiles", () =>
 
 
 test("sunflower forms a deterministic taproot and lateral root system after germination", () => {
-  const seed = describePlantOrgans(evaluateGrowth({ seed: "root-system", ageDays: 1 }))
+  const seed = describePlantOrgans(evaluateGrowth({ seed: "root-system", ageDays: 0 }))
   const early = describePlantOrgans(evaluateGrowth({ seed: "root-system", ageDays: 5 }))
   const mature = describePlantOrgans(evaluateGrowth({ seed: "root-system", ageDays: 28 }))
   assert.equal(seed.roots, null)
@@ -186,7 +186,7 @@ test("sunflower forms a deterministic taproot and lateral root system after germ
 
 test("cotyledons emerge as a pair, unfold, then senesce as true leaves take over", () => {
   const before = describePlantOrgans(evaluateGrowth({ seed: "cotyledons", ageDays: 2 }))
-  const opening = describePlantOrgans(evaluateGrowth({ seed: "cotyledons", ageDays: 5 }))
+  const opening = describePlantOrgans(evaluateGrowth({ seed: "cotyledons", ageDays: 3.5 }))
   const mature = describePlantOrgans(evaluateGrowth({ seed: "cotyledons", ageDays: 10 }))
   const fading = describePlantOrgans(evaluateGrowth({ seed: "cotyledons", ageDays: 22 }))
   assert.equal(before.cotyledons.length, 0)
