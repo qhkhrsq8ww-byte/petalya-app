@@ -10,6 +10,23 @@ const Plant3D = dynamic(() => import('./Plant3D'), { ssr: false, loading: () => 
 const TevyBenchmark3D = dynamic(() => import('./TevyBenchmark3D'), { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-sm text-[#897b64]">正在加载 Tevy 模型…</div> })
 const Grab3DBenchmark3D = dynamic(() => import('./Grab3DBenchmark3D'), { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-sm text-[#897b64]">正在加载四阶段模型…</div> })
 
+const artStageReferences = [
+  ['01', '萌芽', 'sunflower-01-germination.png'],
+  ['02', '出土', 'sunflower-02-emergence.png'],
+  ['03', '展叶', 'sunflower-03-leaves.png'],
+  ['04', '伸茎', 'sunflower-04-stem.png'],
+  ['05', '孕蕾', 'sunflower-05-bud.png'],
+  ['06', '盛开', 'sunflower-06-blooming.png'],
+  ['07', '结籽', 'sunflower-07-seed.png'],
+  ['08', '成熟', 'sunflower-08-maturation.png'],
+] as const
+
+const postureArtReferences = [
+  ['Flourishing', 'sunflower-06-flourishing.png'],
+  ['Poised', 'sunflower-06-poised.png'],
+  ['Resting', 'sunflower-06-resting.png'],
+] as const
+
 const stageNames = {
   germination: '萌芽',
   seedling: '幼苗',
@@ -69,7 +86,25 @@ export default function GrowthLab() {
             <p className="break-all border-t border-[#d8cdbb] pt-4 text-[10px] leading-relaxed text-[#9a8b74]">{renderer === "procedural" ? `STATE HASH · ${plant.stateHash}` : renderer === "tevy" ? "TEVY v1 · CC0 · single merged mesh · _WIND attribute" : `GRAB3D · CC0 · four independent stage meshes · stage ${benchmarkStage}/4`}</p>
           </aside>
         </section>
-        <p className="mt-6 text-xs leading-6 text-[#897b64]">说明：Tevy 是单一合并网格的静态外观/风动基准；Grab3D 提供四个独立阶段的整株网格，可比较阶段轮廓但不是器官级连续生长模型。两者均不替代程序化器官生长引擎。当前程序化 3D 几何验证场景，不是最终植物资产。当前已加入向日葵黄金角叶序、叶片渐进展开、节间参数与头状花序参数；器官比例和形态仍需依据真实向日葵模型校准。80 天仅为实验配置，不改变 Garden 现行产品周期。</p>
+        <section className="mt-10 border-t border-[#c8bba5] pt-6">
+          <div className="mb-4"><h2 className="font-serif text-xl">现有向日葵 · 8 阶段美术参照</h2><p className="mt-1 text-xs text-[#897b64]">来自仓库 round-2-final 候选资产；用于轮廓、器官出现顺序和色彩比较，不是当前 3D 模型的贴图。</p></div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {artStageReferences.map(([number, label, file]) => <figure key={number} className="overflow-hidden rounded-xl border border-[#d8cdbb] bg-[#f6f0e5] p-2">
+              <div className="aspect-[3/4] overflow-hidden rounded-lg bg-[#e9e4da]"><img src={`/botanical/sunflower/art-reference/${file}`} alt={`向日葵阶段 ${number}：${label}`} className="h-full w-full object-contain" /></div>
+              <figcaption className="mt-2 text-xs text-[#82745e]">阶段 {number} · {label}</figcaption>
+            </figure>)}
+          </div>
+        </section>
+        <section className="mt-8 border-t border-[#c8bba5] pt-6">
+          <div className="mb-4"><h2 className="font-serif text-xl">现有向日葵 · 三种姿态参照</h2><p className="mt-1 text-xs text-[#897b64]">用来比较节律输入下的整株姿态，不把姿态误当成生命周期阶段。</p></div>
+          <div className="grid grid-cols-3 gap-3">
+            {postureArtReferences.map(([label, file]) => <figure key={label} className="overflow-hidden rounded-xl border border-[#d8cdbb] bg-[#f6f0e5] p-2">
+              <div className="aspect-[3/4] overflow-hidden rounded-lg bg-[#e9e4da]"><img src={`/art/sunflower/living-states/${file}`} alt={`向日葵姿态：${label}`} className="h-full w-full object-contain" /></div>
+              <figcaption className="mt-2 text-center text-xs text-[#82745e]">{label}</figcaption>
+            </figure>)}
+          </div>
+        </section>
+        <p className="mt-6 text-xs leading-6 text-[#897b64]">说明：Tevy 是单一合并网格的静态外观/风动基准；Grab3D 提供四个独立阶段的整株网格，可比较阶段轮廓但不是器官级连续生长模型。8 阶段美术图是既有视觉参照，不会被自动合成为程序化模型。当前程序化 3D 几何仍是验证场景，不是最终植物资产。80 天仅为实验配置，不改变 Garden 现行产品周期。</p>
       </div>
     </main>
   )
