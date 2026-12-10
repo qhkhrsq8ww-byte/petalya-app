@@ -29,22 +29,40 @@ jobs:
       - run: pnpm build
       - name: Install Chromium for browser rendering
         run: pnpm dlx playwright install --with-deps chromium
-      - name: Start production server
+      - name: Start production server and verify route responses
+        shell: bash
         run: |
-          pnpm start -- --hostname 127.0.0.1 > /tmp/petalya-next.log 2>&1 &
+          set -euo pipefail
+          pnpm start -- --hostname 127.0.0.1 --port 3000 > /tmp/petalya-next.log 2>&1 &
+          SERVER_PID=$!
+          echo "Next.js production server PID: $SERVER_PID"
           for attempt in $(seq 1 40); do
-            if curl --silent --fail http://127.0.0.1:3000/dev/growth-lab?day=60 > /dev/null; then
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              echo "Next.js server exited before becoming ready."
+              cat /tmp/petalya-next.log
+              exit 1
+            fi
+            if curl --silent --show-error --fail http://127.0.0.1:3000/dev/growth-lab?day=60 -o /tmp/growth-lab-response.html; then
+              echo "Growth Lab route returned HTTP 200."
+              grep -o '<title>[^<]*</title>' /tmp/growth-lab-response.html | head -1 || true
               exit 0
             fi
             sleep 2
           done
+          echo "Timed out waiting for Growth Lab route."
+          ps -fp "$SERVER_PID" || true
           cat /tmp/petalya-next.log
           exit 1
-      - name: Capture browser renders at representative growth ages
+      - name: Capture production Chromium renders at representative growth ages
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
+          set -euo pipefail
           mkdir -p artifacts
           for day in 0 12 35 60 80; do
+            echo "Rendering Growth Lab day $day"
             pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=$day" "artifacts/growth-lab-day-$day.png"
+            test -s "artifacts/growth-lab-day-$day.png"
           done
       - uses: actions/upload-artifact@v4
         with:
