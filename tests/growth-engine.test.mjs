@@ -42,12 +42,26 @@ test("all lifecycle boundaries map to the intended lab stage", () => {
 test("growth parameters remain finite and bounded across the whole lab timeline", () => {
   for (let day = 0; day <= 80; day += 1) {
     const state = evaluateGrowth({ seed: "timeline-check", ageDays: day })
-    for (const value of [state.stemHeight, state.leafUnfold, state.budScale, state.flowerOpen, state.variation.stemLean, state.variation.leafSpread, state.variation.bloomScale]) {
+    for (const value of [state.stemHeight, state.leafUnfold, state.budScale, state.flowerOpen, state.variation.stemLean, state.variation.leafSpread, state.variation.bloomScale, state.senescence]) {
       assert.ok(Number.isFinite(value), `non-finite parameter on day ${day}`)
     }
     assert.ok(state.stemHeight >= 0)
     assert.ok(state.leafUnfold >= 0 && state.leafUnfold <= 1)
     assert.ok(state.budScale >= 0 && state.budScale <= 1)
     assert.ok(state.flowerOpen >= 0 && state.flowerOpen <= 1)
+    assert.ok(state.senescence >= 0 && state.senescence <= 1)
   }
+})
+
+
+test("senescence begins after peak bloom and progresses monotonically", () => {
+  const states = Array.from({ length: 81 }, (_, ageDays) => evaluateGrowth({ seed: "senescence", ageDays }))
+  assert.equal(states[75].senescence, 0)
+  assert.equal(states[76].senescence, 0)
+  assert.equal(states[80].senescence, 1)
+  for (let day = 1; day <= 80; day += 1) {
+    assert.ok(states[day].senescence >= states[day - 1].senescence, `senescence regressed on day ${day}`)
+  }
+  assert.equal(states[80].stage, "fading")
+  assert.equal(states[80].budScale, 1)
 })
