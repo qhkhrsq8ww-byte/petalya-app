@@ -9,6 +9,10 @@ on:
       - main
       - docs/petalya-botanical-engine-v1.1
 
+concurrency:
+  group: growth-lab-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
