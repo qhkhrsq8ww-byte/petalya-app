@@ -152,3 +152,25 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - Code commits: capitulum/leaf/material work `95ab690`, leaf centering `3a5310f`, age query support `377aec5`, browser screenshot workflow `23d5b5d`, instanced floret orientation/setup `a3a46f9`.
 - CI is triggered by the latest changes. Do not mark the acceptance criteria complete until the latest run passes and its screenshot artifacts have been inspected.
 - No final licensed reference model has been adopted; the procedural geometry remains a prototype. Leaf serration depth, trichomes, venation hierarchy, true ray-floret curvature, disc-floret maturity and PBR values still need reference review.
+
+
+## Progress update — 2026-12-10 (asset shortlist + senescence + CI diagnosis)
+
+### Asset research
+- Added SUN-005 Tevy Sunflower v1: source page declares CC0 1.0, 1,880 tris / 1.1 MB at LOD0, plus 296-tri and 42-tri LODs; it describes a spiralled disc and wind sway/flutter data. Fixed v1 GLB URL is recorded in `docs/BOTANICAL-ASSET-LIBRARY.md`.
+- Added SUN-006 Grab3D Sunflower Crop Stages: source page declares CC0 1.0, 18,439 tris / 1.3 MB, four stages from cotyledons to bloom. Useful as a stage-transition benchmark, not evidence of continuous growth.
+- Added SUN-007 Innerscene Sunflower with Stem: source page declares CC0, GLB 8.1 MB with materials; secondary static visual benchmark.
+- No binary has yet been downloaded, inspected, hashed, or imported. License claims remain source-page claims until the exact files and their provenance are audited.
+
+### Growth Engine validation refinement
+- Added `senescence` as an explicit deterministic output in `GrowthState`; the canonical state hash already incorporates the senescence curve.
+- The 3D adapter now uses senescence to droop and age leaves, reduce their transmission, and shift foliage/petal colors and roughness.
+- Fixed the late lifecycle render branch so a fading flower remains a mature flower/seed head rather than incorrectly switching back to a green bud when the bloom scalar declines.
+- Added a regression test for monotonic senescence from peak bloom through day 80, plus bounded finite-state assertions.
+- Corrected the disc receptacle orientation and floret proportions so the disk is in the same plane as the ray florets and the instanced tubular florets have a more plausible axial scale.
+
+### Browser CI diagnosis
+- Previous run `48490339622` confirmed install, typecheck, tests, build and Chromium install, but failed at production-server readiness; screenshot and artifact steps were skipped.
+- Replaced the opaque readiness loop with a diagnostic server step that records the process PID, detects early exit, checks the Growth Lab route explicitly, and prints the Next.js server log on timeout/failure.
+- The updated workflow captures five full-page Chromium screenshots and fails if any expected PNG is missing. Screenshots are uploaded as a downloadable artifact.
+- Current run after this diagnostic workflow is still being validated. Do not mark browser acceptance complete until production route, screenshots, artifact upload and screenshot inspection all succeed.
