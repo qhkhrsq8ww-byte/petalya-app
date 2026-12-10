@@ -24,6 +24,8 @@ export interface FlowerOrgan {
   rayFloretCount: number
   rayFloretScale: number
   discFloretCount: number
+  colorHue: number
+  colorSaturation: number
 }
 export interface PlantOrganModel { stem: StemOrgan | null; leaves: LeafOrgan[]; flower: FlowerOrgan | null }
 
@@ -53,7 +55,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     const nodeRatio = node / morphology.leaf.count
     const sizeEnvelope = 0.68 + Math.sin(nodeRatio * Math.PI) * 0.32
     const length = (morphology.leaf.minLength + (morphology.leaf.maxLength - morphology.leaf.minLength) * sizeEnvelope)
-      * growth.variation.leafSpread * (0.35 + unfold * 0.65)
+      * growth.variation.leafSpread * growth.response.leafVigor * (0.35 + unfold * 0.65)
     const divergence = morphology.phyllotaxis.divergenceDegrees * Math.PI / 180
     const angle = growth.variation.phyllotaxisPhase + index * divergence
       + Math.sin(index * 1.71) * morphology.phyllotaxis.phaseJitterRadians
@@ -61,8 +63,8 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
       id: index, node, angle,
       heightRatio: 0.08 + nodeRatio * 0.78,
       length,
-      widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1),
-      droop: morphology.leaf.matureDroop + nodeRatio * 0.18 + growth.senescence * (0.22 + nodeRatio * 0.18),
+      widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1) * (0.92 + growth.response.leafVigor * 0.08),
+      droop: morphology.leaf.matureDroop + nodeRatio * 0.18 + (1 - growth.response.leafTurgor) * 0.28 + growth.senescence * (0.22 + nodeRatio * 0.18),
       visibility, unfold, senescence: growth.senescence,
     }
   }).filter((leaf) => leaf.visibility > 0.001) : []
@@ -72,13 +74,13 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     visibility: budVisibility,
     budScale: growth.budScale,
     openness: growth.flowerOpen,
-    scale: growth.variation.bloomScale,
+    scale: growth.variation.bloomScale * growth.response.bloomPotential,
     senescence: growth.senescence,
     heightRatio: 1,
     rayFloretCount: morphology.capitulum.rayFlorets,
     rayFloretScale: growth.variation.rayFloretScale,
-    colorHue: 43 + growth.variation.flowerHue,
-    colorSaturation: 0.82,
+    colorHue: 43 + growth.variation.flowerHue + growth.response.flowerHueShift,
+    colorSaturation: growth.response.flowerSaturation,
     discFloretCount: morphology.capitulum.discFlorets,
   }
   return { stem, leaves, flower }
