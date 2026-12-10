@@ -1,22 +1,34 @@
 'use client'
 
 import { Canvas, useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { evaluateGrowth, hashSeed } from '@/src/botanical/core/growth'
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 
 function makeLeafGeometry(): THREE.BufferGeometry {
+  // Broad ovate sunflower leaf with shallow, repeated marginal teeth.
   const shape = new THREE.Shape()
+  const samples = 18
   shape.moveTo(0, 0)
-  shape.quadraticCurveTo(0.13, 0.08, 0.19, 0.28)
-  shape.quadraticCurveTo(0.23, 0.55, 0.1, 0.78)
-  shape.quadraticCurveTo(0.04, 0.91, 0, 1)
-  shape.quadraticCurveTo(-0.04, 0.91, -0.1, 0.78)
-  shape.quadraticCurveTo(-0.23, 0.55, -0.19, 0.28)
-  shape.quadraticCurveTo(-0.13, 0.08, 0, 0)
-  const geometry = new THREE.ShapeGeometry(shape, 24)
+  for (let i = 1; i <= samples; i += 1) {
+    const t = i / samples
+    const center = 0.5 * t
+    const halfWidth = 0.205 * Math.pow(Math.sin(Math.PI * t), 0.82)
+    const tooth = i < samples ? (i % 2 === 0 ? 0.012 : -0.006) : 0
+    shape.lineTo( center + halfWidth + tooth, t)
+  }
+  shape.lineTo(0, 1)
+  for (let i = samples - 1; i >= 1; i -= 1) {
+    const t = i / samples
+    const center = 0.5 * t
+    const halfWidth = 0.205 * Math.pow(Math.sin(Math.PI * t), 0.82)
+    const tooth = i < samples ? (i % 2 === 0 ? 0.012 : -0.006) : 0
+    shape.lineTo(center - halfWidth - tooth, t)
+  }
+  shape.closePath()
+  const geometry = new THREE.ShapeGeometry(shape, 32)
   geometry.computeVertexNormals()
   return geometry
 }
@@ -89,26 +101,45 @@ function Leaves({ count, height, spread, unfold }: { count: number; height: numb
   return <group>
     {leaves.map((leaf) => <group key={leaf.key} position={[0, leaf.y, 0]} rotation={[0, leaf.angle, -Math.PI / 2 + leaf.droop]} scale={[leaf.length, leaf.length, leaf.length]}>
       <mesh geometry={geometry} castShadow receiveShadow>
-        <meshStandardMaterial color="#718957" roughness={0.84} side={THREE.DoubleSide} />
+        <meshPhysicalMaterial color="#718957" roughness={0.78} side={THREE.DoubleSide} transmission={0.16} thickness={0.08} ior={1.36} attenuationColor="#9dbb72" attenuationDistance={0.35} sheen={0.2} sheenRoughness={0.9} />
       </mesh>
       <mesh geometry={veinGeometry}>
-        <meshStandardMaterial color="#b9c394" roughness={0.95} />
+        <meshStandardMaterial color="#b9c394" roughness={0.95} emissive="#8ea76b" emissiveIntensity={0.08} />
       </mesh>
     </group>)}
   </group>
 }
 
-function makeSeedDisk(): THREE.BufferGeometry {
-  const positions: number[] = []
-  const count = 720
+function makeDiscFloretTransforms(count: number): THREE.Matrix4[] {
+  const transforms: THREE.Matrix4[] = []
+  const dummy = new THREE.Object3D()
   for (let index = 0; index < count; index += 1) {
-    const radius = 0.145 * Math.sqrt((index + 0.5) / count)
+    const radius = 0.158 * Math.sqrt((index + 0.5) / count)
     const angle = index * GOLDEN_ANGLE
-    positions.push(Math.cos(angle) * radius, Math.sin(angle) * radius, 0.006)
+    const x = Math.cos(angle) * radius
+    const y = Math.sin(angle) * radius
+    const size = 0.72 + 0.28 * Math.sin(index * 12.9898)
+    dummy.position.set(x, y, 0.015 + (1 - radius / 0.158) * 0.012)
+    dummy.rotation.set(0.12 * Math.sin(angle), 0, angle)
+    dummy.scale.set(0.006 * size, 0.006 * size, 0.018 * size)
+    dummy.updateMatrix()
+    transforms.push(dummy.matrix.clone())
   }
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  return geometry
+  return transforms
+}
+
+function DiscFlorets({ open }: { open: number }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null)
+  const transforms = useMemo(() => makeDiscFloretTransforms(420), [])
+  useLayoutEffect(() => {
+    if (!meshRef.current) return
+    transforms.forEach((matrix, index) => meshRef.current!.setMatrixAt(index, matrix))
+    meshRef.current.instanceMatrix.needsUpdate = true
+  }, [transforms])
+  return <instancedMesh ref={meshRef} args={[undefined, undefined, transforms.length]} frustumCulled={false}>
+    <coneGeometry args={[1, 2, 5]} />
+    <meshStandardMaterial color="#b87932" roughness={0.92} />
+  </instancedMesh>
 }
 
 function makePetalGeometry(): THREE.BufferGeometry {
@@ -123,34 +154,39 @@ function makePetalGeometry(): THREE.BufferGeometry {
 
 function FlowerHead({ open, scale }: { open: number; scale: number }) {
   const petalGeometry = useMemo(makePetalGeometry, [])
-  const seedGeometry = useMemo(makeSeedDisk, [])
-  const petalCount = 38
-  const petalRadius = 0.065 + open * 0.085 * scale
+  const petalCount = 42
+  const petalRadius = 0.075 + open * 0.065 * scale
+  const bractGeometry = useMemo(() => {
+    const shape = new THREE.Shape()
+    shape.moveTo(0, 0)
+    shape.quadraticCurveTo(0.08, 0.08, 0.055, 0.26)
+    shape.quadraticCurveTo(0, 0.34, -0.055, 0.26)
+    shape.quadraticCurveTo(-0.08, 0.08, 0, 0)
+    return new THREE.ShapeGeometry(shape, 12)
+  }, [])
   return <group rotation={[-0.34, 0, 0.12]}>
-    <mesh position={[0, 0, -0.025]} scale={[0.19, 0.19, 0.075]} castShadow>
+    <mesh position={[0, 0, -0.035]} scale={[0.19, 0.19, 0.07]} castShadow>
       <sphereGeometry args={[1, 32, 20]} />
-      <meshStandardMaterial color="#657b43" roughness={0.92} />
+      <meshStandardMaterial color="#6c7b45" roughness={0.94} />
     </mesh>
-    {Array.from({ length: 18 }, (_, index) => {
-      const angle = index * Math.PI * 2 / 18
-      return <mesh key={index} geometry={petalGeometry} position={[Math.cos(angle) * 0.115, Math.sin(angle) * 0.115, -0.012]} rotation={[0, 0, angle - Math.PI / 2]} scale={[0.42, 0.7, 1]} castShadow>
-        <meshStandardMaterial color="#6f8749" roughness={0.9} side={THREE.DoubleSide} />
+    {Array.from({ length: 24 }, (_, index) => {
+      const angle = index * Math.PI * 2 / 24
+      return <mesh key={index} geometry={bractGeometry} position={[Math.cos(angle) * 0.135, Math.sin(angle) * 0.135, -0.025]} rotation={[0, 0, angle - Math.PI / 2]} scale={[0.7, 0.8, 1]} castShadow>
+        <meshStandardMaterial color="#71864b" roughness={0.95} side={THREE.DoubleSide} />
       </mesh>
     })}
-    {Array.from({ length: petalCount }, (_, index) => {
-      const angle = index * Math.PI * 2 / petalCount
-      const petalScale = open * (0.88 + 0.12 * Math.sin(index * 2.4))
-      return <mesh key={index} geometry={petalGeometry} position={[Math.cos(angle) * petalRadius, Math.sin(angle) * petalRadius, 0.008]} rotation={[0, 0, angle - Math.PI / 2]} scale={[petalScale, petalScale, 1]} castShadow>
-        <meshStandardMaterial color={index % 6 === 0 ? '#edc96c' : '#dda943'} roughness={0.72} side={THREE.DoubleSide} />
+    {[0, 1].map((row) => Array.from({ length: petalCount }, (_, index) => {
+      const angle = (index + row * 0.5) * Math.PI * 2 / petalCount
+      const petalScale = open * (0.88 + 0.12 * Math.sin(index * 2.4 + row))
+      return <mesh key={row + '-' + index} geometry={petalGeometry} position={[Math.cos(angle) * (petalRadius + row * 0.018), Math.sin(angle) * (petalRadius + row * 0.018), 0.004 + row * 0.002]} rotation={[0, 0, angle - Math.PI / 2]} scale={[petalScale * 0.9, petalScale * 0.94, 1]} castShadow>
+        <meshPhysicalMaterial color={index % 7 === 0 ? '#f0cf79' : '#e3ad48'} roughness={0.62} sheen={0.35} sheenRoughness={0.8} side={THREE.DoubleSide} />
       </mesh>
-    })}
-    <mesh position={[0, 0, 0.012]} scale={[0.17, 0.17, 0.055]} castShadow>
-      <sphereGeometry args={[1, 40, 28]} />
-      <meshStandardMaterial color="#714824" roughness={1} />
+    }))}
+    <mesh position={[0, 0, 0.012]} scale={[0.17, 0.17, 0.045]} castShadow>
+      <cylinderGeometry args={[0.17, 0.17, 0.025, 48]} />
+      <meshStandardMaterial color="#694522" roughness={1} />
     </mesh>
-    <points geometry={seedGeometry} position={[0, 0, 0.071]}>
-      <pointsMaterial color="#c18a43" size={0.011} sizeAttenuation />
-    </points>
+    <DiscFlorets open={open} />
   </group>
 }
 
@@ -186,6 +222,7 @@ export default function Plant3D({ day, seed }: { day: number; seed: string }) {
       <ambientLight intensity={0.8} />
       <directionalLight position={[3, 6, 4]} intensity={2.2} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
       <directionalLight position={[-4, 2, -3]} intensity={0.45} color="#d9c99e" />
+      <directionalLight position={[0, 3, -4]} intensity={0.65} color="#d8e8b6" />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.91, 0]} receiveShadow>
         <circleGeometry args={[2.2, 64]} />
         <meshStandardMaterial color="#e2d7c3" roughness={1} />
