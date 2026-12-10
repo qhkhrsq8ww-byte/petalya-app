@@ -1,5 +1,5 @@
-import { evaluateGrowth, type GrowthState } from "./growth"
-import { evaluateGrowthClock, type ClockInstant, type GrowthClockSnapshot } from "./clock"
+import { evaluateGrowth, type GrowthState } from "./growth.ts"
+import { evaluateGrowthClock, type ClockInstant, type GrowthClockSnapshot } from "./clock.ts"
 
 export interface PlantEvaluationInput {
   seed: string
