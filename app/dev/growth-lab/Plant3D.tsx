@@ -205,7 +205,7 @@ function Sunflower({ day, seed }: { day: number; seed: string }) {
       {plant.budScale > 0.02 && <group position={[plant.variation.stemLean * 0.026, height, 0]}>
         {plant.stage === 'budding'
           ? <mesh scale={[0.12 + plant.budScale * 0.04, 0.15 + plant.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>
-          : <FlowerHead open={Math.max(0.72, plant.flowerOpen)} scale={plant.variation.bloomScale} senescence={plant.senescence} />}
+          : <FlowerHead open={plant.stage === 'fading' ? 0.72 + plant.flowerOpen * 0.28 : plant.flowerOpen} scale={plant.variation.bloomScale} senescence={plant.senescence} />}
       </group>}
     </group>
     <mesh position={[0, 0.015, 0]} scale={[0.17, 0.035, 0.13]} receiveShadow><sphereGeometry args={[1, 24, 12]}/><meshStandardMaterial color="#76644b" roughness={1}/></mesh>
