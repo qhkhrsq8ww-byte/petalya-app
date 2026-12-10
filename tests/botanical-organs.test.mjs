@@ -115,3 +115,56 @@ test("each rhythm dimension contributes to pace and bounded plant phenotype", ()
     assert.notEqual(state.response.floweringDurationDays, neutral.response.floweringDurationDays)
   }
 })
+
+
+test("rhythm responses are continuous around the neutral point", () => {
+  const samples = [0.499, 0.5, 0.501].map((value) => evaluateGrowth({ seed: "smooth-rhythm", ageDays: 60, environment: mapHumanRhythmsToEnvironment({ movement: value, sleep: 0.5, heartRateTrend: 0.5 }) }))
+  for (const state of samples) {
+    assert.equal(state.posture, "poised")
+    for (const value of Object.values(state.response)) assert.ok(Number.isFinite(value))
+  }
+  const paceStep = Math.abs(samples[2].response.pace - samples[0].response.pace)
+  const leanStep = Math.abs(samples[2].response.postureLean - samples[0].response.postureLean)
+  const hueStep = Math.abs(samples[2].response.flowerHueShift - samples[0].response.flowerHueShift)
+  assert.ok(paceStep < 0.001)
+  assert.ok(leanStep < 0.01)
+  assert.ok(hueStep < 0.02)
+})
+
+test("extreme rhythm profiles keep all organ and phenotype values finite and bounded", () => {
+  for (const level of [0, 1]) {
+    const environment = mapHumanRhythmsToEnvironment({ movement: level, sleep: level, heartRateTrend: level })
+    for (const age of [0, 8, 20, 35, 55, 65, 75, 80]) {
+      const state = evaluateGrowth({ seed: "extreme-rhythm", ageDays: age, environment })
+      const organs = describePlantOrgans(state)
+      assert.ok(state.response.pace >= 0.92 && state.response.pace <= 1.08)
+      assert.ok(state.response.leafVigor >= 0.82 && state.response.leafVigor <= 1.18)
+      assert.ok(state.response.leafTurgor >= 0.82 && state.response.leafTurgor <= 1.18)
+      assert.ok(state.response.bloomPotential >= 0.82 && state.response.bloomPotential <= 1.18)
+      assert.ok(state.response.flowerSaturation >= 0 && state.response.flowerSaturation <= 1)
+      assert.ok(state.response.floweringDurationDays >= 17.5 && state.response.floweringDurationDays <= 22.5)
+      for (const leaf of organs.leaves) {
+        for (const value of [leaf.length, leaf.widthRatio, leaf.droop, leaf.visibility]) assert.ok(Number.isFinite(value))
+        assert.ok(leaf.droop >= 0 && leaf.droop <= 0.8)
+      }
+      if (organs.flower) {
+        assert.ok(organs.flower.colorHue >= 30 && organs.flower.colorHue <= 56)
+        assert.ok(organs.flower.colorSaturation >= 0 && organs.flower.colorSaturation <= 1)
+      }
+    }
+  }
+})
+
+test("lifecycle stage order never reverses under extreme rhythm profiles", () => {
+  const order = ["germination", "seedling", "budding", "blooming", "fading"]
+  for (const level of [0, 1]) {
+    const environment = mapHumanRhythmsToEnvironment({ movement: level, sleep: level, heartRateTrend: level })
+    let last = 0
+    for (let age = 0; age <= 80; age += 0.25) {
+      const stage = evaluateGrowth({ seed: "stage-order", ageDays: age, environment }).stage
+      const index = order.indexOf(stage)
+      assert.ok(index >= last, `stage reversed at day ${age} for rhythm ${level}`)
+      last = index
+    }
+  }
+})
