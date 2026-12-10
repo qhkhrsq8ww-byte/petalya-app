@@ -71,13 +71,13 @@ test("all organ parameters remain finite and bounded over representative ages", 
 
 test("environment cues are deterministic, bounded, and neutral by default", async () => {
   const { NEUTRAL_PLANT_ENVIRONMENT } = await import("../src/botanical/core/environment.ts")
-  assert.deepEqual(mapHumanRhythmsToEnvironment({ movement: 0.7, sleep: 0.8, heartRateStability: 0.6 }), { light: 0.7, water: 0.6, temperature: 0.8 })
+  assert.deepEqual(mapHumanRhythmsToEnvironment({ movement: 0.7, sleep: 0.8, heartRateTrend: 0.6 }), { light: 0.7, water: 0.8, temperature: 0.6 })
   assert.deepEqual(evaluateGrowth({ seed: "neutral", ageDays: 40 }).environment, NEUTRAL_PLANT_ENVIRONMENT)
-  assert.deepEqual(mapHumanRhythmsToEnvironment({ movement: 8, sleep: -2, heartRateStability: Number.NaN }), { light: 1, water: 0.5, temperature: 0 })
+  assert.deepEqual(mapHumanRhythmsToEnvironment({ movement: 8, sleep: -2, heartRateTrend: Number.NaN }), { light: 1, water: 0.5, temperature: 0 })
 })
 
 test("environment changes organ phenotype without breaking seed replay", () => {
-  const env = mapHumanRhythmsToEnvironment({ movement: 0.2, sleep: 0.5, heartRateStability: 0.9 })
+  const env = mapHumanRhythmsToEnvironment({ movement: 0.2, sleep: 0.9, heartRateTrend: 0.5 })
   const lowLight = evaluateGrowth({ seed: "same-genotype", ageDays: 60, environment: env })
   const repeat = evaluateGrowth({ seed: "same-genotype", ageDays: 60, environment: env })
   const neutral = evaluateGrowth({ seed: "same-genotype", ageDays: 60 })
