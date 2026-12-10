@@ -174,3 +174,10 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - Replaced the opaque readiness loop with a diagnostic server step that records the process PID, detects early exit, checks the Growth Lab route explicitly, and prints the Next.js server log on timeout/failure.
 - The updated workflow captures five full-page Chromium screenshots and fails if any expected PNG is missing. Screenshots are uploaded as a downloadable artifact.
 - Current run after this diagnostic workflow is still being validated. Do not mark browser acceptance complete until production route, screenshots, artifact upload and screenshot inspection all succeed.
+
+
+### CI server-start root cause identified
+- The first diagnostic run exposed the exact failure: `pnpm start -- --hostname ...` forwarded a literal `--` to Next.js, which treated it as the project directory and exited with “Invalid project directory ... /--hostname”.
+- Fixed the command to `pnpm exec next start --hostname 127.0.0.1 --port 3000`.
+- Added path filters so documentation-only asset inventory updates do not restart the browser acceptance workflow. Engine, Growth Lab, tests, package and workflow changes still trigger CI.
+- Latest run `48491410704` has passed install, typecheck, tests and production build; Chromium installation is in progress at the time of this note. Browser startup and screenshot/artifact acceptance remain unverified.
