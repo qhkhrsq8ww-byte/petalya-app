@@ -88,11 +88,27 @@ function Seed() {
   </group>
 }
 
-function Stem({ height, lean }: { height: number; lean: number }) {
-  const geometry = useMemo(() => makeTaperedStem(height, lean), [height, lean])
-  return <mesh geometry={geometry} castShadow receiveShadow>
-    <meshStandardMaterial color="#62794b" roughness={0.88} />
-  </mesh>
+function Stem({ internodes, lean }: { internodes: number[]; lean: number }) {
+  const totalHeight = internodes.reduce((sum, length) => sum + length, 0)
+  let accumulated = 0
+  return <group>
+    {internodes.map((length, index) => {
+      const start = accumulated
+      accumulated += length
+      if (length <= 0.0005) return null
+      const midpoint = (start + length * 0.5) / Math.max(totalHeight, 0.001)
+      const end = accumulated / Math.max(totalHeight, 0.001)
+      const startX = lean * 0.008 * Math.pow(start / Math.max(totalHeight, 0.001), 1.55)
+      const endX = lean * 0.008 * Math.pow(end, 1.55)
+      const radiusBottom = 0.032 * (1 - midpoint * 0.48)
+      const radiusTop = radiusBottom * (1 - 0.035 - index * 0.0008)
+      const tilt = -Math.atan2(endX - startX, length)
+      return <mesh key={index} position={[(startX + endX) * 0.5, start + length * 0.5, 0]} rotation={[0, 0, tilt]} castShadow receiveShadow>
+        <cylinderGeometry args={[radiusTop, radiusBottom, length + 0.003, 12, 1]} />
+        <meshStandardMaterial color="#62794b" roughness={0.88} />
+      </mesh>
+    })}
+  </group>
 }
 
 function StemNodes({ heights, visibility }: { heights: number[]; visibility: number[] }) {
@@ -328,7 +344,7 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
     <group position={[0, -0.9, 0]}>
       <group scale={[1.28, 1.28, 1.28]}>
         <RootSystem roots={organs.roots} />
-        {organs.stem === null ? <Seed /> : <><Stem height={organs.stem.height} lean={organs.stem.lean} /><StemNodes heights={organs.stem.nodeHeights} visibility={organs.stem.nodeVisibility} /></>}
+        {organs.stem === null ? <Seed /> : <><Stem internodes={organs.stem.internodes} lean={organs.stem.lean} /><StemNodes heights={organs.stem.nodeHeights} visibility={organs.stem.nodeVisibility} /></>}
         {plant.emergence >= 0.04 && (
           <group ref={windRef}>
             <Cotyledons organs={organs.cotyledons} height={height} />

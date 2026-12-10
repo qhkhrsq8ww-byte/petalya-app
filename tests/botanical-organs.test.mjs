@@ -217,6 +217,8 @@ test("leaf nodes align to a deterministic stem node sequence and expose petiole 
   assert.ok(mature.stem?.nodeVisibility.every((visibility) => visibility > 0.99))
   assert.ok(mature.leaves.every((leaf) => leaf.petioleLength > 0))
   assert.ok(mature.leaves.every((leaf) => leaf.heightRatio > 0 && leaf.heightRatio < 1))
+  assert.ok(mature.leaves.at(-1).heightRatio < 1, "terminal leaf must remain below the flower head")
+  assert.ok(mature.leaves.every((leaf, index) => leaf.heightRatio < mature.stem.nodeHeights[index] / mature.stem.height))
   assert.deepEqual(mature.stem?.nodeHeights, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 45 })).stem?.nodeHeights)
   assert.deepEqual(mature.stem?.nodeVisibility, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 45 })).stem?.nodeVisibility)
 })

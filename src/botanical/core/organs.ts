@@ -107,7 +107,8 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
       + Math.sin(index * 1.71) * morphology.phyllotaxis.phaseJitterRadians
     return {
       id: index, node, angle,
-      heightRatio: (nodeHeights[Math.min(node - 1, nodeHeights.length - 1)] ?? 0) / Math.max(internodeTotal, 0.001),
+      // Attach the leaf just below its node collar; the terminal flower remains above the final leaf.
+      heightRatio: Math.max(0, (nodeHeights[Math.min(node - 1, nodeHeights.length - 1)] - internodes[Math.min(node - 1, internodes.length - 1)] * 0.22) / Math.max(internodeTotal, 0.001)),
       length,
       petioleLength: length * (0.19 + unfold * 0.07),
       widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1) * (0.92 + growth.response.leafVigor * 0.08),
