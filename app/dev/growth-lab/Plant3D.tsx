@@ -4,7 +4,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { evaluateGrowth, hashSeed } from '@/src/botanical/core/growth'
-import { describePlantOrgans, type LeafOrgan } from '@/src/botanical/core/organs'
+import { describePlantOrgans, type CotyledonOrgan, type LeafOrgan } from '@/src/botanical/core/organs'
 import type { PlantEnvironment } from '@/src/botanical/core/environment'
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
@@ -93,6 +93,23 @@ function Stem({ height, lean }: { height: number; lean: number }) {
   return <mesh geometry={geometry} castShadow receiveShadow>
     <meshStandardMaterial color="#62794b" roughness={0.88} />
   </mesh>
+}
+
+function Cotyledons({ organs, height }: { organs: CotyledonOrgan[]; height: number }) {
+  const geometry = useMemo(() => {
+    const shape = new THREE.Shape()
+    shape.absellipse(0, 0.5, 0.17, 0.48, 0, Math.PI * 2, false, 0)
+    const result = new THREE.ShapeGeometry(shape, 24)
+    result.computeVertexNormals()
+    return result
+  }, [])
+  return <group>
+    {organs.map((organ) => <group key={organ.id} position={[0, height * 0.13, 0]} rotation={[0, organ.angle, -Math.PI / 2]} scale={[organ.length * organ.visibility, organ.length * organ.widthRatio * organ.visibility, organ.length * organ.visibility]}>
+      <mesh geometry={geometry} castShadow receiveShadow>
+        <meshPhysicalMaterial color={new THREE.Color('#91a968').lerp(new THREE.Color('#aa9668'), organ.senescence * 0.72)} roughness={0.82} side={THREE.DoubleSide} />
+      </mesh>
+    </group>)}
+  </group>
 }
 
 function Leaves({ organs, height }: { organs: LeafOrgan[]; height: number }) {
@@ -208,9 +225,9 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
   })
 
   return <group position={[0, -0.9, 0]}>
-    {organs.stem === null ? <Seed /> : <Stem height={organs.stem.height} lean={organs.stem.lean} />}
+    <group scale={[1.28, 1.28, 1.28]}>\n      {organs.stem === null ? <Seed /> : <Stem height={organs.stem.height} lean={organs.stem.lean} />}
     {plant.emergence >= 0.04 && <group ref={windRef}>
-      <Leaves organs={organs.leaves} height={height} />
+      <Cotyledons organs={organs.cotyledons} height={height} />\n      <Leaves organs={organs.leaves} height={height} />
       {organs.flower && <group position={[(organs.stem?.lean ?? plant.variation.stemLean) * 0.026, height, 0]}>
         {organs.flower.openness < 0.035
           ? <mesh scale={[0.12 + organs.flower.budScale * 0.04, 0.15 + organs.flower.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>
