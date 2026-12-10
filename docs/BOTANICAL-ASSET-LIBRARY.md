@@ -173,3 +173,22 @@ This section adds procedural generators and stage-based crop packs to the initia
 7. **metaverse-vegetation** — optional 30-minute sprite experiment only if package API is straightforward.
 
 The first technical spike should be a small comparison harness, not a full asset download dump: one deterministic flower generator, one stage-based crop pack, one static sunflower GLB, one foliage atlas, one HDRI. Record load time, mesh/material counts, triangles, draw calls, seed reproducibility, and whether parts can be controlled independently.
+
+
+## 10. New sunflower asset candidates — direct shortlist review
+
+The current research pass surfaced three additional concrete candidates. They remain unapproved until the actual files are downloaded, inspected in Blender/Three.js, and matched to the source license.
+
+| ID | Asset | Source-declared facts | Test decision |
+|---|---|---|---|
+| SUN-005 | [Tevy Sunflower v1](https://tevy.dev/models/sunflower) | CC0 1.0; GLB LOD0 1,880 tris / 1.1 MB; LOD1 296 tris / 273 KB; LOD2 42 tris / 93 KB; page describes a spiralled disc, golden ray florets, rough leaves and wind sway/flutter data. Fixed v1 URL: `https://tevy.dev/models/sunflower/v1/lod0.glb`. | Top priority for static whole-plant visual baseline and lightweight runtime benchmark. Check actual mesh names, material alpha/transmission, and whether wind data is exposed as vertex attributes or only described for a shader. |
+| SUN-006 | [Grab3D Sunflower Crop Stages](https://grab3d.com/models/nature/sunflower-crop-stages/) | CC0 1.0; GLB 1.3 MB / 18,439 tris / 1K textures; four growth stages from cotyledons to full bloom; formats include GLB, FBX, BLEND, USDZ and OBJ. | Top priority for validating stage-state mapping, multi-object visibility and stage transitions. Four static stage meshes do not prove continuous organ growth or an animated rig. |
+| SUN-007 | [Innerscene Sunflower with Stem](https://www.innerscene.com/tools/library/3d-parts/sunflower-with-stem-46c9787a) | Page describes an original CC0 model, GLB 8.1 MB with materials and real-world scale dimensions. | Secondary visual comparison only; larger file and no evidence of independently animated organs. |
+
+**Updated asset validation order**
+1. SUN-005 Tevy: lowest-cost static baseline, compare against current procedural model.
+2. SUN-006 Grab3D crop stages: use as a visual target at seedling / vegetative / bud / bloom; test whether parts can be extracted and aligned.
+3. SUN-001 / SUN-002 existing Grab3D standalone model and SUN-007 Innerscene: secondary visual/material comparisons.
+4. Keep the procedural engine as the canonical state source. Imported meshes may become render adapters or reference geometry, but should not define lifecycle rules.
+
+No model binary has been committed to `public/botanical` or `assets-src/botanical` in this pass; the source pages and declared licenses are recorded, not treated as a completed file audit.
