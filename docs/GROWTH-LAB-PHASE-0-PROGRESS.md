@@ -197,3 +197,12 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - Inspected all five images. The day-0 state now shows a planted seed rather than a bare stem; the flower-head vertical spike is gone and the bloom silhouette is readable.
 - The screenshot exposed a second organ-layering issue: the green receptacle sphere overlapped the brown disc, leaving only a narrow brown rim. Raised the receptacle disk and instanced florets to the top surface and made the receptacle darken with senescence.
 - The next CI run must regenerate and inspect the screenshots again; the current v2 artifact predates this last disc-depth correction.
+
+
+### Third browser inspection — current acceptance pass
+- Latest geometry correction passed full CI on run `48492183840`: install, TypeScript, tests, production build, Chromium installation, production route response, five screenshots and artifact upload all succeeded.
+- Artifact `growth-lab-browser-renders` (`16375795580`) was downloaded and all five PNGs were inspected.
+- The flower center now reads as a brown seed disc rather than a green receptacle with a narrow brown rim; the day-80 center darkens toward mature seed-head color.
+- The day-0 seed and day-12 seedling, day-35 bud, day-60 bloom and day-80 mature head all render in Chromium at the intended day values.
+- This is a passing functional/browser baseline for the Growth Lab prototype, not final art acceptance. The plant is still simplified procedural geometry; fine botanical morphology, realistic leaf translucency, true ray-floret curvature, mature seed-head detail and seed-to-seed visual richness remain future refinement.
+- CI workflow: `48492183840`; browser render artifact: `16375795580`.
