@@ -95,6 +95,15 @@ function Stem({ height, lean }: { height: number; lean: number }) {
   </mesh>
 }
 
+function StemNodes({ heights, height }: { heights: number[]; height: number }) {
+  return <group>
+    {heights.map((ratio, index) => <mesh key={index} position={[0, height * ratio, 0]} scale={[0.037, 0.026, 0.037]} castShadow>
+      <sphereGeometry args={[1, 10, 8]} />
+      <meshStandardMaterial color="#708653" roughness={0.9} />
+    </mesh>)}
+  </group>
+}
+
 function Cotyledons({ organs, height }: { organs: CotyledonOrgan[]; height: number }) {
   const geometry = useMemo(() => {
     const shape = new THREE.Shape()
@@ -122,6 +131,10 @@ function Leaves({ organs, height }: { organs: LeafOrgan[]; height: number }) {
 
   return <group>
     {leaves.map((leaf) => <group key={leaf.key} position={[0, leaf.y, 0]} rotation={[0, leaf.angle, -Math.PI / 2 + leaf.droop]} scale={[leaf.length * leaf.visibility, leaf.length * leaf.widthRatio * leaf.visibility, leaf.length * leaf.visibility]}>
+      <mesh position={[0, 0.095, 0]} castShadow>
+        <cylinderGeometry args={[0.009, 0.014, 0.19, 7]} />
+        <meshStandardMaterial color="#62794b" roughness={0.9} />
+      </mesh>
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshPhysicalMaterial color={new THREE.Color('#718957').lerp(new THREE.Color('#9a8054'), leaf.senescence * 0.72)} roughness={0.78 + leaf.senescence * 0.16} side={THREE.DoubleSide} transmission={0.16 * (1 - leaf.senescence)} thickness={0.08} ior={1.36} attenuationColor="#9dbb72" attenuationDistance={0.35} sheen={0.2} sheenRoughness={0.9} />
       </mesh>
@@ -227,7 +240,7 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
   return (
     <group position={[0, -0.9, 0]}>
       <group scale={[1.28, 1.28, 1.28]}>
-        {organs.stem === null ? <Seed /> : <Stem height={organs.stem.height} lean={organs.stem.lean} />}
+        {organs.stem === null ? <Seed /> : <><Stem height={organs.stem.height} lean={organs.stem.lean} /><StemNodes heights={organs.stem.nodeHeights} height={organs.stem.height} /></>}
         {plant.emergence >= 0.04 && (
           <group ref={windRef}>
             <Cotyledons organs={organs.cotyledons} height={height} />
