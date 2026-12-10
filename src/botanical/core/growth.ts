@@ -81,7 +81,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const emergence = smoothstep((biologicalAge - 1) / 4)
   const vegetative = smoothstep((biologicalAge - 3) / 38)
   const bud = smoothstep((biologicalAge - 29) / 27)
-  const waterStress = 1 - water
+  const waterStress = Math.max(0, (0.5 - water) * 2)
   const thermalStress = Math.max(0, Math.abs(temperature - 0.5) - 0.32) * 1.8
   const stress = clamp01(waterStress * 0.55 + thermalStress * 0.45)
   const bloom = smoothstep((biologicalAge - 54) / 12) * (1 - smoothstep((biologicalAge - (77 - stress * 5)) / 5))
