@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { evaluateGrowth, LAB_LIFECYCLE_DAYS } from '@/src/botanical/core/growth'
 
@@ -17,6 +17,12 @@ const stageNames = {
 export default function GrowthLab() {
   const [day, setDay] = useState(0)
   const [seed, setSeed] = useState('petalya-sunflower-01')
+  useEffect(() => {
+    const requestedDay = Number(new URLSearchParams(window.location.search).get('day'))
+    if (Number.isFinite(requestedDay) && window.location.search.includes('day=')) {
+      setDay(Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, Math.floor(requestedDay))))
+    }
+  }, [])
   const plant = useMemo(() => evaluateGrowth({ ageDays: day, seed }), [day, seed])
   return (
     <main className="min-h-screen bg-[#eee7d9] px-5 py-8 text-[#3a3428] md:px-10">
