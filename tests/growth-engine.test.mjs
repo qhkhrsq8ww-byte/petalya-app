@@ -42,10 +42,11 @@ test("all lifecycle boundaries map to the intended lab stage", () => {
 test("growth parameters remain finite and bounded across the whole lab timeline", () => {
   for (let day = 0; day <= 80; day += 1) {
     const state = evaluateGrowth({ seed: "timeline-check", ageDays: day })
-    for (const value of [state.stemHeight, state.leafUnfold, state.budScale, state.flowerOpen, state.variation.stemLean, state.variation.leafSpread, state.variation.bloomScale, state.senescence]) {
+    for (const value of [state.stemHeight, state.emergence, state.leafUnfold, state.budScale, state.flowerOpen, state.variation.stemLean, state.variation.leafSpread, state.variation.bloomScale, state.senescence]) {
       assert.ok(Number.isFinite(value), `non-finite parameter on day ${day}`)
     }
     assert.ok(state.stemHeight >= 0)
+    assert.ok(state.emergence >= 0 && state.emergence <= 1)
     assert.ok(state.leafUnfold >= 0 && state.leafUnfold <= 1)
     assert.ok(state.budScale >= 0 && state.budScale <= 1)
     assert.ok(state.flowerOpen >= 0 && state.flowerOpen <= 1)
@@ -76,4 +77,16 @@ test("vegetative growth is monotonic and flowering opens progressively", () => {
   assert.ok(states[56].flowerOpen < states[60].flowerOpen)
   assert.ok(states[60].flowerOpen < states[75].flowerOpen)
   assert.equal(states[75].flowerOpen, 1)
+})
+
+
+test("seed emergence starts from zero and reaches a visible sprout deterministically", () => {
+  const states = Array.from({ length: 9 }, (_, ageDays) => evaluateGrowth({ seed: "emergence", ageDays }))
+  assert.equal(states[0].emergence, 0)
+  assert.equal(states[1].emergence, 0)
+  assert.equal(states[5].emergence, 1)
+  for (let day = 1; day < states.length; day += 1) {
+    assert.ok(states[day].emergence >= states[day - 1].emergence)
+    assert.ok(states[day].stemHeight >= states[day - 1].stemHeight)
+  }
 })
