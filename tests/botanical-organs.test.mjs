@@ -195,3 +195,15 @@ test("cotyledons emerge as a pair, unfold, then senesce as true leaves take over
   assert.ok(mature.cotyledons[0].visibility > opening.cotyledons[0].visibility)
   assert.ok(fading.cotyledons.every((cotyledon) => cotyledon.visibility < mature.cotyledons[0].visibility))
 })
+
+
+test("leaf nodes align to a deterministic stem node sequence and expose petiole growth", () => {
+  const early = describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 12 }))
+  const mature = describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 45 }))
+  assert.ok(early.stem)
+  assert.equal(early.stem.nodeHeights.length, 12)
+  assert.equal(mature.stem?.nodeHeights.length, 12)
+  assert.ok(mature.leaves.every((leaf) => leaf.petioleLength > 0))
+  assert.ok(mature.leaves.every((leaf) => leaf.heightRatio > 0 && leaf.heightRatio < 1))
+  assert.deepEqual(mature.stem?.nodeHeights, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 45 })).stem?.nodeHeights)
+})
