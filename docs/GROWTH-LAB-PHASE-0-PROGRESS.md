@@ -206,3 +206,13 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - The day-0 seed and day-12 seedling, day-35 bud, day-60 bloom and day-80 mature head all render in Chromium at the intended day values.
 - This is a passing functional/browser baseline for the Growth Lab prototype, not final art acceptance. The plant is still simplified procedural geometry; fine botanical morphology, realistic leaf translucency, true ray-floret curvature, mature seed-head detail and seed-to-seed visual richness remain future refinement.
 - CI workflow: `48492183840`; browser render artifact: `16375795580`.
+
+
+
+### Tevy binary audit completed
+- Pinned Tevy Sunflower v1 LOD0 was downloaded and parsed in CI. The file is 1,102,516 bytes; SHA-256 `e820b5dd445f4e3a5dde404d0611ed212a0320eae26521f3ae3d6908d9f52d98`.
+- Actual structure: one node / one mesh named `single`, two primitives, two materials and four embedded KTX2 images. Required GLB extensions are Meshopt compression, mesh quantization and KTX2.
+- Custom vertex attribute `_WIND` is present. Foliage uses alpha-mask material. The model is a merged static whole plant, not an organ-rigged growth asset; stem, leaves and flower parts cannot be independently controlled by node visibility.
+- Decision: retain as a lightweight appearance/material/wind benchmark only. Do not make it the canonical plant or replace the procedural lifecycle engine.
+- Audit artifact: run `48493369523`, artifact `16375811444`. Browser acceptance and the asset download/GLB parse step all succeeded.
+- Added a Tevy benchmark renderer in Growth Lab using MeshoptDecoder + KTX2Loader, with a dedicated browser screenshot route. This final renderer change has a new CI run pending; do not claim the Tevy browser render is visually accepted until its screenshot artifact is inspected.
