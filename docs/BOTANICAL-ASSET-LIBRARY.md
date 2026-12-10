@@ -192,3 +192,21 @@ The current research pass surfaced three additional concrete candidates. They re
 4. Keep the procedural engine as the canonical state source. Imported meshes may become render adapters or reference geometry, but should not define lifecycle rules.
 
 No model binary has been committed to `public/botanical` or `assets-src/botanical` in this pass; the source pages and declared licenses are recorded, not treated as a completed file audit.
+
+
+## 11. Additional asset leads — realistic benchmark vs procedural growth
+
+A second search pass found two more useful references and one candidate worth monitoring:
+
+| ID | Asset | Source-declared facts | Decision |
+|---|---|---|---|
+| SUN-008 | [Mint Yellow Sunflower](https://mint.gg/free-3d-models/yellow-sunflower) | CC0 1.0; GLB 1.9 MB; 19,212 tris; 4 textures; source page says one mesh / one material and describes it as realistic. | Useful as a higher-detail static visual/material benchmark, but one merged mesh and one material likely limit organ-level control. Inspect before adoption. |
+| GEN-007 | [FoliMesh Sunflower](https://folimesh.com/catalog/crops/sunflower) | Page describes seed-based plant variations, age control, GLB LOD0–LOD3, alpha-cut foliage cards, wind weights in vertex colors, and a root pivot. Preview is free; new accounts receive limited free downloads; paid downloads include a commercial license. | Most interesting lead for an engine benchmark because seed + age + wind weights map closely to our requirements. Not a free-commercial/CC0 choice; inspect pricing, license terms, and exported data before any use. |
+| REF-001 | [ModelsXi Sunflowers](https://modelsxi.com/sunflowers) | A 3D scan of Van Gogh's 1887 still-life painting, scanned by The Met; CC0 according to the listing. | Exclude from plant-growth asset candidates: this is an artwork scan, not a separable living sunflower plant. It may be useful only as an art/lighting reference. |
+
+### Revised benchmark plan
+- **Canonical engine**: keep our own deterministic `evaluateGrowth(seed, ageDays)` state; never delegate canonical lifecycle to a third-party model generator.
+- **Static appearance**: compare Tevy, Mint Yellow Sunflower and Innerscene in the same camera, scale and lighting.
+- **Growth transitions**: compare our daily state reconstruction against Grab3D's four stage meshes and Quaternius' five-stage crops.
+- **Seed/age deformation**: if budget/license allows, inspect FoliMesh as a benchmark for age-dependent shape and wind-weight implementation.
+- **Decision gate**: no imported model becomes the production sunflower until we have actual GLB inspection, per-organ controllability results, texture/material review, license evidence and screenshot comparison.
