@@ -95,9 +95,9 @@ function Stem({ height, lean }: { height: number; lean: number }) {
   </mesh>
 }
 
-function StemNodes({ heights, height }: { heights: number[]; height: number }) {
+function StemNodes({ heights, visibility, height }: { heights: number[]; visibility: number[]; height: number }) {
   return <group>
-    {heights.map((ratio, index) => <mesh key={index} position={[0, height * ratio, 0]} scale={[0.037, 0.026, 0.037]} castShadow>
+    {heights.map((ratio, index) => <mesh key={index} position={[0, height * ratio, 0]} scale={[0.037 * visibility[index], 0.026 * visibility[index], 0.037 * visibility[index]]} castShadow>
       <sphereGeometry args={[1, 10, 8]} />
       <meshStandardMaterial color="#708653" roughness={0.9} />
     </mesh>)}
@@ -240,7 +240,7 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
   return (
     <group position={[0, -0.9, 0]}>
       <group scale={[1.28, 1.28, 1.28]}>
-        {organs.stem === null ? <Seed /> : <><Stem height={organs.stem.height} lean={organs.stem.lean} /><StemNodes heights={organs.stem.nodeHeights} height={organs.stem.height} /></>}
+        {organs.stem === null ? <Seed /> : <><Stem height={organs.stem.height} lean={organs.stem.lean} /><StemNodes heights={organs.stem.nodeHeights} visibility={organs.stem.nodeVisibility} height={organs.stem.height} /></>}
         {plant.emergence >= 0.04 && (
           <group ref={windRef}>
             <Cotyledons organs={organs.cotyledons} height={height} />
