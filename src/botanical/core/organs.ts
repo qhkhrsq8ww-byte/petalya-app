@@ -75,8 +75,10 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     scale: growth.variation.bloomScale * growth.response.bloomPotential,
     senescence: growth.senescence,
     heightRatio: 1,
-    rayFloretCount: morphology.capitulum.rayFlorets,
+    rayFloretCount: Math.max(1, Math.round(morphology.capitulum.rayFlorets * (0.85 + growth.response.bloomPotential * 0.15) * (1 - growth.response.stress * 0.12))),
     rayFloretScale: growth.variation.rayFloretScale,
+    colorHue: 43 + growth.variation.flowerHue + (growth.environment.light - 0.5) * 5,
+    colorSaturation: Math.max(0.45, Math.min(1, 0.82 + growth.environment.light * 0.18 - growth.response.stress * 0.12)),
     discFloretCount: morphology.capitulum.discFlorets,
   }
   return { stem, leaves, flower }
