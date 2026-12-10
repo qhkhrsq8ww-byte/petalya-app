@@ -69,6 +69,10 @@ export default function GrowthLab() {
   )
 }
 
-function RhythmSlider({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {\n  return <label className="block text-xs text-[#82745e]"><span className="mb-1 flex justify-between"><span>{label}</span><span className="font-mono">{value.toFixed(2)}</span></span><input type="range" min="0" max="1" step="0.01" value={value} onChange={(event) => onChange(Number(event.target.value))} className="w-full accent-[#7d865f]"/></label>\n}\n\nfunction Metric({ label, value }: { label: string; value: string }) {
+function RhythmSlider({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+  return <label className="block text-xs text-[#82745e]"><span className="mb-1 flex justify-between"><span>{label}</span><span className="font-mono">{value.toFixed(2)}</span></span><input type="range" min="0" max="1" step="0.01" value={value} onChange={(event) => onChange(Number(event.target.value))} className="w-full accent-[#7d865f]"/></label>
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
   return <div className="flex items-center justify-between"><span className="text-[#82745e]">{label}</span><span className="font-mono tabular-nums">{value}</span></div>
 }
