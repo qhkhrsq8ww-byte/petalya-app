@@ -48,8 +48,8 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
   const leaves = stem ? Array.from({ length: morphology.leaf.count }, (_, index) => {
     const node = index + 1
     const emergenceDay = morphology.leaf.firstNodeAge + index * morphology.leaf.nodeIntervalDays
-    const visibility = smoothstep((growth.ageDays - emergenceDay) / morphology.leaf.unfoldDays)
-    const unfold = smoothstep((growth.ageDays - emergenceDay - 0.7) / morphology.leaf.unfoldDays)
+    const visibility = smoothstep((growth.biologicalAgeDays - emergenceDay) / morphology.leaf.unfoldDays)
+    const unfold = smoothstep((growth.biologicalAgeDays - emergenceDay - 0.7) / morphology.leaf.unfoldDays)
     const nodeRatio = node / morphology.leaf.count
     const sizeEnvelope = 0.68 + Math.sin(nodeRatio * Math.PI) * 0.32
     const length = (morphology.leaf.minLength + (morphology.leaf.maxLength - morphology.leaf.minLength) * sizeEnvelope)
@@ -67,7 +67,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     }
   }).filter((leaf) => leaf.visibility > 0.001) : []
 
-  const budVisibility = smoothstep((growth.ageDays - morphology.capitulum.initiationDay) / 7)
+  const budVisibility = smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 7)
   const flower = budVisibility <= 0.001 ? null : {
     visibility: budVisibility,
     budScale: growth.budScale,
