@@ -9,6 +9,7 @@ export interface GrowthState {
   ageDays: number
   stage: LabStage
   stemHeight: number
+  emergence: number
   leafCount: number
   leafUnfold: number
   budScale: number
@@ -62,6 +63,7 @@ function stageAt(day: number): LabStage {
 export function evaluateGrowth(input: GrowthInput): GrowthState {
   const requestedAge = Number.isFinite(input.ageDays) ? Math.floor(input.ageDays) : 0
   const ageDays = Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, requestedAge))
+  const emergence = smoothstep((ageDays - 1) / 4)
   const vegetative = smoothstep((ageDays - 3) / 38)
   const bud = smoothstep((ageDays - 29) / 27)
   const bloom = smoothstep((ageDays - 54) / 12) * (1 - smoothstep((ageDays - 77) / 5))
@@ -71,12 +73,13 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     leafSpread: range(input.seed, "leaf-spread", 0.82, 1.18),
     bloomScale: range(input.seed, "bloom-scale", 0.9, 1.1),
   }
-  const values = [ageDays, vegetative, bud, bloom, fading, variation.stemLean, variation.leafSpread, variation.bloomScale]
+  const values = [ageDays, emergence, vegetative, bud, bloom, fading, variation.stemLean, variation.leafSpread, variation.bloomScale]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
     ageDays,
     stage: stageAt(ageDays),
-    stemHeight: 0.12 + vegetative * 0.78,
+    stemHeight: (0.12 + vegetative * 0.78) * emergence,
+    emergence,
     leafCount: ageDays < 9 ? 0 : Math.min(12, 2 + Math.floor(vegetative * 10)),
     leafUnfold: vegetative,
     budScale: bud,
