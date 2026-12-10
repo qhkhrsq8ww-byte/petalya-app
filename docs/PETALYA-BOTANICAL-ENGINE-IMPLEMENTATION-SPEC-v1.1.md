@@ -788,3 +788,20 @@ The prototype now separates a species profile from the renderer:
 Regression coverage includes fractional-age preservation, continuous leaf emergence, golden-angle leaf divergence, internode topology, floret counts, per-seed phenotype stability and finite organ parameters across representative ages.
 
 **Calibration caveat:** the sunflower profile is a species-specific engineering scaffold, not a peer-reviewed botanical parameter set. Exact node timing, leaf dimensions, head diameter and floret counts must be calibrated against selected botanical references and the target cultivar. Internode descriptors are now exposed by the core but the current renderer still uses a continuous tapered stem mesh; per-internode geometry is a next implementation step.
+
+
+---
+
+## Phase 0C+ — Rhythm-to-environment response (experimental, not health inference)
+
+A new optional environment input may modulate the sunflower's morphology and phenology:
+- light-like cue: low values create bounded shade stretch; higher values support bloom potential and leaf spread;
+- water-like cue: affects leaf turgor/droop and bounded stress/flower longevity;
+- temperature-like cue: gently shifts biological pace and stress window.
+
+The human-rhythm adapter is deliberately metaphorical and opt-in:
+- movement regularity -> light-like cue;
+- cardiovascular trend stability -> water-like care-rhythm cue (never interpreted as hydration);
+- sleep sufficiency/regularity -> temperature/rest-rhythm cue.
+
+The adapter accepts only normalized 0..1 summaries. It must not ingest raw heart-rate values, diagnose health, infer actual soil moisture, or punish missing data. Missing values default to neutral 0.5. Environment is optional; omitting it preserves a neutral baseline. All responses are bounded and deterministic for replay. This mapping is an interaction metaphor requiring product validation, not a biological claim.
