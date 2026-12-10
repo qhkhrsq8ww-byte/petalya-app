@@ -299,3 +299,19 @@ The production Chromium artifact for run `48508767255` was inspected after the c
 5. **Calibration:** compare 8 art keyframes and 4 Grab3D silhouettes; add fractional-day snapshots between each checkpoint.
 
 The first code increment adds deterministic root-system and cotyledon descriptors, renders the cotyledon pair, and increases specimen scale in the isolated Growth Lab. Roots are represented in the renderer-neutral model first; a dedicated soil cutaway/debug view is a later visual task so roots are not misleadingly drawn above ground.
+
+
+## 15. Visible stem nodes and petiole architecture (2026-12-10)
+
+The next organ-system increment turns the previously calculated internode/node pattern into visible architecture inside the isolated Growth Lab:
+
+- The renderer-neutral stem descriptor now includes deterministic node attachment heights.
+- Leaf organs expose a petiole-length parameter that develops with lamina unfolding.
+- The 3D renderer adds subtle stem node collars at the leaf attachment levels and a narrow petiole segment before each leaf blade.
+- Existing 137.5-degree phyllotaxis and node timing remain the source of leaf placement; the new geometry does not change organ counts or lifecycle stage order.
+
+The Quaternius Ultimate Crops Pack is confirmed by its official page as a CC0 pack of 100+ crops in five growth stages (FBX/OBJ/Blend). Its official summary does not establish that it contains a sunflower, so inspect the actual download manifest before assigning it a sunflower benchmark role. Source: https://quaternius.com/packs/ultimatecrops.html.
+
+The additional CC0 plant-biology models for seed germination and root anatomy are anatomical teaching references, not sunflower growth rigs. They should inform shape/structure, not be imported as runtime plant meshes.
+
+Validation target for this increment: ensure node attachment arrays remain deterministic and bounded, petioles exist only on emerged true leaves, and the production Growth Lab render remains stable.
