@@ -157,9 +157,9 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 ## Progress update — 2026-12-10 (asset shortlist + senescence + CI diagnosis)
 
 ### Asset research
-- Added SUN-005 Tevy Sunflower v1: source page declares CC0 1.0, 1,880 tris / 1.1 MB at LOD0, plus 296-tri and 42-tri LODs; it describes a spiralled disc and wind sway/flutter data. Fixed v1 GLB URL is recorded in `docs/BOTANICAL-ASSET-LIBRARY.md`.
-- Added SUN-006 Grab3D Sunflower Crop Stages: source page declares CC0 1.0, 18,439 tris / 1.3 MB, four stages from cotyledons to bloom. Useful as a stage-transition benchmark, not evidence of continuous growth.
-- Added SUN-007 Innerscene Sunflower with Stem: source page declares CC0, GLB 8.1 MB with materials; secondary static visual benchmark.
+- Added SUN-001 Tevy Sunflower v1: source page declares CC0 1.0, 1,880 tris / 1.1 MB at LOD0, plus 296-tri and 42-tri LODs; it describes a spiralled disc and wind sway/flutter data. Fixed v1 GLB URL is recorded in `docs/BOTANICAL-ASSET-LIBRARY.md`.
+- Added SUN-003 Grab3D Sunflower Crop Stages: source page declares CC0 1.0, 18,439 tris / 1.3 MB, four stages from cotyledons to bloom. Useful as a stage-transition benchmark, not evidence of continuous growth.
+- Added SUN-005 Innerscene Sunflower with Stem: source page declares CC0, GLB 8.1 MB with materials; secondary static visual benchmark.
 - No binary has yet been downloaded, inspected, hashed, or imported. License claims remain source-page claims until the exact files and their provenance are audited.
 
 ### Growth Engine validation refinement
