@@ -61,8 +61,8 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
       id: index, node, angle,
       heightRatio: 0.08 + nodeRatio * 0.78,
       length,
-      widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1),
-      droop: morphology.leaf.matureDroop + nodeRatio * 0.18 + growth.senescence * (0.22 + nodeRatio * 0.18),
+      widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1) * growth.response.turgor,
+      droop: morphology.leaf.matureDroop + nodeRatio * 0.18 + (1 - growth.response.turgor) * 0.28 + growth.senescence * (0.22 + nodeRatio * 0.18),
       visibility, unfold, senescence: growth.senescence,
     }
   }).filter((leaf) => leaf.visibility > 0.001) : []
@@ -72,7 +72,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     visibility: budVisibility,
     budScale: growth.budScale,
     openness: growth.flowerOpen,
-    scale: growth.variation.bloomScale,
+    scale: growth.variation.bloomScale * growth.response.bloomPotential,
     senescence: growth.senescence,
     heightRatio: 1,
     rayFloretCount: morphology.capitulum.rayFlorets,
