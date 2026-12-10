@@ -1,6 +1,7 @@
 export type LabStage = "germination" | "seedling" | "budding" | "blooming" | "fading"
 
 import { NEUTRAL_PLANT_ENVIRONMENT, type PlantEnvironment } from "./environment.ts"
+import type { PlantPosture } from "../../../lib/product-contract.ts"
 
 export interface GrowthInput {
   seed: string
@@ -19,7 +20,8 @@ export interface GrowthState {
   flowerOpen: number
   senescence: number
   environment: PlantEnvironment
-  response: { shadeStretch: number; turgor: number; bloomPotential: number; pace: number; stress: number }
+  posture: PlantPosture
+  response: { pace: number; rhythmScore: number }
   variation: { stemLean: number; leafSpread: number; bloomScale: number; phyllotaxisPhase: number; internodeScale: number; leafShape: number; rayFloretScale: number; flowerHue: number }
   stateHash: string
 }
@@ -75,20 +77,17 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const water = clamp01(environment.water)
   const temperature = clamp01(environment.temperature)
 
-  // Temperature-like rhythm changes pace gently; extreme values create bounded stress.
-  const pace = 0.92 + temperature * 0.16
+  // Rhythm summaries affect only the calendar-to-biological pace and posture.
+  const rhythmScore = clamp01(light * 0.4 + water * 0.35 + temperature * 0.25)
+  const pace = 0.94 + rhythmScore * 0.12
+  const posture: PlantPosture = rhythmScore >= 0.66 ? "flourishing" : rhythmScore <= 0.34 ? "resting" : "poised"
   const biologicalAge = Math.min(LAB_LIFECYCLE_DAYS, ageDays * pace)
   const emergence = smoothstep((biologicalAge - 1) / 4)
   const vegetative = smoothstep((biologicalAge - 3) / 38)
   const bud = smoothstep((biologicalAge - 29) / 27)
-  const waterStress = Math.max(0, (0.5 - water) * 2)
-  const thermalStress = Math.max(0, Math.abs(temperature - 0.5) - 0.32) * 1.8
-  const stress = clamp01(waterStress * 0.55 + thermalStress * 0.45)
-  const bloom = smoothstep((biologicalAge - 54) / 12) * (1 - smoothstep((biologicalAge - (77 - stress * 5)) / 5))
-  const fading = smoothstep((biologicalAge - (76 - stress * 7)) / 4)
-  const shadeStretch = (1 - light) * 0.22
-  const turgor = 0.78 + water * 0.22
-  const bloomPotential = 0.78 + light * 0.22
+
+  const bloom = smoothstep((biologicalAge - 54) / 12) * (1 - smoothstep((biologicalAge - 77) / 5))
+  const fading = smoothstep((biologicalAge - 76) / 4)
   const variation = {
     stemLean: range(input.seed, "stem-lean", -5, 5),
     leafSpread: range(input.seed, "leaf-spread", 0.82, 1.18),
@@ -99,12 +98,12 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     rayFloretScale: range(input.seed, "ray-floret-scale", 0.94, 1.06),
     flowerHue: range(input.seed, "flower-hue", -4.5, 4.5),
   }
-  const values = [ageDays, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, stress, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
+  const values = [ageDays, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
     ageDays,
     stage: stageAt(biologicalAge),
-    stemHeight: (0.12 + vegetative * 0.78 + shadeStretch * vegetative) * emergence,
+    stemHeight: (0.12 + vegetative * 0.78) * emergence,
     emergence,
     leafCount: biologicalAge < 9 ? 0 : Math.min(12, 2 + Math.floor(vegetative * 10)),
     leafUnfold: vegetative,
@@ -112,7 +111,8 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     flowerOpen: bloom,
     senescence: fading,
     environment: { light, water, temperature },
-    response: { shadeStretch, turgor, bloomPotential, pace, stress },
+    posture,
+    response: { pace, rhythmScore },
     variation,
     stateHash,
   }
