@@ -211,3 +211,18 @@ test("leaf nodes align to a deterministic stem node sequence and expose petiole 
   assert.deepEqual(mature.stem?.nodeHeights, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 45 })).stem?.nodeHeights)
   assert.deepEqual(mature.stem?.nodeVisibility, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 45 })).stem?.nodeVisibility)
 })
+
+
+test("sunflower inflorescence expands, sheds ray florets and matures its disc continuously", () => {
+  const bud = describePlantOrgans(evaluateGrowth({ seed: "head-maturity", ageDays: 42 })).flower
+  const open = describePlantOrgans(evaluateGrowth({ seed: "head-maturity", ageDays: 62 })).flower
+  const mature = describePlantOrgans(evaluateGrowth({ seed: "head-maturity", ageDays: 79 })).flower
+  assert.ok(bud && open && mature)
+  assert.ok(open.receptacleScale > bud.receptacleScale)
+  assert.ok(open.bractScale >= bud.bractScale)
+  assert.ok(mature.discMaturity > open.discMaturity)
+  assert.ok(mature.rayFloretAbscission >= open.rayFloretAbscission)
+  assert.ok(mature.headDroop >= open.headDroop)
+  assert.equal(mature.rayFloretCount, bud.rayFloretCount)
+  assert.equal(mature.discFloretCount, bud.discFloretCount)
+})
