@@ -127,10 +127,26 @@ function Leaves({ organs, height }: { organs: LeafOrgan[]; height: number }) {
     new THREE.LineCurve3(new THREE.Vector3(0, 0.02, 0.009), new THREE.Vector3(0, 0.96, 0.009)),
     12, 0.003, 5, false,
   ), [])
-  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, y: height * organ.heightRatio, length: organ.length, widthRatio: organ.widthRatio, petioleLength: organ.petioleLength, visibility: organ.visibility, droop: organ.droop, senescence: organ.senescence }))
+  const secondaryVeinGeometry = useMemo(() => {
+    const positions: number[] = []
+    for (let index = 1; index <= 5; index += 1) {
+      const y = index / 6
+      const halfWidth = 0.205 * Math.pow(Math.sin(Math.PI * y), 0.82) * 0.78
+      positions.push(0, y, 0.009, halfWidth, y + 0.075, 0.009)
+      positions.push(0, y, 0.009, -halfWidth, y + 0.075, 0.009)
+    }
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+    return geometry
+  }, [])
+  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, y: height * organ.heightRatio, length: organ.length, widthRatio: organ.widthRatio, petioleLength: organ.petioleLength, visibility: organ.visibility, unfold: organ.unfold, droop: organ.droop, senescence: organ.senescence }))
 
   return <group>
-    {leaves.map((leaf) => <group key={leaf.key} position={[0, leaf.y, 0]} rotation={[0, leaf.angle, -Math.PI / 2 + leaf.droop]} scale={[leaf.length * leaf.visibility, leaf.length * leaf.widthRatio * leaf.visibility, leaf.length * leaf.visibility]}>
+    {leaves.map((leaf) => {
+      const unfoldingWidth = 0.28 + leaf.unfold * 0.72
+      const unfoldingCurl = (1 - leaf.unfold) * 0.42
+      return <group key={leaf.key} position={[0, leaf.y, 0]} rotation={[unfoldingCurl, leaf.angle, -Math.PI / 2 + leaf.droop + unfoldingCurl * 0.35]} scale={[leaf.length * leaf.visibility, leaf.length * leaf.widthRatio * leaf.visibility * unfoldingWidth, leaf.length * leaf.visibility]}>
+
       <mesh position={[0, (leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001)) * 0.5, 0]} castShadow>
         <cylinderGeometry args={[0.009, 0.014, leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001), 7]} />
         <meshStandardMaterial color="#62794b" roughness={0.9} />
@@ -141,7 +157,11 @@ function Leaves({ organs, height }: { organs: LeafOrgan[]; height: number }) {
       <mesh geometry={veinGeometry} position={[0, leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001), 0]}>
         <meshStandardMaterial color="#b9c394" roughness={0.95} emissive="#8ea76b" emissiveIntensity={0.08} />
       </mesh>
-    </group>)}
+      <lineSegments geometry={secondaryVeinGeometry} position={[0, leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001), 0]}>
+        <lineBasicMaterial color="#a8ba82" transparent opacity={0.72 * leaf.unfold} />
+      </lineSegments>
+    </group>
+    })}
   </group>
 }
 
