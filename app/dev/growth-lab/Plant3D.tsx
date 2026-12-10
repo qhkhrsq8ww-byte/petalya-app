@@ -14,18 +14,16 @@ function makeLeafGeometry(): THREE.BufferGeometry {
   shape.moveTo(0, 0)
   for (let i = 1; i <= samples; i += 1) {
     const t = i / samples
-    const center = 0.5 * t
     const halfWidth = 0.205 * Math.pow(Math.sin(Math.PI * t), 0.82)
     const tooth = i < samples ? (i % 2 === 0 ? 0.012 : -0.006) : 0
-    shape.lineTo( center + halfWidth + tooth, t)
+    shape.lineTo(halfWidth + tooth, t)
   }
   shape.lineTo(0, 1)
   for (let i = samples - 1; i >= 1; i -= 1) {
     const t = i / samples
-    const center = 0.5 * t
     const halfWidth = 0.205 * Math.pow(Math.sin(Math.PI * t), 0.82)
     const tooth = i < samples ? (i % 2 === 0 ? 0.012 : -0.006) : 0
-    shape.lineTo(center - halfWidth - tooth, t)
+    shape.lineTo(-halfWidth - tooth, t)
   }
   shape.closePath()
   const geometry = new THREE.ShapeGeometry(shape, 32)
