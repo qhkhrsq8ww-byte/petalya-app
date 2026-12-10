@@ -56,3 +56,29 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - Automated typecheck / test / production build: not run in this environment.
 - 3D dependency install and lockfile generation: pending a package-manager execution environment.
 - External botanical asset downloads: not started; no unverified binaries committed.
+
+## Progress update — 2026-12-10 (Phase 0B)
+
+### Procedural 3D scene added
+
+- Added `three@^0.185.1` and `@react-three/fiber@^9.8.2` (stable R3F 9 line; React 19 compatible).
+- Added `@types/three@^0.185.4`, aligned to the Three.js 0.185 minor line.
+- Replaced the SVG diagnostic in the Growth Lab with a client-only R3F canvas.
+- The scene currently constructs a stem tube, parameterized leaves, a bud / radial petal head, soil disc, fixed camera, and basic studio lighting.
+- The same pure `evaluateGrowth(seed, day)` contract drives both the inspector and 3D scene.
+- Added `.github/workflows/growth-lab-ci.yml` for typecheck, tests, and production build.
+
+### Current limitations
+
+- The plant is still a procedural geometry placeholder, not a botanically validated sunflower asset. Leaf phyllotaxis, petal shape, head angle, stem taper, and growth proportions need reference-based correction.
+- R3F dependencies are declared, but no pnpm lockfile has yet been generated/committed.
+- The CI workflow file is committed; no workflow run is visible for its latest commit in the connected GitHub run lookup, so automated validation is not yet confirmed.
+- `@nbot/flowers` remains uninstalled. npm listing metadata confirms v1.2.0, MIT, and sunflower-related tags, but the package README/API and actual sunflower export are not yet inspected. Do not build an adapter against guessed APIs.
+
+### Next work queue
+
+1. Establish a committed pnpm lockfile and get CI green.
+2. Inspect the published `@nbot/flowers@1.2.0` package contents and run an isolated API/seed reproducibility spike.
+3. Replace approximate leaf and flower geometry using a botanically checked sunflower reference / licensed asset.
+4. Add screenshot or render snapshots for day 0, 12, 35, 60, and 80 and compare same-seed output.
+5. Add wind as a separate deterministic low-amplitude presentation layer; it must not mutate canonical growth state.
