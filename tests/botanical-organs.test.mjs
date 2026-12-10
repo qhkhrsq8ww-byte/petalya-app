@@ -84,6 +84,7 @@ test("environment changes only pace and posture, never direct organ phenotype", 
   assert.deepEqual(lowLight, repeat)
   assert.notEqual(lowLight.stateHash, neutral.stateHash)
   assert.notEqual(lowLight.response.pace, neutral.response.pace)
+  assert.notEqual(lowLight.biologicalAgeDays, neutral.biologicalAgeDays)
   assert.equal(lowLight.posture, "poised")
   const a = describePlantOrgans(lowLight)
   const b = describePlantOrgans(neutral)
