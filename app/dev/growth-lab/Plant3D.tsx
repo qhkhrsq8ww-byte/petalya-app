@@ -33,48 +33,6 @@ function makeLeafGeometry(): THREE.BufferGeometry {
   return geometry
 }
 
-function makeTaperedStem(height: number, lean: number): THREE.BufferGeometry {
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(lean * 0.008, height * 0.32, 0),
-    new THREE.Vector3(lean * 0.018, height * 0.7, 0),
-    new THREE.Vector3(lean * 0.026, height, 0),
-  ])
-  const segments = 48
-  const radialSegments = 12
-  const frames = curve.computeFrenetFrames(segments, false)
-  const positions: number[] = []
-  const normals: number[] = []
-  const uvs: number[] = []
-  const indices: number[] = []
-  for (let i = 0; i <= segments; i += 1) {
-    const t = i / segments
-    const center = curve.getPointAt(t)
-    const radius = 0.032 * (1 - t * 0.48)
-    for (let j = 0; j <= radialSegments; j += 1) {
-      const v = j / radialSegments
-      const angle = v * Math.PI * 2
-      const radial = frames.normals[i].clone().multiplyScalar(Math.cos(angle))
-        .add(frames.binormals[i].clone().multiplyScalar(Math.sin(angle)))
-      const point = center.clone().addScaledVector(radial, radius)
-      positions.push(point.x, point.y, point.z)
-      normals.push(radial.x, radial.y, radial.z)
-      uvs.push(v, t)
-      if (i < segments && j < radialSegments) {
-        const a = i * (radialSegments + 1) + j
-        const b = a + radialSegments + 1
-        indices.push(a, b, a + 1, b, b + 1, a + 1)
-      }
-    }
-  }
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
-  geometry.setIndex(indices)
-  return geometry
-}
-
 function Seed() {
   return <group position={[0, 0.025, 0]} rotation={[0.18, 0.2, 0.35]}>
     <mesh scale={[0.046, 0.024, 0.031]} castShadow>
