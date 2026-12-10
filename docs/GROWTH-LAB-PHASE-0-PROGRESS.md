@@ -121,3 +121,14 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - Added a small per-petal deterministic shape variation and a slightly inclined flower head to avoid a mechanically flat radial badge appearance.
 - These are procedural visual hypotheses, not a botanical validation claim. The next pass must compare against licensed sunflower photographs/models and browser screenshots at representative ages.
 - Change committed as `ce5878c`. CI for this new commit has not yet been checked.
+
+
+## Progress update — 2026-12-10 (botanical reference correction and CI repair)
+
+- Checked the actual Actions logs for commit `4b1a940`. Both Growth Lab CI and the repository quality workflow failed at TypeScript typecheck; the cause was using the intrinsic JSX `<line>` (SVG line element) with a Three.js geometry prop. Tests and production build were skipped as a consequence.
+- Replaced that invalid JSX element with a thin Three.js tube mesh for the leaf midrib. This is a code-level correction; the new commit still requires CI confirmation.
+- Corrected an important botanical modeling assumption: common sunflower stem leaves are alternate, not arranged in a golden-angle spiral. The stem leaves now alternate sides; golden-angle placement remains on the capitulum disk, where spiral phyllotaxis is documented.
+- Changed the leaf outline toward a broad cordate/ovate form. Marginal serration and surface hair remain future fidelity work.
+- Reference basis: Kew Plants of the World Online describes hairy leaves with toothed margins and long petioles, plus a capitulum with outer ray florets, inner spiral disc florets, and three rows of bracts. Cornell CALS describes 2–3 overlapping rows of tapered bracts. Sources: https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:119003-2/general-information and https://cals.cornell.edu/weed-science/weed-profiles/common-sunflower.
+- This correction supersedes the earlier inaccurate description of golden-angle leaf placement along the stem. The prior preview was a visual approximation, not a botanically validated arrangement.
+- Fix committed as `8c73bef`; CI is pending.
