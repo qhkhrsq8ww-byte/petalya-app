@@ -96,3 +96,22 @@ test("environment rhythm trends affect pace, posture, leaf phenotype, flower col
   assert.notEqual(a.flower?.colorSaturation, b.flower?.colorSaturation)
   assert.notEqual(lowLight.response.floweringDurationDays, neutral.response.floweringDurationDays)
 })
+
+
+test("each rhythm dimension contributes to pace and bounded plant phenotype", () => {
+  const neutral = evaluateGrowth({ seed: "rhythm-axis", ageDays: 65 })
+  const base = describePlantOrgans(neutral)
+  for (const input of [
+    { movement: 0.9, sleep: 0.5, heartRateTrend: 0.5 },
+    { movement: 0.5, sleep: 0.9, heartRateTrend: 0.5 },
+    { movement: 0.5, sleep: 0.5, heartRateTrend: 0.9 },
+  ]) {
+    const environment = mapHumanRhythmsToEnvironment(input)
+    const state = evaluateGrowth({ seed: "rhythm-axis", ageDays: 65, environment })
+    const organs = describePlantOrgans(state)
+    assert.notEqual(state.response.pace, neutral.response.pace)
+    assert.notEqual(organs.leaves[0].length, base.leaves[0].length)
+    assert.notEqual(organs.flower?.colorHue, base.flower?.colorHue)
+    assert.notEqual(state.response.floweringDurationDays, neutral.response.floweringDurationDays)
+  }
+})
