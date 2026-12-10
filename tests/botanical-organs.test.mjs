@@ -76,7 +76,7 @@ test("environment cues are deterministic, bounded, and neutral by default", asyn
   assert.deepEqual(mapHumanRhythmsToEnvironment({ movement: 8, sleep: -2, heartRateTrend: Number.NaN }), { light: 1, water: 0, temperature: 0.5 })
 })
 
-test("environment changes only pace and posture, never direct organ phenotype", () => {
+test("environment rhythm trends affect pace, posture, leaf phenotype, flower color and flowering duration", () => {
   const env = mapHumanRhythmsToEnvironment({ movement: 0.2, sleep: 0.9, heartRateTrend: 0.5 })
   const lowLight = evaluateGrowth({ seed: "same-genotype", ageDays: 60, environment: env })
   const repeat = evaluateGrowth({ seed: "same-genotype", ageDays: 60, environment: env })
@@ -88,9 +88,11 @@ test("environment changes only pace and posture, never direct organ phenotype", 
   assert.equal(lowLight.posture, "poised")
   const a = describePlantOrgans(lowLight)
   const b = describePlantOrgans(neutral)
-  assert.deepEqual(a.leaves.map(({ widthRatio, droop, length: _length, ...rest }) => ({ widthRatio, droop })), b.leaves.map(({ widthRatio, droop, length: _length, ...rest }) => ({ widthRatio, droop })))
+  assert.notEqual(a.leaves[0].length, b.leaves[0].length)
+  assert.notEqual(a.leaves[0].droop, b.leaves[0].droop)
   assert.equal(a.flower?.rayFloretCount, b.flower?.rayFloretCount)
-  assert.equal(a.flower?.scale, b.flower?.scale)
-  assert.equal(a.flower?.colorHue, b.flower?.colorHue)
-  assert.equal(a.flower?.colorSaturation, b.flower?.colorSaturation)
+  assert.notEqual(a.flower?.scale, b.flower?.scale)
+  assert.notEqual(a.flower?.colorHue, b.flower?.colorHue)
+  assert.notEqual(a.flower?.colorSaturation, b.flower?.colorSaturation)
+  assert.notEqual(lowLight.response.floweringDurationDays, neutral.response.floweringDurationDays)
 })
