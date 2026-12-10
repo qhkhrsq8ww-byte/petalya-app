@@ -84,7 +84,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const posture: PlantPosture = rhythmScore >= 0.66 ? "flourishing" : rhythmScore <= 0.34 ? "resting" : "poised"
   const leafVigor = 0.86 + light * 0.14
   const leafTurgor = 0.78 + water * 0.22
-  const bloomPotential = 0.82 + light * 0.10 + water * 0.08
+  const bloomPotential = Math.max(0.82, Math.min(1.18, 1 + (light - 0.5) * 0.2 + (water - 0.5) * 0.16))
   const flowerHueShift = (light - 0.5) * 7 + (temperature - 0.5) * 5
   const flowerSaturation = clamp01(0.72 + light * 0.16 + temperature * 0.08)
   const floweringDurationDays = 20 + (water - 0.5) * 5 + (temperature - 0.5) * 3
