@@ -82,12 +82,12 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const rhythmScore = clamp01(light * 0.4 + water * 0.35 + temperature * 0.25)
   const pace = 0.92 + rhythmScore * 0.16
   const posture: PlantPosture = rhythmScore >= 0.66 ? "flourishing" : rhythmScore <= 0.34 ? "resting" : "poised"
-  const leafVigor = 0.86 + light * 0.14
-  const leafTurgor = 0.78 + water * 0.22
-  const bloomPotential = Math.max(0.82, Math.min(1.18, 1 + (light - 0.5) * 0.2 + (water - 0.5) * 0.16))
-  const flowerHueShift = (light - 0.5) * 7 + (temperature - 0.5) * 5
-  const flowerSaturation = clamp01(0.72 + light * 0.16 + temperature * 0.08)
-  const floweringDurationDays = 20 + (water - 0.5) * 5 + (temperature - 0.5) * 3
+  const leafVigor = Math.max(0.82, Math.min(1.18, 1 + (light - 0.5) * 0.14 + (water - 0.5) * 0.06 + (temperature - 0.5) * 0.04))
+  const leafTurgor = Math.max(0.82, Math.min(1.18, 1 + (water - 0.5) * 0.22 + (light - 0.5) * 0.05 + (temperature - 0.5) * 0.05))
+  const bloomPotential = Math.max(0.82, Math.min(1.18, 1 + (light - 0.5) * 0.10 + (water - 0.5) * 0.08 + (temperature - 0.5) * 0.06))
+  const flowerHueShift = (light - 0.5) * 7 + (water - 0.5) * 3 + (temperature - 0.5) * 5
+  const flowerSaturation = clamp01(0.82 + (light - 0.5) * 0.16 + (water - 0.5) * 0.08 + (temperature - 0.5) * 0.08)
+  const floweringDurationDays = 20 + (light - 0.5) * 2 + (water - 0.5) * 5 + (temperature - 0.5) * 3
   const fadingStart = 77 + (floweringDurationDays - 20)
   const biologicalAge = Math.min(LAB_LIFECYCLE_DAYS, ageDays * pace)
   const emergence = smoothstep((biologicalAge - 1) / 4)
