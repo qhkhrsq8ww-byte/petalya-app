@@ -8,8 +8,8 @@ export interface HumanRhythmInput {
   movement: number
   /** Normalized sleep sufficiency/regularity, 0..1. */
   sleep: number
-  /** Normalized cardiovascular trend stability, 0..1; never a hydration estimate. */
-  heartRateStability: number
+  /** Normalized long-term cardiovascular trend, 0..1; a temperature-like rhythm proxy, not body temperature. */
+  heartRateTrend: number
 }
 
 export interface PlantEnvironment {
@@ -26,15 +26,16 @@ function unit(value: number): number {
 }
 
 /**
- * Movement -> light; heart-rate trend stability -> water-like rhythm;
- * sleep -> temperature/rest rhythm. Missing values should be supplied as 0.5
+ * Movement -> light; sleep -> water-like care rhythm; heart-rate trend ->
+ * temperature-like rhythm. These are symbolic product mappings, not physiology.
+ * Missing values should be supplied as 0.5
  * by the caller. A neutral profile is always the default.
  */
 export function mapHumanRhythmsToEnvironment(input: HumanRhythmInput): PlantEnvironment {
   return {
     light: unit(input.movement),
-    water: unit(input.heartRateStability),
-    temperature: unit(input.sleep),
+    water: unit(input.sleep),
+    temperature: unit(input.heartRateTrend),
   }
 }
 
