@@ -44,7 +44,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     return height * (0.055 + 0.035 * Math.sin(t * Math.PI)) * (0.92 + 0.08 * growth.variation.internodeScale)
   })
   const stem = growth.emergence < 0.04 ? null : {
-    height, lean: growth.variation.stemLean, emergence: growth.emergence, internodes,
+    height, lean: growth.variation.stemLean + growth.response.postureLean, emergence: growth.emergence, internodes,
   }
 
   const leaves = stem ? Array.from({ length: morphology.leaf.count }, (_, index) => {
@@ -64,7 +64,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
       heightRatio: 0.08 + nodeRatio * 0.78,
       length,
       widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1) * (0.92 + growth.response.leafVigor * 0.08),
-      droop: morphology.leaf.matureDroop + nodeRatio * 0.18 + (1 - growth.response.leafTurgor) * 0.28 + growth.senescence * (0.22 + nodeRatio * 0.18),
+      droop: clamp01((morphology.leaf.matureDroop + nodeRatio * 0.18 + (1 - growth.response.leafTurgor) * 0.28 + (0.5 - growth.response.rhythmScore) * 0.12 + growth.senescence * (0.22 + nodeRatio * 0.18)) / 0.8) * 0.8,
       visibility, unfold, senescence: growth.senescence,
     }
   }).filter((leaf) => leaf.visibility > 0.001) : []
