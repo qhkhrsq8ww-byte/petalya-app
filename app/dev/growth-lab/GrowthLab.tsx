@@ -38,7 +38,7 @@ export default function GrowthLab() {
     <main className="min-h-screen bg-[#eee7d9] px-5 py-8 text-[#3a3428] md:px-10">
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#b9aa91] pb-5">
-          <div><p className="text-xs uppercase tracking-[.28em] text-[#82745e]">Petalya / Research</p><h1 className="mt-2 font-serif text-3xl">Growth Lab</h1><p className="mt-1 text-sm text-[#82745e]">向日葵确定性生长实验 · Phase 0B</p></div>
+          <div><p className="text-xs uppercase tracking-[.28em] text-[#82745e]">Petalya / Research</p><h1 className="mt-2 font-serif text-3xl">Growth Lab</h1><p className="mt-1 text-sm text-[#82745e]">向日葵物种器官生长实验 · Phase 0C</p></div>
           <span className="rounded-full border border-[#b9aa91] px-3 py-1 text-xs text-[#82745e]">独立实验 · 不写入 Garden</span>
         </header>
         <section className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_320px]">
@@ -57,7 +57,7 @@ export default function GrowthLab() {
             <p className="break-all border-t border-[#d8cdbb] pt-4 text-[10px] leading-relaxed text-[#9a8b74]">{renderer === "procedural" ? `STATE HASH · ${plant.stateHash}` : renderer === "tevy" ? "TEVY v1 · CC0 · single merged mesh · _WIND attribute" : `GRAB3D · CC0 · four independent stage meshes · stage ${benchmarkStage}/4`}</p>
           </aside>
         </section>
-        <p className="mt-6 text-xs leading-6 text-[#897b64]">说明：Tevy 是单一合并网格的静态外观/风动基准；Grab3D 提供四个独立阶段的整株网格，可比较阶段轮廓但不是器官级连续生长模型。两者均不替代程序化器官生长引擎。当前程序化 3D 几何验证场景，不是最终植物资产。器官比例、叶序、花盘和花瓣形态仍需依据真实向日葵模型校准。80 天仅为实验配置，不改变 Garden 现行产品周期。</p>
+        <p className="mt-6 text-xs leading-6 text-[#897b64]">说明：Tevy 是单一合并网格的静态外观/风动基准；Grab3D 提供四个独立阶段的整株网格，可比较阶段轮廓但不是器官级连续生长模型。两者均不替代程序化器官生长引擎。当前程序化 3D 几何验证场景，不是最终植物资产。当前已加入向日葵黄金角叶序、叶片渐进展开、节间参数与头状花序参数；器官比例和形态仍需依据真实向日葵模型校准。80 天仅为实验配置，不改变 Garden 现行产品周期。</p>
       </div>
     </main>
   )
