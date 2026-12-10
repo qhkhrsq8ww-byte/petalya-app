@@ -181,3 +181,12 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - Fixed the command to `pnpm exec next start --hostname 127.0.0.1 --port 3000`.
 - Added path filters so documentation-only asset inventory updates do not restart the browser acceptance workflow. Engine, Growth Lab, tests, package and workflow changes still trigger CI.
 - Latest run `48491410704` has passed install, typecheck, tests and production build; Chromium installation is in progress at the time of this note. Browser startup and screenshot/artifact acceptance remain unverified.
+
+
+### First real browser screenshot inspection — 2026-12-10
+- Run `48491410704` completed successfully: frozen install, typecheck, tests, production build, Chromium install, production route HTTP 200, five Chromium screenshots and artifact upload all passed.
+- Artifact `growth-lab-browser-renders` (`16374223625`) contained `growth-lab-day-0.png`, `day-12.png`, `day-35.png`, `day-60.png`, and `day-80.png`. The images were downloaded and inspected, not merely inferred from the CI status.
+- Visual inspection found a serious geometry issue that code compilation could not catch: the flower-disc cylinder had a depth scale of 1 instead of 0.17, creating an oversized vertical brown spike through the flower head. Corrected the receptacle scale to a uniform 0.17.
+- Added a visible seed state before emergence, a smooth emergence parameter, and monotonic-emergence regression tests. The seed-to-sprout transition is now represented instead of rendering a tiny bare stem from day zero.
+- Disc florets and receptacle now darken toward mature seed-head tones as senescence progresses.
+- The five-screenshot CI acceptance is retained. The latest code changes have a new CI run in progress; do not reuse the previous screenshots as proof of the corrected geometry. Reinspect the new five-image artifact after that run passes.
