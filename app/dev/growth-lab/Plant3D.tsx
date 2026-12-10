@@ -10,10 +10,12 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 function makeLeafGeometry(): THREE.BufferGeometry {
   const shape = new THREE.Shape()
   shape.moveTo(0, 0)
-  shape.quadraticCurveTo(0.2, 0.12, 0.17, 0.39)
-  shape.quadraticCurveTo(0.13, 0.78, 0, 1)
-  shape.quadraticCurveTo(-0.13, 0.78, -0.17, 0.39)
-  shape.quadraticCurveTo(-0.2, 0.12, 0, 0)
+  shape.quadraticCurveTo(0.13, 0.08, 0.19, 0.28)
+  shape.quadraticCurveTo(0.23, 0.55, 0.1, 0.78)
+  shape.quadraticCurveTo(0.04, 0.91, 0, 1)
+  shape.quadraticCurveTo(-0.04, 0.91, -0.1, 0.78)
+  shape.quadraticCurveTo(-0.23, 0.55, -0.19, 0.28)
+  shape.quadraticCurveTo(-0.13, 0.08, 0, 0)
   const geometry = new THREE.ShapeGeometry(shape, 24)
   geometry.computeVertexNormals()
   return geometry
@@ -70,12 +72,13 @@ function Stem({ height, lean }: { height: number; lean: number }) {
 
 function Leaves({ count, height, spread, unfold }: { count: number; height: number; spread: number; unfold: number }) {
   const geometry = useMemo(makeLeafGeometry, [])
-  const veinGeometry = useMemo(() => {
-    const points = [new THREE.Vector3(0, 0.02, 0.008), new THREE.Vector3(0, 0.98, 0.008)]
-    return new THREE.BufferGeometry().setFromPoints(points)
-  }, [])
+  const veinGeometry = useMemo(() => new THREE.TubeGeometry(
+    new THREE.LineCurve3(new THREE.Vector3(0, 0.02, 0.009), new THREE.Vector3(0, 0.96, 0.009)),
+    12, 0.003, 5, false,
+  ), [])
   const leaves = useMemo(() => Array.from({ length: count }, (_, index) => {
-    const angle = index * GOLDEN_ANGLE
+    // Sunflower stem leaves are alternate; golden-angle phyllotaxis belongs on the capitulum disk.
+    const angle = index * Math.PI + (index % 2 === 0 ? -0.12 : 0.12)
     const vertical = (index + 1) / (count + 1)
     const length = (0.26 + Math.sin(vertical * Math.PI) * 0.24) * spread * (0.42 + unfold * 0.58)
     const y = height * (0.12 + vertical * 0.68)
@@ -88,9 +91,9 @@ function Leaves({ count, height, spread, unfold }: { count: number; height: numb
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial color="#718957" roughness={0.84} side={THREE.DoubleSide} />
       </mesh>
-      <line geometry={veinGeometry}>
-        <lineBasicMaterial color="#b9c394" transparent opacity={0.78} />
-      </line>
+      <mesh geometry={veinGeometry}>
+        <meshStandardMaterial color="#b9c394" roughness={0.95} />
+      </mesh>
     </group>)}
   </group>
 }
