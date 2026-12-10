@@ -46,6 +46,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install native graphics runtime for Helios
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libopengl0
       - run: python -m pip install --upgrade pip pyhelios3d
       - name: Export upstream Helios sunflower leaf-optics reference
         run: python scripts/botanical/export_helios_sunflower_reference.py --output artifacts/helios/sunflower-leaf-optics.json
