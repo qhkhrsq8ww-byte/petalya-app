@@ -842,3 +842,10 @@ The adapter accepts only normalized 0..1 summaries. It must not ingest raw heart
 
 ### 当前状态
 - 自动化边界测试与截图任务已加入；以本节修改后的最新分支头 CI 和截图人工检查结果为准。不得用早期截图替代本轮节律截图。
+
+
+### Existing art-stage and posture references
+- The Growth Lab page now includes the repository's eight existing sunflower stage illustrations as a visual strip, plus the three existing Flourishing / Poised / Resting posture illustrations.
+- The eight stage PNGs are stored as Git LFS objects under `recovery/figma-make-export-2026-12-07/art/sunflower/round-2-final/final/`; CI fetches only this directory's eight PNG objects and copies them into the temporary build's public asset path. No generated or modified art is committed.
+- The three posture PNGs are already present as normal tracked assets under `public/art/sunflower/living-states/`.
+- Visual review must compare the procedural plant to these assets at corresponding life stages and posture states. The 8-stage art set is a visual target/reference only; it is not proof of botanical measurements or a rigged growth model.
