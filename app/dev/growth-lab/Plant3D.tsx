@@ -130,7 +130,7 @@ function makeDiscFloretTransforms(count: number): THREE.Matrix4[] {
     const x = Math.cos(angle) * radius
     const y = Math.sin(angle) * radius
     const size = 0.72 + 0.28 * Math.sin(index * 12.9898)
-    dummy.position.set(x, y, 0.015 + (1 - radius / 0.158) * 0.012)
+    dummy.position.set(x, y, 0.055)
     dummy.rotation.set(Math.PI / 2 + 0.12 * Math.sin(angle), 0, angle)
     dummy.scale.set(0.006 * size, 0.018 * size, 0.006 * size)
     dummy.updateMatrix()
@@ -177,7 +177,7 @@ function FlowerHead({ open, scale, senescence }: { open: number; scale: number; 
   return <group rotation={[-0.34, 0, 0.12]}>
     <mesh position={[0, 0, -0.035]} scale={[0.19, 0.19, 0.07]} castShadow>
       <sphereGeometry args={[1, 32, 20]} />
-      <meshStandardMaterial color="#6c7b45" roughness={0.94} />
+      <meshStandardMaterial color={new THREE.Color("#6c7b45").lerp(new THREE.Color("#493522"), senescence)} roughness={0.94} />
     </mesh>
     {Array.from({ length: 24 }, (_, index) => {
       const angle = index * Math.PI * 2 / 24
@@ -192,7 +192,7 @@ function FlowerHead({ open, scale, senescence }: { open: number; scale: number; 
         <meshPhysicalMaterial color={new THREE.Color(index % 7 === 0 ? '#f0cf79' : '#e3ad48').lerp(new THREE.Color('#9b8656'), senescence * 0.62)} roughness={0.62 + senescence * 0.28} sheen={0.35 * (1 - senescence)} sheenRoughness={0.8} side={THREE.DoubleSide} />
       </mesh>
     }))}
-    <mesh position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.17, 0.17, 0.17]} castShadow>
+    <mesh position={[0, 0, 0.035]} rotation={[Math.PI / 2, 0, 0]} scale={[0.17, 0.17, 0.17]} castShadow>
       <cylinderGeometry args={[1, 1, 0.025, 48]} />
       <meshStandardMaterial color={new THREE.Color("#694522").lerp(new THREE.Color("#493522"), senescence)} roughness={1} />
     </mesh>
