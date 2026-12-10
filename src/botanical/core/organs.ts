@@ -61,8 +61,8 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
       id: index, node, angle,
       heightRatio: 0.08 + nodeRatio * 0.78,
       length,
-      widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1) * growth.response.turgor,
-      droop: morphology.leaf.matureDroop + nodeRatio * 0.18 + (1 - growth.response.turgor) * 0.28 + growth.senescence * (0.22 + nodeRatio * 0.18),
+      widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1),
+      droop: morphology.leaf.matureDroop + nodeRatio * 0.18 + growth.senescence * (0.22 + nodeRatio * 0.18),
       visibility, unfold, senescence: growth.senescence,
     }
   }).filter((leaf) => leaf.visibility > 0.001) : []
@@ -72,13 +72,13 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     visibility: budVisibility,
     budScale: growth.budScale,
     openness: growth.flowerOpen,
-    scale: growth.variation.bloomScale * growth.response.bloomPotential,
+    scale: growth.variation.bloomScale,
     senescence: growth.senescence,
     heightRatio: 1,
-    rayFloretCount: Math.max(1, Math.round(morphology.capitulum.rayFlorets * (0.85 + growth.response.bloomPotential * 0.15) * (1 - growth.response.stress * 0.12))),
+    rayFloretCount: morphology.capitulum.rayFlorets,
     rayFloretScale: growth.variation.rayFloretScale,
-    colorHue: 43 + growth.variation.flowerHue + (growth.environment.light - 0.5) * 5,
-    colorSaturation: Math.max(0.45, Math.min(1, 0.82 + growth.environment.light * 0.18 - growth.response.stress * 0.12)),
+    colorHue: 43 + growth.variation.flowerHue,
+    colorSaturation: 0.82,
     discFloretCount: morphology.capitulum.discFlorets,
   }
   return { stem, leaves, flower }
