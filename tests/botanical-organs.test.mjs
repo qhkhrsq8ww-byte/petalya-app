@@ -170,3 +170,28 @@ test("lifecycle stage order never reverses under extreme rhythm profiles", () =>
     }
   }
 })
+
+
+test("sunflower forms a deterministic taproot and lateral root system after germination", () => {
+  const seed = describePlantOrgans(evaluateGrowth({ seed: "root-system", ageDays: 1 }))
+  const early = describePlantOrgans(evaluateGrowth({ seed: "root-system", ageDays: 5 }))
+  const mature = describePlantOrgans(evaluateGrowth({ seed: "root-system", ageDays: 28 }))
+  assert.equal(seed.roots, null)
+  assert.ok(early.roots)
+  assert.ok(mature.roots)
+  assert.ok(mature.roots.taproot.length > early.roots.taproot.length)
+  assert.ok(mature.roots.laterals.length >= early.roots.laterals.length)
+  assert.deepEqual(mature.roots, describePlantOrgans(evaluateGrowth({ seed: "root-system", ageDays: 28 })).roots)
+})
+
+test("cotyledons emerge as a pair, unfold, then senesce as true leaves take over", () => {
+  const before = describePlantOrgans(evaluateGrowth({ seed: "cotyledons", ageDays: 2 }))
+  const opening = describePlantOrgans(evaluateGrowth({ seed: "cotyledons", ageDays: 5 }))
+  const mature = describePlantOrgans(evaluateGrowth({ seed: "cotyledons", ageDays: 10 }))
+  const fading = describePlantOrgans(evaluateGrowth({ seed: "cotyledons", ageDays: 22 }))
+  assert.equal(before.cotyledons.length, 0)
+  assert.equal(opening.cotyledons.length, 2)
+  assert.equal(mature.cotyledons.length, 2)
+  assert.ok(mature.cotyledons[0].visibility > opening.cotyledons[0].visibility)
+  assert.ok(fading.cotyledons.every((cotyledon) => cotyledon.visibility < mature.cotyledons[0].visibility))
+})
