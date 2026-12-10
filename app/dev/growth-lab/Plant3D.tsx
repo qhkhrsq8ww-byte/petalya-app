@@ -108,7 +108,7 @@ function FlowerHead({ open, scale }: { open: number; scale: number }) {
 function Sunflower({ day, seed }: { day: number; seed: string }) {
   const plant = evaluateGrowth({ ageDays: day, seed })
   const height = 0.35 + plant.stemHeight * 1.35
-  const windRef = useRef<THREE.Group>(null)
+  const windRef = useRef<THREE.Group | null>(null)
   const windPhase = (hashSeed(seed) % 1000) / 1000 * Math.PI * 2
 
   useFrame(({ clock }) => {
@@ -122,8 +122,9 @@ function Sunflower({ day, seed }: { day: number; seed: string }) {
     <group ref={windRef}>
       <Leaves count={plant.leafCount} height={height} spread={plant.variation.leafSpread} />
       {plant.budScale > 0.02 && <group position={[plant.variation.stemLean * 0.025, height, 0]}>
-        <FlowerHead open={plant.flowerOpen} scale={plant.variation.bloomScale} />
-        {plant.flowerOpen < 0.08 && <mesh scale={[0.12, 0.15, 0.12]}><sphereGeometry args={[1, 20, 16]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>}
+        {plant.flowerOpen < 0.08
+          ? <mesh scale={[0.12 + plant.budScale * 0.04, 0.15 + plant.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>
+          : <FlowerHead open={plant.flowerOpen} scale={plant.variation.bloomScale} />}
       </group>}
     </group>
     <mesh position={[0, 0.015, 0]} scale={[0.17, 0.035, 0.13]} receiveShadow><sphereGeometry args={[1, 24, 12]}/><meshStandardMaterial color="#76644b" roughness={1}/></mesh>
