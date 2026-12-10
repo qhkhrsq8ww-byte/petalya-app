@@ -8,6 +8,7 @@ on:
       - 'app/dev/growth-lab/**'
       - 'src/botanical/**'
       - 'tests/**'
+      - 'scripts/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/growth-lab-ci.yml'
