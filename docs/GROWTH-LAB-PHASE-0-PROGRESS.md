@@ -248,3 +248,29 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - The previous commit's typecheck, test, build, production route and five procedural browser renders passed.
 - The new Growth Clock and tests are committed; the new workflow run is pending and must pass before this slice is accepted.
 - No Garden integration, lifecycle-duration change, or PR merge was performed.
+
+
+## Progress update — 2026-12-10 (four-stage asset verified; clock-to-engine connected)
+
+### Grab3D binary audit — passed
+
+- Growth Lab CI run `48495269709` passed every step: frozen install, Tevy and Grab3D asset downloads/inspection, typecheck, tests, production build, Chromium install, production route, browser screenshots and artifact upload.
+- Grab3D source API returned the official model record and fixed GLB URL. Actual file: 1,330,880 bytes, GLB 2.0, 18,439 triangles, 1K PBR textures, SHA-256 `22d15ffb1f695bde563a3e47941db25d7b65ca715ba7744a6059774170bd3ef1`.
+- The GLB contains a root plus four separately named stage nodes and four distinct whole-plant meshes/materials. The four stages can be switched independently by node visibility.
+- Origin metadata says procedural geometry, `aiContent=false`, `aiAssistedCode=true`. Source declares CC0-1.0.
+- Important boundary: these are four separate static whole-plant stage meshes, not independently rigged organs. This asset can benchmark four silhouette checkpoints, not continuous growth.
+
+### Four-core data flow now connected
+
+- Added `src/botanical/core/plant.ts` with `evaluatePlantAt({ seed, plantedAt, observedAt })`.
+- It calls Growth Clock to derive whole-day age, then passes that age and the stable seed to the pure Growth Engine. No timers, persistence, renderer or hidden current-time dependency.
+- Added tests for offline return/reconstruction and stable plant identity variation. A plant closed for several days is reconstructed directly at the current age; no background animation loop is required.
+- Added `Grab3DBenchmark3D.tsx`: loads the exact audit-verified stage GLB locally and toggles one of the four whole-plant nodes.
+- Growth Lab now has a third renderer mode for the four-stage asset, with explicit stage selection and URL query support.
+- CI now captures a Grab3D stage-4 production Chromium screenshot as a visual acceptance artifact.
+- Tevy renderer now computes model bounds and normalizes scale/ground alignment. Previous screenshot showed the Tevy model occupying too little of the frame; this correction needs new screenshot inspection.
+
+### Validation boundary
+
+- The verified run above predates the new Grab3D renderer, clock-to-engine adapter, Tevy fit correction and expanded screenshot. Their CI is pending and must be checked before calling this slice complete.
+- Garden remains untouched. No product lifecycle duration or persistence policy has been changed.
