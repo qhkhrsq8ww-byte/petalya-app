@@ -16,6 +16,7 @@ function StageModel({ stage }: { stage: number }) {
     const bounds = new THREE.Box3().setFromObject(scene)
     const size = bounds.getSize(new THREE.Vector3())
     const center = bounds.getCenter(new THREE.Vector3())
+    const groundY = bounds.min.y
     const targetHeight = 2.55
     const scale = targetHeight / Math.max(size.y, 0.001)
     scene.traverse((object) => {
@@ -23,9 +24,9 @@ function StageModel({ stage }: { stage: number }) {
         object.visible = object.name === STAGE_NAMES[stage - 1]
       }
     })
-    return { scene, center, scale }
+    return { scene, center, groundY, scale }
   }, [gltf.scene, stage])
-  return <group scale={fitted.scale} position={[-fitted.center.x * fitted.scale, -fitted.center.y * fitted.scale - 0.9, -fitted.center.z * fitted.scale]}>
+  return <group scale={fitted.scale} position={[-fitted.center.x * fitted.scale, -0.91 - fitted.groundY * fitted.scale, -fitted.center.z * fitted.scale]}>
     <primitive object={fitted.scene} />
   </group>
 }
