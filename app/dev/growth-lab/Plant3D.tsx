@@ -224,18 +224,30 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
     windRef.current.rotation.z = Math.sin(clock.elapsedTime * 0.42 + windPhase) * 0.009
   })
 
-  return <group position={[0, -0.9, 0]}>
-    <group scale={[1.28, 1.28, 1.28]}>\n      {organs.stem === null ? <Seed /> : <Stem height={organs.stem.height} lean={organs.stem.lean} />}
-    {plant.emergence >= 0.04 && <group ref={windRef}>
-      <Cotyledons organs={organs.cotyledons} height={height} />\n      <Leaves organs={organs.leaves} height={height} />
-      {organs.flower && <group position={[(organs.stem?.lean ?? plant.variation.stemLean) * 0.026, height, 0]}>
-        {organs.flower.openness < 0.035
-          ? <mesh scale={[0.12 + organs.flower.budScale * 0.04, 0.15 + organs.flower.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>
-          : <FlowerHead open={organs.flower.openness} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} />}
-      </group>}
-    </group>}
-    <mesh position={[0, 0.015, 0]} scale={[0.17, 0.035, 0.13]} receiveShadow><sphereGeometry args={[1, 24, 12]}/><meshStandardMaterial color="#76644b" roughness={1}/></mesh>
-  </group>
+  return (
+    <group position={[0, -0.9, 0]}>
+      <group scale={[1.28, 1.28, 1.28]}>
+        {organs.stem === null ? <Seed /> : <Stem height={organs.stem.height} lean={organs.stem.lean} />}
+        {plant.emergence >= 0.04 && (
+          <group ref={windRef}>
+            <Cotyledons organs={organs.cotyledons} height={height} />
+            <Leaves organs={organs.leaves} height={height} />
+            {organs.flower && (
+              <group position={[(organs.stem?.lean ?? plant.variation.stemLean) * 0.026, height, 0]}>
+                {organs.flower.openness < 0.035
+                  ? <mesh scale={[0.12 + organs.flower.budScale * 0.04, 0.15 + organs.flower.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]} /><meshStandardMaterial color="#738653" roughness={0.9} /></mesh>
+                  : <FlowerHead open={organs.flower.openness} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} />}
+              </group>
+            )}
+          </group>
+        )}
+        <mesh position={[0, 0.015, 0]} scale={[0.17, 0.035, 0.13]} receiveShadow>
+          <sphereGeometry args={[1, 24, 12]} />
+          <meshStandardMaterial color="#76644b" roughness={1} />
+        </mesh>
+      </group>
+    </group>
+  )
 }
 
 export default function Plant3D({ day, seed, environment }: { day: number; seed: string; environment: PlantEnvironment }) {
