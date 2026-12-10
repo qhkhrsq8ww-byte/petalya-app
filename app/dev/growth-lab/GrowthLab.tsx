@@ -6,6 +6,8 @@ import { evaluateGrowth, LAB_LIFECYCLE_DAYS } from '@/src/botanical/core/growth'
 
 const Plant3D = dynamic(() => import('./Plant3D'), { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-sm text-[#897b64]">正在准备植物场景…</div> })
 
+const TevyBenchmark3D = dynamic(() => import('./TevyBenchmark3D'), { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-sm text-[#897b64]">正在加载 Tevy 模型…</div> })
+
 const stageNames = {
   germination: '萌芽',
   seedling: '幼苗',
@@ -17,6 +19,7 @@ const stageNames = {
 export default function GrowthLab() {
   const [day, setDay] = useState(0)
   const [seed, setSeed] = useState('petalya-sunflower-01')
+  const [renderer, setRenderer] = useState<'procedural' | 'tevy'>('procedural')
   useEffect(() => {
     const requestedDay = Number(new URLSearchParams(window.location.search).get('day'))
     if (Number.isFinite(requestedDay) && window.location.search.includes('day=')) {
@@ -33,19 +36,20 @@ export default function GrowthLab() {
         </header>
         <section className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex min-h-[440px] items-center justify-center overflow-hidden rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_45%,#f8f3e8_0%,#e4dac8_72%)] p-2 shadow-inner">
-            <div className="h-[430px] w-full"><Plant3D day={day} seed={seed}/></div>
+            <div className="h-[430px] w-full">{renderer === "procedural" ? <Plant3D day={day} seed={seed}/> : <TevyBenchmark3D />}</div>
           </div>
           <aside className="space-y-6 rounded-3xl border border-[#c8bba5] bg-[#f6f0e5] p-6">
+            <div className="flex gap-2 rounded-xl bg-[#e9dfcf] p-1 text-xs"><button type="button" onClick={() => setRenderer("procedural")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "procedural" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>程序化生长</button><button type="button" onClick={() => setRenderer("tevy")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "tevy" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>Tevy 整株基准</button></div>
             <div><p className="text-xs tracking-widest text-[#897b64]">CURRENT STATE</p><p className="mt-2 text-2xl">{stageNames[plant.stage]}</p><p className="mt-1 text-sm text-[#897b64]">第 {day} / {LAB_LIFECYCLE_DAYS} 天</p></div>
-            <label className="block text-sm">植物 Seed<input value={seed} onChange={(event) => setSeed(event.target.value)} className="mt-2 w-full rounded-xl border border-[#c8bba5] bg-white/70 px-3 py-2 outline-none focus:border-[#7d865f]" /></label>
-            <div><div className="mb-2 flex justify-between text-sm"><label htmlFor="lab-day">时间轴</label><span>{day} d</span></div><input id="lab-day" type="range" min="0" max={LAB_LIFECYCLE_DAYS} value={day} onChange={(event) => setDay(Number(event.target.value))} className="w-full accent-[#7d865f]"/><div className="mt-1 flex justify-between text-xs text-[#978a74]"><span>播种</span><span>盛开</span><span>成熟</span></div></div>
-            <div className="space-y-3 border-t border-[#d8cdbb] pt-5 text-sm">
+            {renderer === "procedural" && <label className="block text-sm">植物 Seed<input value={seed} onChange={(event) => setSeed(event.target.value)} className="mt-2 w-full rounded-xl border border-[#c8bba5] bg-white/70 px-3 py-2 outline-none focus:border-[#7d865f]" /></label>}
+            {renderer === "procedural" && <div><div className="mb-2 flex justify-between text-sm"><label htmlFor="lab-day">时间轴</label><span>{day} d</span></div><input id="lab-day" type="range" min="0" max={LAB_LIFECYCLE_DAYS} value={day} onChange={(event) => setDay(Number(event.target.value))} className="w-full accent-[#7d865f]"/><div className="mt-1 flex justify-between text-xs text-[#978a74]"><span>播种</span><span>盛开</span><span>成熟</span></div></div>}
+            {renderer === "procedural" && <div className="space-y-3 border-t border-[#d8cdbb] pt-5 text-sm">
               <Metric label="茎秆长度参数" value={plant.stemHeight.toFixed(2)}/><Metric label="叶片数量" value={String(plant.leafCount)}/><Metric label="叶片展开" value={plant.leafUnfold.toFixed(2)}/><Metric label="花苞发育" value={plant.budScale.toFixed(2)}/><Metric label="花朵开放" value={plant.flowerOpen.toFixed(2)}/>
             </div>
-            <p className="break-all border-t border-[#d8cdbb] pt-4 text-[10px] leading-relaxed text-[#9a8b74]">STATE HASH · {plant.stateHash}</p>
+            <p className="break-all border-t border-[#d8cdbb] pt-4 text-[10px] leading-relaxed text-[#9a8b74]">{renderer === "procedural" ? `STATE HASH · ${plant.stateHash}` : "TEVY v1 · CC0 · single merged mesh · _WIND attribute"}</p>
           </aside>
         </section>
-        <p className="mt-6 text-xs leading-6 text-[#897b64]">说明：当前是程序化 3D 几何验证场景，不是最终植物资产。器官比例、叶序、花盘和花瓣形态仍需依据真实向日葵模型校准。80 天仅为实验配置，不改变 Garden 现行产品周期。</p>
+        <p className="mt-6 text-xs leading-6 text-[#897b64]">说明：Tevy 是固定版本整株静态基准（单一合并网格），用于比较外观、材质与风动属性；它不替代程序化器官生长引擎。当前程序化 3D 几何验证场景，不是最终植物资产。器官比例、叶序、花盘和花瓣形态仍需依据真实向日葵模型校准。80 天仅为实验配置，不改变 Garden 现行产品周期。</p>
       </div>
     </main>
   )
