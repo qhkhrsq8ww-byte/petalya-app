@@ -7,8 +7,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
-const MODEL_URL = 'https://tevy.dev/models/sunflower/v1/lod0.glb'
-const BASIS_URL = 'https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/libs/basis/'
+const MODEL_URL = '/botanical/sunflower/tevy-sunflower-v1-lod0.glb'
+const BASIS_URL = '/botanical/basis/'
 
 function TevyModel() {
   const gl = useThree((state) => state.gl)
