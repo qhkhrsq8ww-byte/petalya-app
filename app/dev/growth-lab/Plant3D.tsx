@@ -155,9 +155,10 @@ function makePetalGeometry(): THREE.BufferGeometry {
   return geometry
 }
 
-function FlowerHead({ open, scale, senescence, rayFloretCount, rayFloretScale, discFloretCount }: { open: number; scale: number; senescence: number; rayFloretCount: number; rayFloretScale: number; discFloretCount: number }) {
+function FlowerHead({ open, scale, senescence, rayFloretCount, rayFloretScale, discFloretCount, colorHue, colorSaturation }: { open: number; scale: number; senescence: number; rayFloretCount: number; rayFloretScale: number; discFloretCount: number; colorHue: number; colorSaturation: number }) {
   const petalGeometry = useMemo(makePetalGeometry, [])
   const petalCount = rayFloretCount
+  const petalColor = new THREE.Color().setHSL(colorHue / 360, colorSaturation, 0.62)
   const petalRadius = 0.075 + open * 0.065 * scale
   const bractGeometry = useMemo(() => {
     const shape = new THREE.Shape()
@@ -182,7 +183,7 @@ function FlowerHead({ open, scale, senescence, rayFloretCount, rayFloretScale, d
       const angle = (index + row * 0.5) * Math.PI * 2 / petalCount
       const petalScale = open * rayFloretScale * (1 - senescence * 0.28) * (0.88 + 0.12 * Math.sin(index * 2.4 + row))
       return <mesh key={row + '-' + index} geometry={petalGeometry} position={[Math.cos(angle) * (petalRadius + row * 0.018), Math.sin(angle) * (petalRadius + row * 0.018), 0.004 + row * 0.002]} rotation={[0, 0, angle - Math.PI / 2]} scale={[petalScale * 0.9, petalScale * 0.94, 1]} castShadow>
-        <meshPhysicalMaterial color={new THREE.Color(index % 7 === 0 ? '#f0cf79' : '#e3ad48').lerp(new THREE.Color('#9b8656'), senescence * 0.62)} roughness={0.62 + senescence * 0.28} sheen={0.35 * (1 - senescence)} sheenRoughness={0.8} side={THREE.DoubleSide} />
+        <meshPhysicalMaterial color={petalColor.clone().lerp(new THREE.Color('#9b8656'), senescence * 0.62)} roughness={0.62 + senescence * 0.28} sheen={0.35 * (1 - senescence)} sheenRoughness={0.8} side={THREE.DoubleSide} />
       </mesh>
     }))}
     <mesh position={[0, 0, 0.035]} rotation={[Math.PI / 2, 0, 0]} scale={[0.17, 0.17, 0.17]} castShadow>
@@ -212,7 +213,7 @@ function Sunflower({ day, seed }: { day: number; seed: string }) {
       {organs.flower && <group position={[plant.variation.stemLean * 0.026, height, 0]}>
         {organs.flower.openness < 0.035
           ? <mesh scale={[0.12 + organs.flower.budScale * 0.04, 0.15 + organs.flower.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>
-          : <FlowerHead open={organs.flower.openness} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} />}
+          : <FlowerHead open={organs.flower.openness} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} />}
       </group>}
     </group>}
     <mesh position={[0, 0.015, 0]} scale={[0.17, 0.035, 0.13]} receiveShadow><sphereGeometry args={[1, 24, 12]}/><meshStandardMaterial color="#76644b" roughness={1}/></mesh>
