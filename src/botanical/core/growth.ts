@@ -95,7 +95,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const vegetative = smoothstep((biologicalAge - 3) / 38)
   const bud = smoothstep((biologicalAge - 29) / 27)
 
-  const bloom = smoothstep((biologicalAge - (54 - (temperature - 0.5) * 2)) / 12) * (1 - smoothstep((biologicalAge - fadingStart) / 5)) * bloomPotential
+  const bloom = clamp01(smoothstep((biologicalAge - (54 - (temperature - 0.5) * 2)) / 12) * (1 - smoothstep((biologicalAge - fadingStart) / 5)) * bloomPotential)
   const fading = smoothstep((biologicalAge - (fadingStart - 1)) / 4)
   const variation = {
     stemLean: range(input.seed, "stem-lean", -5, 5),
