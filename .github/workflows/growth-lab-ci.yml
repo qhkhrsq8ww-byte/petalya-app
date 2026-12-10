@@ -107,6 +107,7 @@ jobs:
           name: growth-lab-browser-renders-and-asset-audit
           path: |
             artifacts/growth-lab-day-*.png
+            artifacts/growth-lab-rhythm-*.png
             artifacts/growth-lab-tevy-day-*.png
             artifacts/growth-lab-grab3d-stage-*.png
             artifacts/asset-audit/tevy-sunflower-v1/**
