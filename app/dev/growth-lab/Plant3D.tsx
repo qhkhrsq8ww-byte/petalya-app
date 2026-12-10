@@ -195,8 +195,8 @@ function FlowerHead({ open, scale, senescence, rayFloretCount, rayFloretScale, d
   </group>
 }
 
-function Sunflower({ day, seed }: { day: number; seed: string }) {
-  const plant = evaluateGrowth({ ageDays: day, seed })
+function Sunflower({ day, seed, environment }: { day: number; seed: string; environment: PlantEnvironment }) {
+  const plant = evaluateGrowth({ ageDays: day, seed, environment })
   const organs = describePlantOrgans(plant)
   const height = organs.stem?.height ?? (0.35 + plant.stemHeight * 1.35) * (0.2 + 0.8 * plant.emergence)
   const windRef = useRef<THREE.Group | null>(null)
