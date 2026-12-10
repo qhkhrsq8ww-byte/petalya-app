@@ -82,8 +82,13 @@ jobs:
             pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=$day" "artifacts/growth-lab-day-$day.png"
             test -s "artifacts/growth-lab-day-$day.png"
           done
+      - name: Download and inspect pinned Tevy sunflower GLB
+        run: node scripts/inspect-tevy-sunflower.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: growth-lab-browser-renders
-          path: artifacts/growth-lab-day-*.png
+          name: growth-lab-browser-renders-and-asset-audit
+          path: |
+            artifacts/growth-lab-day-*.png
+            artifacts/asset-audit/tevy-sunflower-v1/**
+
           if-no-files-found: error
