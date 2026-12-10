@@ -15,7 +15,7 @@ export interface GrowthState {
   budScale: number
   flowerOpen: number
   senescence: number
-  variation: { stemLean: number; leafSpread: number; bloomScale: number }
+  variation: { stemLean: number; leafSpread: number; bloomScale: number; phyllotaxisPhase: number; internodeScale: number; leafShape: number; rayFloretScale: number }
   stateHash: string
 }
 
@@ -61,7 +61,7 @@ function stageAt(day: number): LabStage {
 }
 
 export function evaluateGrowth(input: GrowthInput): GrowthState {
-  const requestedAge = Number.isFinite(input.ageDays) ? Math.floor(input.ageDays) : 0
+  const requestedAge = Number.isFinite(input.ageDays) ? input.ageDays : 0
   const ageDays = Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, requestedAge))
   const emergence = smoothstep((ageDays - 1) / 4)
   const vegetative = smoothstep((ageDays - 3) / 38)
@@ -72,8 +72,12 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     stemLean: range(input.seed, "stem-lean", -5, 5),
     leafSpread: range(input.seed, "leaf-spread", 0.82, 1.18),
     bloomScale: range(input.seed, "bloom-scale", 0.9, 1.1),
+    phyllotaxisPhase: range(input.seed, "phyllotaxis-phase", 0, Math.PI * 2),
+    internodeScale: range(input.seed, "internode-scale", 0.92, 1.08),
+    leafShape: range(input.seed, "leaf-shape", 0.94, 1.06),
+    rayFloretScale: range(input.seed, "ray-floret-scale", 0.94, 1.06),
   }
-  const values = [ageDays, emergence, vegetative, bud, bloom, fading, variation.stemLean, variation.leafSpread, variation.bloomScale]
+  const values = [ageDays, emergence, vegetative, bud, bloom, fading, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
     ageDays,
