@@ -127,18 +127,18 @@ function Leaves({ organs, height }: { organs: LeafOrgan[]; height: number }) {
     new THREE.LineCurve3(new THREE.Vector3(0, 0.02, 0.009), new THREE.Vector3(0, 0.96, 0.009)),
     12, 0.003, 5, false,
   ), [])
-  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, y: height * organ.heightRatio, length: organ.length, widthRatio: organ.widthRatio, visibility: organ.visibility, droop: organ.droop, senescence: organ.senescence }))
+  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, y: height * organ.heightRatio, length: organ.length, widthRatio: organ.widthRatio, petioleLength: organ.petioleLength, visibility: organ.visibility, droop: organ.droop, senescence: organ.senescence }))
 
   return <group>
     {leaves.map((leaf) => <group key={leaf.key} position={[0, leaf.y, 0]} rotation={[0, leaf.angle, -Math.PI / 2 + leaf.droop]} scale={[leaf.length * leaf.visibility, leaf.length * leaf.widthRatio * leaf.visibility, leaf.length * leaf.visibility]}>
-      <mesh position={[0, 0.095, 0]} castShadow>
-        <cylinderGeometry args={[0.009, 0.014, 0.19, 7]} />
+      <mesh position={[0, (leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001)) * 0.5, 0]} castShadow>
+        <cylinderGeometry args={[0.009, 0.014, leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001), 7]} />
         <meshStandardMaterial color="#62794b" roughness={0.9} />
       </mesh>
-      <mesh geometry={geometry} castShadow receiveShadow>
+      <mesh geometry={geometry} position={[0, leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001), 0]} castShadow receiveShadow>
         <meshPhysicalMaterial color={new THREE.Color('#718957').lerp(new THREE.Color('#9a8054'), leaf.senescence * 0.72)} roughness={0.78 + leaf.senescence * 0.16} side={THREE.DoubleSide} transmission={0.16 * (1 - leaf.senescence)} thickness={0.08} ior={1.36} attenuationColor="#9dbb72" attenuationDistance={0.35} sheen={0.2} sheenRoughness={0.9} />
       </mesh>
-      <mesh geometry={veinGeometry}>
+      <mesh geometry={veinGeometry} position={[0, leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001), 0]}>
         <meshStandardMaterial color="#b9c394" roughness={0.95} emissive="#8ea76b" emissiveIntensity={0.08} />
       </mesh>
     </group>)}
