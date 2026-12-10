@@ -25,3 +25,27 @@ test("seed hash and PRNG are deterministic", () => {
   const second = mulberry32(hashSeed("petalya"))
   assert.deepEqual([first(), first(), first()], [second(), second(), second()])
 })
+
+test("all lifecycle boundaries map to the intended lab stage", () => {
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 6 }).stage, "germination")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 7 }).stage, "seedling")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 25 }).stage, "seedling")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 26 }).stage, "budding")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 55 }).stage, "budding")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 56 }).stage, "blooming")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 75 }).stage, "blooming")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 76 }).stage, "fading")
+})
+
+test("growth parameters remain finite and bounded across the whole lab timeline", () => {
+  for (let day = 0; day <= 80; day += 1) {
+    const state = evaluateGrowth({ seed: "timeline-check", ageDays: day })
+    for (const value of [state.stemHeight, state.leafUnfold, state.budScale, state.flowerOpen, state.variation.stemLean, state.variation.leafSpread, state.variation.bloomScale]) {
+      assert.ok(Number.isFinite(value), `non-finite parameter on day ${day}`)
+    }
+    assert.ok(state.stemHeight >= 0)
+    assert.ok(state.leafUnfold >= 0 && state.leafUnfold <= 1)
+    assert.ok(state.budScale >= 0 && state.budScale <= 1)
+    assert.ok(state.flowerOpen >= 0 && state.flowerOpen <= 1)
+  }
+})
