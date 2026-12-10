@@ -1,8 +1,11 @@
 export type LabStage = "germination" | "seedling" | "budding" | "blooming" | "fading"
 
+import { NEUTRAL_PLANT_ENVIRONMENT, type PlantEnvironment } from "./environment.ts"
+
 export interface GrowthInput {
   seed: string
   ageDays: number
+  environment?: PlantEnvironment
 }
 
 export interface GrowthState {
@@ -15,6 +18,8 @@ export interface GrowthState {
   budScale: number
   flowerOpen: number
   senescence: number
+  environment: PlantEnvironment
+  response: { shadeStretch: number; turgor: number; bloomPotential: number; pace: number; stress: number }
   variation: { stemLean: number; leafSpread: number; bloomScale: number; phyllotaxisPhase: number; internodeScale: number; leafShape: number; rayFloretScale: number }
   stateHash: string
 }
@@ -60,14 +65,30 @@ function stageAt(day: number): LabStage {
   return "fading"
 }
 
+function clamp01(value: number): number { return Math.max(0, Math.min(1, value)) }
+
 export function evaluateGrowth(input: GrowthInput): GrowthState {
   const requestedAge = Number.isFinite(input.ageDays) ? input.ageDays : 0
   const ageDays = Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, requestedAge))
-  const emergence = smoothstep((ageDays - 1) / 4)
-  const vegetative = smoothstep((ageDays - 3) / 38)
-  const bud = smoothstep((ageDays - 29) / 27)
-  const bloom = smoothstep((ageDays - 54) / 12) * (1 - smoothstep((ageDays - 77) / 5))
-  const fading = smoothstep((ageDays - 76) / 4)
+  const environment = input.environment ?? NEUTRAL_PLANT_ENVIRONMENT
+  const light = clamp01(environment.light)
+  const water = clamp01(environment.water)
+  const temperature = clamp01(environment.temperature)
+
+  // Temperature-like rhythm changes pace gently; extreme values create bounded stress.
+  const pace = 0.92 + temperature * 0.16
+  const biologicalAge = Math.min(LAB_LIFECYCLE_DAYS, ageDays * pace)
+  const emergence = smoothstep((biologicalAge - 1) / 4)
+  const vegetative = smoothstep((biologicalAge - 3) / 38)
+  const bud = smoothstep((biologicalAge - 29) / 27)
+  const waterStress = 1 - water
+  const thermalStress = Math.max(0, Math.abs(temperature - 0.5) - 0.32) * 1.8
+  const stress = clamp01(waterStress * 0.55 + thermalStress * 0.45)
+  const bloom = smoothstep((biologicalAge - 54) / 12) * (1 - smoothstep((biologicalAge - (77 - stress * 5)) / 5))
+  const fading = smoothstep((biologicalAge - (76 - stress * 7)) / 4)
+  const shadeStretch = (1 - light) * 0.22
+  const turgor = 0.78 + water * 0.22
+  const bloomPotential = 0.78 + light * 0.22
   const variation = {
     stemLean: range(input.seed, "stem-lean", -5, 5),
     leafSpread: range(input.seed, "leaf-spread", 0.82, 1.18),
@@ -77,18 +98,20 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     leafShape: range(input.seed, "leaf-shape", 0.94, 1.06),
     rayFloretScale: range(input.seed, "ray-floret-scale", 0.94, 1.06),
   }
-  const values = [ageDays, emergence, vegetative, bud, bloom, fading, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale]
+  const values = [ageDays, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, stress, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
     ageDays,
-    stage: stageAt(ageDays),
-    stemHeight: (0.12 + vegetative * 0.78) * emergence,
+    stage: stageAt(biologicalAge),
+    stemHeight: (0.12 + vegetative * 0.78 + shadeStretch * vegetative) * emergence,
     emergence,
-    leafCount: ageDays < 9 ? 0 : Math.min(12, 2 + Math.floor(vegetative * 10)),
+    leafCount: biologicalAge < 9 ? 0 : Math.min(12, 2 + Math.floor(vegetative * 10)),
     leafUnfold: vegetative,
     budScale: bud,
     flowerOpen: bloom,
     senescence: fading,
+    environment: { light, water, temperature },
+    response: { shadeStretch, turgor, bloomPotential, pace, stress },
     variation,
     stateHash,
   }
