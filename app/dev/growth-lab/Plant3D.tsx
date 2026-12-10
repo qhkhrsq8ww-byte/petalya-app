@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { evaluateGrowth, hashSeed } from '@/src/botanical/core/growth'
 import { describePlantOrgans, type LeafOrgan } from '@/src/botanical/core/organs'
+import type { PlantEnvironment } from '@/src/botanical/core/environment'
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 
@@ -220,7 +221,7 @@ function Sunflower({ day, seed }: { day: number; seed: string }) {
   </group>
 }
 
-export default function Plant3D({ day, seed }: { day: number; seed: string }) {
+export default function Plant3D({ day, seed, environment }: { day: number; seed: string; environment: PlantEnvironment }) {
   return <div className="h-full w-full">
     <Canvas shadows dpr={[1, 1.75]} camera={{ position: [3.2, 2.7, 5.5], fov: 34 }} gl={{ antialias: true, alpha: true }}>
       <color attach="background" args={['#eee7d9']} />
@@ -232,7 +233,7 @@ export default function Plant3D({ day, seed }: { day: number; seed: string }) {
         <circleGeometry args={[2.2, 64]} />
         <meshStandardMaterial color="#e2d7c3" roughness={1} />
       </mesh>
-      <Sunflower day={day} seed={seed} />
+      <Sunflower day={day} seed={seed} environment={environment} />
     </Canvas>
   </div>
 }
