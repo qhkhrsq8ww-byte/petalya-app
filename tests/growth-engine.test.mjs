@@ -1,0 +1,27 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { evaluateGrowth, hashSeed, mulberry32 } from "../src/botanical/core/growth.ts"
+
+test("same seed and day always reconstruct the same state", () => {
+  assert.deepEqual(evaluateGrowth({ seed: "sunflower-01", ageDays: 42 }), evaluateGrowth({ seed: "sunflower-01", ageDays: 42 }))
+})
+
+test("different seeds create stable individual variation", () => {
+  const a = evaluateGrowth({ seed: "a", ageDays: 60 })
+  const b = evaluateGrowth({ seed: "b", ageDays: 60 })
+  assert.notEqual(a.variation.stemLean, b.variation.stemLean)
+  assert.equal(a.variation.stemLean, evaluateGrowth({ seed: "a", ageDays: 60 }).variation.stemLean)
+})
+
+test("age is clamped and stages follow the lab-only profile", () => {
+  assert.equal(evaluateGrowth({ seed: "x", ageDays: -10 }).ageDays, 0)
+  assert.equal(evaluateGrowth({ seed: "x", ageDays: 999 }).ageDays, 80)
+  assert.equal(evaluateGrowth({ seed: "x", ageDays: 60 }).stage, "blooming")
+})
+
+test("seed hash and PRNG are deterministic", () => {
+  assert.equal(hashSeed("petalya"), hashSeed("petalya"))
+  const first = mulberry32(hashSeed("petalya"))
+  const second = mulberry32(hashSeed("petalya"))
+  assert.deepEqual([first(), first(), first()], [second(), second(), second()])
+})
