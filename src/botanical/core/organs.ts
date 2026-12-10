@@ -1,7 +1,7 @@
 import type { GrowthState } from "./growth.ts"
 import { SUNFLOWER_MORPHOLOGY as morphology } from "../species/sunflower.ts"
 
-export interface StemOrgan { height: number; lean: number; emergence: number; internodes: number[]; nodeHeights: number[] }
+export interface StemOrgan { height: number; lean: number; emergence: number; internodes: number[]; nodeHeights: number[]; nodeVisibility: number[] }
 export interface LeafOrgan {
   id: number
   node: number
@@ -48,7 +48,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     return height * (0.055 + 0.035 * Math.sin(t * Math.PI)) * (0.92 + 0.08 * growth.variation.internodeScale)
   })
   const stem = growth.emergence < 0.04 ? null : {
-    height, lean: growth.variation.stemLean + growth.response.postureLean, emergence: growth.emergence, internodes, nodeHeights: Array.from({ length: morphology.leaf.count }, (_, index) => 0.08 + ((index + 1) / morphology.leaf.count) * 0.78),
+    height, lean: growth.variation.stemLean + growth.response.postureLean, emergence: growth.emergence, internodes, nodeHeights: Array.from({ length: morphology.leaf.count }, (_, index) => 0.08 + ((index + 1) / morphology.leaf.count) * 0.78), nodeVisibility: Array.from({ length: morphology.leaf.count }, (_, index) => smoothstep((growth.biologicalAgeDays - morphology.leaf.firstNodeAge - index * morphology.leaf.nodeIntervalDays) / morphology.leaf.unfoldDays)),
   }
 
   const rootProgress = smoothstep((growth.biologicalAgeDays - 0.4) / 2.6)
