@@ -20,6 +20,7 @@ on:
       - 'app/dev/growth-lab/**'
       - 'src/botanical/**'
       - 'tests/**'
+      - 'scripts/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/growth-lab-ci.yml'
@@ -43,6 +44,8 @@ jobs:
         with:
           node-version: 22
       - run: pnpm install --frozen-lockfile
+      - name: Download and inspect pinned Tevy sunflower GLB and local KTX2 decoders
+        run: node scripts/inspect-tevy-sunflower.mjs
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
@@ -86,8 +89,6 @@ jobs:
           echo "Rendering pinned Tevy GLB benchmark"
           pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 12000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=60&renderer=tevy" "artifacts/growth-lab-tevy-day-60.png"
           test -s "artifacts/growth-lab-tevy-day-60.png"
-      - name: Download and inspect pinned Tevy sunflower GLB
-        run: node scripts/inspect-tevy-sunflower.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: growth-lab-browser-renders-and-asset-audit
