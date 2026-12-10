@@ -7,5 +7,24 @@
   "intendedUse": "Growth Lab stage-transition and scene-structure benchmark only",
   "notFor": "Do not treat the four static stages as continuous organ-level growth or final Petalya art",
   "modified": false,
-  "retrieval": "CI audit downloads the GLB URL exposed by the official Grab3D metadata API and records its SHA-256 and GLB hierarchy."
+  "retrieval": "CI audit downloads the GLB URL exposed by the official Grab3D metadata API and records its SHA-256 and GLB hierarchy.",
+  "retrievedAt": "2026-12-10T07:24:05.353Z",
+  "fileBytes": 1330880,
+  "sha256": "22d15ffb1f695bde563a3e47941db25d7b65ca715ba7744a6059774170bd3ef1",
+  "glbVersion": 2,
+  "triangleCount": 18439,
+  "textureResolution": 1024,
+  "nodeCount": 5,
+  "stageMeshCount": 4,
+  "stageNodeNames": [
+    "sunflower-crop-stages_stage1",
+    "sunflower-crop-stages_stage2",
+    "sunflower-crop-stages_stage3",
+    "sunflower-crop-stages_stage4"
+  ],
+  "origin": {
+    "method": "procedural",
+    "aiContent": false,
+    "aiAssistedCode": true
+  }
 }
