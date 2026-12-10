@@ -190,3 +190,10 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - Added a visible seed state before emergence, a smooth emergence parameter, and monotonic-emergence regression tests. The seed-to-sprout transition is now represented instead of rendering a tiny bare stem from day zero.
 - Disc florets and receptacle now darken toward mature seed-head tones as senescence progresses.
 - The five-screenshot CI acceptance is retained. The latest code changes have a new CI run in progress; do not reuse the previous screenshots as proof of the corrected geometry. Reinspect the new five-image artifact after that run passes.
+
+
+### Second browser inspection — seed state and flower-disc correction
+- Run `48491792733` passed the complete pipeline, including five new Chromium screenshots and artifact upload (`16374852344`).
+- Inspected all five images. The day-0 state now shows a planted seed rather than a bare stem; the flower-head vertical spike is gone and the bloom silhouette is readable.
+- The screenshot exposed a second organ-layering issue: the green receptacle sphere overlapped the brown disc, leaving only a narrow brown rim. Raised the receptacle disk and instanced florets to the top surface and made the receptacle darken with senescence.
+- The next CI run must regenerate and inspect the screenshots again; the current v2 artifact predates this last disc-depth correction.
