@@ -226,3 +226,25 @@ Sources: [Tevy docs](https://tevy.dev/docs), [Sunflower v1](https://tevy.dev/mod
 FoliMesh's own terms add a relevant deterministic-generation claim: same parameters and seed produce the same asset. This is worth benchmarking against our pure-function engine, but its export/download is metered and commercial use requires a paid license; do not treat its browser preview as a free distributable asset.
 
 Source: [FoliMesh terms](https://folimesh.com/terms).
+
+
+
+## 12. Tevy Sunflower v1 — actual binary inspection (2026-12-10)
+
+The pinned LOD0 GLB was downloaded by the Growth Lab CI job, parsed as GLB 2.0, hashed and retained in the CI artifact for reproducibility.
+
+- Source: https://tevy.dev/models/sunflower
+- Pinned download: https://tevy.dev/models/sunflower/v1/lod0.glb
+- Source-declared license: CC0 1.0
+- Actual downloaded size: 1,102,516 bytes
+- SHA-256: `e820b5dd445f4e3a5dde404d0611ed212a0320eae26521f3ae3d6908d9f52d98`
+- GLB: version 2; required extensions: `EXT_meshopt_compression`, `KHR_mesh_quantization`, `KHR_texture_basisu`.
+- Scene structure: one node named `single`, one mesh named `single`, two primitives, two materials, four embedded KTX2 images.
+- Vertex attributes include `POSITION`, `NORMAL`, `TEXCOORD_0`, `COLOR_0`, and custom `_WIND`.
+- Material modes: one alpha-mask, double-sided foliage material; one opaque, double-sided solid material.
+
+**Engineering conclusion:** Tevy is a strong lightweight whole-plant benchmark and a useful wind-shader reference. It is not an organ-rigged growth asset: the actual GLB contains one merged scene node and one mesh, so stem, leaves, receptacle and ray florets cannot be independently grown or hidden through node visibility. The custom `_WIND` vertex attribute is present and is a concrete input for a future custom wind shader. Its alpha-mask foliage and KTX2 textures are also useful material references.
+
+**Adoption decision:** approve for isolated Growth Lab comparison only; do not replace the procedural engine or Garden artwork. Keep the pinned version and hash. For production integration, either write a vertex shader that consumes `_WIND`, or bake the GLB to a supported runtime format after preserving source provenance. Organ-level lifecycle remains owned by Petalya's deterministic state engine.
+
+CI artifact: `growth-lab-browser-renders-and-asset-audit` (run `48493369523`, artifact `16375811444`). It contains the untouched GLB, inspection JSON, source/license note and five procedural-stage screenshots.
