@@ -13,6 +13,7 @@ export interface GrowthState {
   leafUnfold: number
   budScale: number
   flowerOpen: number
+  senescence: number
   variation: { stemLean: number; leafSpread: number; bloomScale: number }
   stateHash: string
 }
@@ -80,6 +81,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     leafUnfold: vegetative,
     budScale: bud,
     flowerOpen: bloom,
+    senescence: fading,
     variation,
     stateHash,
   }
