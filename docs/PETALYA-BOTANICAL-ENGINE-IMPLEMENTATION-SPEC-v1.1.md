@@ -774,3 +774,17 @@ Growth Clock → Growth Engine → Plant Organ Model → Three.js Renderer
 - Determinism is covered by `tests/botanical-organs.test.mjs`; stage progression, organ count and finite parameters are asserted.
 
 This is the first separation boundary, not a final botanical morphology model. Next refinements should introduce species-specific organ topology (alternate leaf phyllotaxis, internode lengths, leaf shape profiles, capitulum/receptacle and ray/disc florets) as data, while keeping the organ descriptor interface stable. Do not add a generic plant model that erases species-specific architecture.
+
+
+## Phase 0C — sunflower-specific continuous organ growth
+
+The prototype now separates a species profile from the renderer:
+
+- `src/botanical/species/sunflower.ts` defines Helianthus annuus morphology controls: 137.5° phyllotactic divergence, node count and timing, internode count, leaf proportions, capitulum ray-floret and disc-floret counts.
+- `growth.ts` now preserves fractional virtual age instead of flooring to whole days. Seed-derived phenotype controls include phyllotaxis phase, internode scale, leaf shape and ray-floret scale, in addition to stem lean, leaf spread and bloom scale.
+- `organs.ts` describes stable leaf primordia with continuous visibility/unfold curves, node positions, golden-angle arrangement, stem internode descriptors, and capitulum composition. It remains renderer-independent.
+- Growth Lab's day scrubber samples quarter-day increments. Offline reconstruction remains deterministic because all phenotype variation is derived from the seed and all age-dependent values are pure functions.
+
+Regression coverage includes fractional-age preservation, continuous leaf emergence, golden-angle leaf divergence, internode topology, floret counts, per-seed phenotype stability and finite organ parameters across representative ages.
+
+**Calibration caveat:** the sunflower profile is a species-specific engineering scaffold, not a peer-reviewed botanical parameter set. Exact node timing, leaf dimensions, head diameter and floret counts must be calibrated against selected botanical references and the target cultivar. Internode descriptors are now exposed by the core but the current renderer still uses a continuous tapered stem mesh; per-internode geometry is a next implementation step.
