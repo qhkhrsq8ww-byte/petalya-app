@@ -59,7 +59,8 @@ function stageAt(day: number): LabStage {
 }
 
 export function evaluateGrowth(input: GrowthInput): GrowthState {
-  const ageDays = Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, Math.floor(input.ageDays)))
+  const requestedAge = Number.isFinite(input.ageDays) ? Math.floor(input.ageDays) : 0
+  const ageDays = Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, requestedAge))
   const vegetative = smoothstep((ageDays - 3) / 38)
   const bud = smoothstep((ageDays - 29) / 27)
   const bloom = smoothstep((ageDays - 54) / 12) * (1 - smoothstep((ageDays - 77) / 5))
