@@ -108,5 +108,5 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 
 - Draft PR #20 now has successful GitHub Actions runs for both `Growth Lab CI` and the repository's existing `Petalya quality checks`.
 - Verified steps on the tested commit: pnpm install, TypeScript typecheck, Node test suite, production build, and production smoke test for the app/artwork routes.
-- CI generated a real pnpm v9-format lockfile from the pinned pnpm 12.3.4 environment and exposed it as a short-lived artifact for inspection. The branch still needs the lockfile committed and a frozen-lockfile run against the resulting branch head before this is considered reproducible.
-- The workflow has now been adjusted to commit the generated lockfile on same-repository pull requests and immediately validate it with `pnpm install --frozen-lockfile`. This automation is pending its next successful run; do not claim the lockfile is committed yet.
+- CI generated a real pnpm v9-format lockfile with the pinned pnpm 12.3.4 environment. The 1,333-line `pnpm-lock.yaml` is now committed to the feature branch.
+- The PR workflow successfully generated and committed the lockfile, then passed `pnpm install --frozen-lockfile` in the same job. The workflow has since been simplified back to read-only permissions and frozen-lockfile-only installation; a fresh run is checking the final branch head.
