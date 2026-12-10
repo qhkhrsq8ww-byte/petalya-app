@@ -110,3 +110,14 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - Verified steps on the tested commit: pnpm install, TypeScript typecheck, Node test suite, production build, and production smoke test for the app/artwork routes.
 - CI generated a real pnpm v9-format lockfile with the pinned pnpm 12.3.4 environment. The 1,333-line `pnpm-lock.yaml` is now committed to the feature branch.
 - The PR workflow successfully generated and committed the lockfile, then passed `pnpm install --frozen-lockfile`. The final branch-head Growth Lab CI run is green: frozen install, typecheck, tests, and production build all passed. The repository's existing quality workflow also passed its production build and artwork-route smoke test. The workflow now uses read-only permissions and frozen-lockfile-only installation.
+
+
+## Progress update — 2026-12-10 (organ geometry refinement)
+
+- Replaced the constant-radius stem tube with a custom tapered tube following a curved centerline; radius narrows toward the upper stem.
+- Leaf expansion now uses the growth evaluator's `leafUnfold` parameter, while leaf positions retain deterministic golden-angle phyllotaxis.
+- Added a separate central-vein line geometry and increased leaf silhouette sampling.
+- Increased seed-disc point density and added a distinct outer involucre/bract ring around the flower head.
+- Added a small per-petal deterministic shape variation and a slightly inclined flower head to avoid a mechanically flat radial badge appearance.
+- These are procedural visual hypotheses, not a botanical validation claim. The next pass must compare against licensed sunflower photographs/models and browser screenshots at representative ages.
+- Change committed as `ce5878c`. CI for this new commit has not yet been checked.
