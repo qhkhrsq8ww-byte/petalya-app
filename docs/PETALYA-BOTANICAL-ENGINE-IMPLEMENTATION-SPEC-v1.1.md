@@ -807,15 +807,11 @@ The human-rhythm adapter is deliberately metaphorical and opt-in:
 The adapter accepts only normalized 0..1 summaries. It must not ingest raw heart-rate values, diagnose health, infer actual soil moisture, or punish missing data. Missing values default to neutral 0.5. Environment is optional; omitting it preserves a neutral baseline. All responses are bounded and deterministic for replay. This mapping is an interaction metaphor requiring product validation, not a biological claim.
 
 
-## 决策修订 — 健康趋势响应边界（解除冻结）
+## 历史决策记录 — 健康趋势响应范围（已被最新决策取代）
 
-本节覆盖并取代上文 Phase 0C+ 中“环境线索直接调节器官形态/花期”的实验描述。自本修订起，产品规则明确为：
+此前曾讨论将健康趋势限制为只影响生长速度和姿态，并禁止其直接影响器官形态与花期。**该限制已由下方“最新产品决策 — 健康趋势可影响多维植物表现（解除冻结）”正式取代，不再作为当前产品规则。**
 
-- 人体节律映射仍为：movement → light-like cue；sleep → water-like rhythm cue；long-term heart-rate trend → temperature-like rhythm cue。仅使用用户明确授权的归一化长期摘要；缺失值保持中性 0.5。
-- 三类线索合成为温和节律分数，只允许影响生长速度（时间轴到生物日龄的推进速率）与独立姿态状态（Flourishing / Poised / Resting）。姿态不等同于生命周期阶段。
-- 不允许直接影响器官拓扑、叶片数量/尺寸/宽度/下垂、节间比例、茎秆形态、花盘尺寸、舌状花/管状花数量、花色、花期长度或衰老压力。
-- 不允许改变生命周期阶段顺序，不以单日波动触发姿态变化；正式健康接入前，输入必须是经产品规则定义的平滑长期趋势摘要。
-- 当前 Growth Lab 只验证确定性归一化输入、速度和姿态投影；不接入真实健康账户，不代表医疗或生理判断。
+当前规则以最新决策章节为唯一准则：movement、sleep、long-term heart-rate trend 经归一化和平滑后，可影响生长速度、姿态、叶片形态、花色与花期；器官数量和物种拓扑、生命周期阶段顺序仍保持稳定。
 
 
 
