@@ -5,6 +5,7 @@ import { Suspense, useMemo } from 'react'
 import { useLoader } from '@react-three/fiber'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
+import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
 const MODEL_URL = '/botanical/sunflower/tevy-sunflower-v1-lod0.glb'
@@ -17,8 +18,15 @@ function TevyModel() {
     loader.setKTX2Loader(ktx2)
     loader.setMeshoptDecoder(MeshoptDecoder)
   })
-  const scene = useMemo(() => gltf.scene.clone(true), [gltf.scene])
-  return <primitive object={scene} />
+  const fitted = useMemo(() => {
+    const scene = gltf.scene.clone(true)
+    const bounds = new THREE.Box3().setFromObject(scene)
+    const size = bounds.getSize(new THREE.Vector3())
+    const center = bounds.getCenter(new THREE.Vector3())
+    const scale = 2.55 / Math.max(size.y, 0.001)
+    return { scene, center, scale }
+  }, [gltf.scene])
+  return <group scale={fitted.scale} position={[-fitted.center.x * fitted.scale, -0.9 - fitted.center.y * fitted.scale, -fitted.center.z * fitted.scale]}><primitive object={fitted.scene} /></group>
 }
 
 export default function TevyBenchmark3D() {
