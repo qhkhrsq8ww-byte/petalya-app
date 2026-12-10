@@ -83,6 +83,9 @@ jobs:
             pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=$day" "artifacts/growth-lab-day-$day.png"
             test -s "artifacts/growth-lab-day-$day.png"
           done
+          echo "Rendering pinned Tevy GLB benchmark"
+          pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 12000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=60&renderer=tevy" "artifacts/growth-lab-tevy-day-60.png"
+          test -s "artifacts/growth-lab-tevy-day-60.png"
       - name: Download and inspect pinned Tevy sunflower GLB
         run: node scripts/inspect-tevy-sunflower.mjs
       - uses: actions/upload-artifact@v4
