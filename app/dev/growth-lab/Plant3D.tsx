@@ -100,10 +100,10 @@ function Leaves({ organs, height }: { organs: LeafOrgan[]; height: number }) {
     new THREE.LineCurve3(new THREE.Vector3(0, 0.02, 0.009), new THREE.Vector3(0, 0.96, 0.009)),
     12, 0.003, 5, false,
   ), [])
-  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, y: height * organ.heightRatio, length: organ.length, droop: organ.droop, senescence: organ.senescence }))
+  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, y: height * organ.heightRatio, length: organ.length, widthRatio: organ.widthRatio, visibility: organ.visibility, droop: organ.droop, senescence: organ.senescence }))
 
   return <group>
-    {leaves.map((leaf) => <group key={leaf.key} position={[0, leaf.y, 0]} rotation={[0, leaf.angle, -Math.PI / 2 + leaf.droop]} scale={[leaf.length, leaf.length, leaf.length]}>
+    {leaves.map((leaf) => <group key={leaf.key} position={[0, leaf.y, 0]} rotation={[0, leaf.angle, -Math.PI / 2 + leaf.droop]} scale={[leaf.length * leaf.visibility, leaf.length * leaf.widthRatio * leaf.visibility, leaf.length * leaf.visibility]}>
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshPhysicalMaterial color={new THREE.Color('#718957').lerp(new THREE.Color('#9a8054'), leaf.senescence * 0.72)} roughness={0.78 + leaf.senescence * 0.16} side={THREE.DoubleSide} transmission={0.16 * (1 - leaf.senescence)} thickness={0.08} ior={1.36} attenuationColor="#9dbb72" attenuationDistance={0.35} sheen={0.2} sheenRoughness={0.9} />
       </mesh>
@@ -132,9 +132,9 @@ function makeDiscFloretTransforms(count: number): THREE.Matrix4[] {
   return transforms
 }
 
-function DiscFlorets({ senescence }: { senescence: number }) {
+function DiscFlorets({ senescence, count }: { senescence: number; count: number }) {
   const meshRef = useRef<THREE.InstancedMesh>(null)
-  const transforms = useMemo(() => makeDiscFloretTransforms(420), [])
+  const transforms = useMemo(() => makeDiscFloretTransforms(count), [])
   const geometry = useMemo(() => new THREE.ConeGeometry(1, 2, 5), [])
   const material = useMemo(() => new THREE.MeshStandardMaterial({ color: new THREE.Color('#b87932').lerp(new THREE.Color('#493522'), senescence), roughness: 0.92 }), [senescence])
   useLayoutEffect(() => {
@@ -155,9 +155,9 @@ function makePetalGeometry(): THREE.BufferGeometry {
   return geometry
 }
 
-function FlowerHead({ open, scale, senescence }: { open: number; scale: number; senescence: number }) {
+function FlowerHead({ open, scale, senescence, rayFloretCount, rayFloretScale, discFloretCount }: { open: number; scale: number; senescence: number; rayFloretCount: number; rayFloretScale: number; discFloretCount: number }) {
   const petalGeometry = useMemo(makePetalGeometry, [])
-  const petalCount = 42
+  const petalCount = rayFloretCount
   const petalRadius = 0.075 + open * 0.065 * scale
   const bractGeometry = useMemo(() => {
     const shape = new THREE.Shape()
@@ -180,7 +180,7 @@ function FlowerHead({ open, scale, senescence }: { open: number; scale: number; 
     })}
     {[0, 1].map((row) => Array.from({ length: petalCount }, (_, index) => {
       const angle = (index + row * 0.5) * Math.PI * 2 / petalCount
-      const petalScale = open * (1 - senescence * 0.28) * (0.88 + 0.12 * Math.sin(index * 2.4 + row))
+      const petalScale = open * rayFloretScale * (1 - senescence * 0.28) * (0.88 + 0.12 * Math.sin(index * 2.4 + row))
       return <mesh key={row + '-' + index} geometry={petalGeometry} position={[Math.cos(angle) * (petalRadius + row * 0.018), Math.sin(angle) * (petalRadius + row * 0.018), 0.004 + row * 0.002]} rotation={[0, 0, angle - Math.PI / 2]} scale={[petalScale * 0.9, petalScale * 0.94, 1]} castShadow>
         <meshPhysicalMaterial color={new THREE.Color(index % 7 === 0 ? '#f0cf79' : '#e3ad48').lerp(new THREE.Color('#9b8656'), senescence * 0.62)} roughness={0.62 + senescence * 0.28} sheen={0.35 * (1 - senescence)} sheenRoughness={0.8} side={THREE.DoubleSide} />
       </mesh>
@@ -189,7 +189,7 @@ function FlowerHead({ open, scale, senescence }: { open: number; scale: number; 
       <cylinderGeometry args={[1, 1, 0.025, 48]} />
       <meshStandardMaterial color={new THREE.Color("#694522").lerp(new THREE.Color("#493522"), senescence)} roughness={1} />
     </mesh>
-    <DiscFlorets senescence={senescence} />
+    <DiscFlorets senescence={senescence} count={discFloretCount} />
   </group>
 }
 
@@ -210,9 +210,9 @@ function Sunflower({ day, seed }: { day: number; seed: string }) {
     {plant.emergence >= 0.04 && <group ref={windRef}>
       <Leaves organs={organs.leaves} height={height} />
       {organs.flower && <group position={[plant.variation.stemLean * 0.026, height, 0]}>
-        {plant.stage === 'budding'
-          ? <mesh scale={[0.12 + plant.budScale * 0.04, 0.15 + plant.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>
-          : <FlowerHead open={organs.flower.openness} scale={organs.flower.scale} senescence={organs.flower.senescence} />}
+        {organs.flower.openness < 0.035
+          ? <mesh scale={[0.12 + organs.flower.budScale * 0.04, 0.15 + organs.flower.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>
+          : <FlowerHead open={organs.flower.openness} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} />}
       </group>}
     </group>}
     <mesh position={[0, 0.015, 0]} scale={[0.17, 0.035, 0.13]} receiveShadow><sphereGeometry args={[1, 24, 12]}/><meshStandardMaterial color="#76644b" roughness={1}/></mesh>
