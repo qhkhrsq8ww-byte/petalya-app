@@ -211,7 +211,7 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
     {organs.stem === null ? <Seed /> : <Stem height={organs.stem.height} lean={organs.stem.lean} />}
     {plant.emergence >= 0.04 && <group ref={windRef}>
       <Leaves organs={organs.leaves} height={height} />
-      {organs.flower && <group position={[plant.variation.stemLean * 0.026, height, 0]}>
+      {organs.flower && <group position={[(organs.stem?.lean ?? plant.variation.stemLean) * 0.026, height, 0]}>
         {organs.flower.openness < 0.035
           ? <mesh scale={[0.12 + organs.flower.budScale * 0.04, 0.15 + organs.flower.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>
           : <FlowerHead open={organs.flower.openness} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} />}
