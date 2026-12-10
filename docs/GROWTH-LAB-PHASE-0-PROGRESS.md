@@ -132,3 +132,23 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - Reference basis: Kew Plants of the World Online describes hairy leaves with toothed margins and long petioles, plus a capitulum with outer ray florets, inner spiral disc florets, and three rows of bracts. Cornell CALS describes 2–3 overlapping rows of tapered bracts. Sources: https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:119003-2/general-information and https://cals.cornell.edu/weed-science/weed-profiles/common-sunflower.
 - This correction supersedes the earlier inaccurate description of golden-angle leaf placement along the stem. The prior preview was a visual approximation, not a botanically validated arrangement.
 - Fix committed as `8c73bef`; CI is pending.
+
+
+## Progress update — 2026-12-10 (capitulum organs, serrated leaves, translucent materials)
+
+### Visual implementation
+- Rebuilt the leaf silhouette as a broad ovate blade with repeated shallow marginal teeth. The midrib remains separate geometry; leaf material now uses a restrained physical transmission value, thickness, attenuation tint and sheen to approximate thin illuminated foliage.
+- Replaced the single seed-disc point cloud with an instanced set of 420 individually modeled disc florets placed by deterministic golden-angle phyllotaxis. Each floret has a seed-derived-independent but fixed per-index size variation and is oriented outward from the receptacle.
+- Added two staggered rings of ray florets and a separate outer involucre/bract layer, so the capitulum reads as distinct botanical organs rather than one brown sphere with yellow spokes.
+- Added a subtle rear/side fill light to reveal leaf transmission and petal surface response.
+- Added a `?day=N` query parameter to Growth Lab for repeatable browser review without changing the canonical growth evaluator or Garden state.
+
+### Browser-render acceptance added
+- Growth Lab CI now installs Chromium, starts the production Next.js server, and captures full-page browser screenshots for days 0, 12, 35, 60 and 80.
+- The five PNGs are uploaded as the `growth-lab-browser-renders` Actions artifact. This makes the actual browser output inspectable for each CI run, alongside frozen install, typecheck, tests and production build.
+- Important distinction: screenshot capture confirms that Chromium can navigate and render the page, but visual quality still requires inspecting the resulting artifacts. A screenshot is not a botanical accuracy or cross-device performance certification.
+
+### Current validation
+- Code commits: capitulum/leaf/material work `95ab690`, leaf centering `3a5310f`, age query support `377aec5`, browser screenshot workflow `23d5b5d`, instanced floret orientation/setup `a3a46f9`.
+- CI is triggered by the latest changes. Do not mark the acceptance criteria complete until the latest run passes and its screenshot artifacts have been inspected.
+- No final licensed reference model has been adopted; the procedural geometry remains a prototype. Leaf serration depth, trichomes, venation hierarchy, true ray-floret curvature, disc-floret maturity and PBR values still need reference review.
