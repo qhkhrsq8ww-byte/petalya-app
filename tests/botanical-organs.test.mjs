@@ -138,6 +138,8 @@ test("extreme rhythm profiles keep all organ and phenotype values finite and bou
       const state = evaluateGrowth({ seed: "extreme-rhythm", ageDays: age, environment })
       const organs = describePlantOrgans(state)
       assert.ok(state.response.pace >= 0.92 && state.response.pace <= 1.08)
+      assert.ok(state.response.postureLean >= -1.5 && state.response.postureLean <= 1.5)
+      assert.ok(state.flowerOpen >= 0 && state.flowerOpen <= 1)
       assert.ok(state.response.leafVigor >= 0.82 && state.response.leafVigor <= 1.18)
       assert.ok(state.response.leafTurgor >= 0.82 && state.response.leafTurgor <= 1.18)
       assert.ok(state.response.bloomPotential >= 0.82 && state.response.bloomPotential <= 1.18)
