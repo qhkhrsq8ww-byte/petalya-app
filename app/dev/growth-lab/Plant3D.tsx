@@ -186,7 +186,7 @@ function makePetalGeometry(): THREE.BufferGeometry {
   return geometry
 }
 
-function FlowerHead({ open, scale, senescence, rayFloretCount, rayFloretScale, discFloretCount, colorHue, colorSaturation }: { open: number; scale: number; senescence: number; rayFloretCount: number; rayFloretScale: number; discFloretCount: number; colorHue: number; colorSaturation: number }) {
+function FlowerHead({ open, scale, senescence, rayFloretCount, rayFloretScale, discFloretCount, colorHue, colorSaturation, receptacleScale, bractScale, rayFloretAbscission, discMaturity }: { open: number; scale: number; senescence: number; rayFloretCount: number; rayFloretScale: number; discFloretCount: number; colorHue: number; colorSaturation: number; receptacleScale: number; bractScale: number; rayFloretAbscission: number; discMaturity: number }) {
   const petalGeometry = useMemo(makePetalGeometry, [])
   const petalCount = rayFloretCount
   const petalColor = new THREE.Color().setHSL(colorHue / 360, colorSaturation, 0.62)
@@ -200,19 +200,19 @@ function FlowerHead({ open, scale, senescence, rayFloretCount, rayFloretScale, d
     return new THREE.ShapeGeometry(shape, 12)
   }, [])
   return <group rotation={[-0.34, 0, 0.12]}>
-    <mesh position={[0, 0, -0.035]} scale={[0.19, 0.19, 0.07]} castShadow>
+    <mesh position={[0, 0, -0.035]} scale={[0.19 * receptacleScale, 0.19 * receptacleScale, 0.07 * receptacleScale]} castShadow>
       <sphereGeometry args={[1, 32, 20]} />
       <meshStandardMaterial color={new THREE.Color("#6c7b45").lerp(new THREE.Color("#493522"), senescence)} roughness={0.94} />
     </mesh>
     {Array.from({ length: 24 }, (_, index) => {
       const angle = index * Math.PI * 2 / 24
-      return <mesh key={index} geometry={bractGeometry} position={[Math.cos(angle) * 0.135, Math.sin(angle) * 0.135, -0.025]} rotation={[0, 0, angle - Math.PI / 2]} scale={[0.7, 0.8, 1]} castShadow>
+      return <mesh key={index} geometry={bractGeometry} position={[Math.cos(angle) * 0.135, Math.sin(angle) * 0.135, -0.025]} rotation={[0, 0, angle - Math.PI / 2]} scale={[0.7 * bractScale, 0.8 * bractScale, 1]} castShadow>
         <meshStandardMaterial color="#71864b" roughness={0.95} side={THREE.DoubleSide} />
       </mesh>
     })}
     {[0, 1].map((row) => Array.from({ length: petalCount }, (_, index) => {
       const angle = (index + row * 0.5) * Math.PI * 2 / petalCount
-      const petalScale = open * rayFloretScale * (1 - senescence * 0.28) * (0.88 + 0.12 * Math.sin(index * 2.4 + row))
+      const petalScale = open * rayFloretScale * (1 - rayFloretAbscission) * (1 - senescence * 0.28) * (0.88 + 0.12 * Math.sin(index * 2.4 + row))
       return <mesh key={row + '-' + index} geometry={petalGeometry} position={[Math.cos(angle) * (petalRadius + row * 0.018), Math.sin(angle) * (petalRadius + row * 0.018), 0.004 + row * 0.002]} rotation={[0, 0, angle - Math.PI / 2]} scale={[petalScale * 0.9, petalScale * 0.94, 1]} castShadow>
         <meshPhysicalMaterial color={petalColor.clone().lerp(new THREE.Color('#9b8656'), senescence * 0.62)} roughness={0.62 + senescence * 0.28} sheen={0.35 * (1 - senescence)} sheenRoughness={0.8} side={THREE.DoubleSide} />
       </mesh>
@@ -246,10 +246,10 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
             <Cotyledons organs={organs.cotyledons} height={height} />
             <Leaves organs={organs.leaves} height={height} />
             {organs.flower && (
-              <group position={[(organs.stem?.lean ?? plant.variation.stemLean) * 0.026, height, 0]}>
+              <group position={[(organs.stem?.lean ?? plant.variation.stemLean) * 0.026, height, 0]} rotation={[0, 0, organs.flower.headDroop * 0.52]}>
                 {organs.flower.openness < 0.035
                   ? <mesh scale={[0.12 + organs.flower.budScale * 0.04, 0.15 + organs.flower.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]} /><meshStandardMaterial color="#738653" roughness={0.9} /></mesh>
-                  : <FlowerHead open={organs.flower.openness} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} />}
+                  : <FlowerHead open={organs.flower.openness} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} receptacleScale={organs.flower.receptacleScale} bractScale={organs.flower.bractScale} rayFloretAbscission={organs.flower.rayFloretAbscission} discMaturity={organs.flower.discMaturity} />}
               </group>
             )}
           </group>
