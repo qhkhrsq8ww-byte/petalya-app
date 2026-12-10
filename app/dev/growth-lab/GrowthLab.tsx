@@ -21,7 +21,9 @@ export default function GrowthLab() {
   const [seed, setSeed] = useState('petalya-sunflower-01')
   const [renderer, setRenderer] = useState<'procedural' | 'tevy'>('procedural')
   useEffect(() => {
-    const requestedDay = Number(new URLSearchParams(window.location.search).get('day'))
+    const params = new URLSearchParams(window.location.search)
+    const requestedDay = Number(params.get('day'))
+    if (params.get('renderer') === 'tevy') setRenderer('tevy')
     if (Number.isFinite(requestedDay) && window.location.search.includes('day=')) {
       setDay(Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, Math.floor(requestedDay))))
     }
