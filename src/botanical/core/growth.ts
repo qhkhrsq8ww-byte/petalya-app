@@ -22,7 +22,7 @@ export interface GrowthState {
   senescence: number
   environment: PlantEnvironment
   posture: PlantPosture
-  response: { pace: number; rhythmScore: number; leafVigor: number; leafTurgor: number; bloomPotential: number; flowerHueShift: number; flowerSaturation: number; floweringDurationDays: number }
+  response: { pace: number; rhythmScore: number; leafVigor: number; leafTurgor: number; bloomPotential: number; flowerHueShift: number; flowerSaturation: number; floweringDurationDays: number; postureLean: number }
   variation: { stemLean: number; leafSpread: number; bloomScale: number; phyllotaxisPhase: number; internodeScale: number; leafShape: number; rayFloretScale: number; flowerHue: number }
   stateHash: string
 }
@@ -87,7 +87,8 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const bloomPotential = Math.max(0.82, Math.min(1.18, 1 + (light - 0.5) * 0.10 + (water - 0.5) * 0.08 + (temperature - 0.5) * 0.06))
   const flowerHueShift = (light - 0.5) * 7 + (water - 0.5) * 3 + (temperature - 0.5) * 5
   const flowerSaturation = clamp01(0.82 + (light - 0.5) * 0.16 + (water - 0.5) * 0.08 + (temperature - 0.5) * 0.08)
-  const floweringDurationDays = 20 + (light - 0.5) * 2 + (water - 0.5) * 5 + (temperature - 0.5) * 3
+  const floweringDurationDays = 20 + (light - 0.5) * 1 + (water - 0.5) * 2.5 + (temperature - 0.5) * 1.5
+  const postureLean = (0.5 - rhythmScore) * 3
   const fadingStart = 77 + (floweringDurationDays - 20)
   const biologicalAge = Math.min(LAB_LIFECYCLE_DAYS, ageDays * pace)
   const emergence = smoothstep((biologicalAge - 1) / 4)
@@ -106,7 +107,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     rayFloretScale: range(input.seed, "ray-floret-scale", 0.94, 1.06),
     flowerHue: range(input.seed, "flower-hue", -4.5, 4.5),
   }
-  const values = [ageDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
+  const values = [ageDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
     ageDays,
@@ -121,7 +122,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     senescence: fading,
     environment: { light, water, temperature },
     posture,
-    response: { pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays },
+    response: { pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean },
     variation,
     stateHash,
   }
