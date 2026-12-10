@@ -216,3 +216,35 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - Decision: retain as a lightweight appearance/material/wind benchmark only. Do not make it the canonical plant or replace the procedural lifecycle engine.
 - Audit artifact: run `48493369523`, artifact `16375811444`. Browser acceptance and the asset download/GLB parse step all succeeded.
 - Added a Tevy benchmark renderer in Growth Lab using MeshoptDecoder + KTX2Loader, with a dedicated browser screenshot route. This final renderer change has a new CI run pending; do not claim the Tevy browser render is visually accepted until its screenshot artifact is inspected.
+
+
+## Progress update — 2026-12-10 (four-core integration)
+
+### Four core boundaries
+
+1. **Growth Clock** — maps an immutable `plantedAt` instant and an explicit `observedAt` instant to a whole-day age. It has no timer, no hidden wall-clock read, and reconstructs the correct age after the app has been offline.
+2. **Deterministic Growth Engine** — `evaluateGrowth({ seed, ageDays })` remains a pure, replayable species/lifecycle evaluator. The 80-day sunflower curve remains a lab fixture only.
+3. **Botanical Model Generator** — the current procedural sunflower geometry is the first generator prototype. Tevy is retained only as a merged whole-plant appearance/material/wind benchmark; it cannot provide independently growing organs.
+4. **Three.js Renderer** — R3F consumes generated geometry/state and adds presentation-only wind. Render-time motion must never mutate canonical growth state.
+
+### Growth Clock implementation
+
+- Added `src/botanical/core/clock.ts` with `resolveGrowthAgeDays` and `evaluateGrowthClock`.
+- Age is calculated from absolute instants in fixed 24-hour intervals, not local calendar midnight; this avoids device-timezone changes moving a plant backward or forward.
+- Future planting instants clamp to day zero; invalid timestamps throw a clear `RangeError`.
+- Added `tests/growth-clock.test.mjs` for exact day boundaries, deterministic replay, future timestamps, invalid inputs, and Date/epoch support.
+- This is a standalone clock primitive. It has not been wired into Garden or persisted state, and it does not decide species lifecycle duration.
+
+### Tevy benchmark and artifact correction
+
+- Latest verified code commit before this update: `db281cd9fe645e4e59a88686b33a52a0c6b2073f`.
+- CI run `48494081247` passed the full pipeline, including the production Chromium screenshot step.
+- Downloaded and inspected its artifact. The five procedural day screenshots and Tevy source audit were present.
+- Found an artifact packaging omission: the workflow captured `growth-lab-tevy-day-60.png` but the upload glob did not include that filename. Updated `.github/workflows/growth-lab-ci.yml` to include `artifacts/growth-lab-tevy-day-*.png`.
+- The screenshot itself therefore has not yet been visually inspected from an artifact. The next successful run must include it; only then can the Tevy browser-render acceptance be closed.
+
+### Current validation status
+
+- The previous commit's typecheck, test, build, production route and five procedural browser renders passed.
+- The new Growth Clock and tests are committed; the new workflow run is pending and must pass before this slice is accepted.
+- No Garden integration, lifecycle-duration change, or PR merge was performed.
