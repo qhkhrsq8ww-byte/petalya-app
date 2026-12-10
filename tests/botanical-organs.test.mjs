@@ -31,10 +31,19 @@ test("sunflower phyllotaxis follows golden-angle divergence with stable seed pha
   assert.ok(Math.abs(a.leaves[1].angle - a.leaves[0].angle) > 2)
 })
 
-test("stem exposes species-specific internode parameters", () => {
-  const model = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 50 }))
-  assert.equal(model.stem.internodes.length, SUNFLOWER_MORPHOLOGY.stem.internodeCount)
-  assert.ok(model.stem.internodes.every((length) => length > 0))
+test("stem internodes elongate in sequence and node positions are cumulative", () => {
+  const early = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 12 }))
+  const middle = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 28 }))
+  const mature = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 50 }))
+  assert.equal(mature.stem.internodes.length, SUNFLOWER_MORPHOLOGY.stem.internodeCount)
+  assert.ok(early.stem.internodes[0] > 0)
+  assert.ok(early.stem.internodes[8] < middle.stem.internodes[8])
+  assert.ok(middle.stem.internodes[8] < mature.stem.internodes[8])
+  assert.ok(mature.stem.internodes.every((length) => length > 0))
+  assert.ok(mature.stem.nodeHeights.every((height, index) =>
+    Math.abs(height - mature.stem.internodes.slice(0, index + 1).reduce((sum, length) => sum + length, 0)) < 1e-9))
+  assert.ok(mature.stem.nodeHeights.every((height, index) => index === 0 || height > mature.stem.nodeHeights[index - 1]))
+  assert.ok(Math.abs(mature.stem.height - mature.stem.nodeHeights.at(-1)) < 1e-9)
 })
 
 test("capitulum descriptor carries species-specific ray and disc floret counts", () => {

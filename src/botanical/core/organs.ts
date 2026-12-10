@@ -48,14 +48,22 @@ function smoothstep(value: number): number {
 
 /** Deterministic, renderer-neutral Helianthus annuus organ descriptors. */
 export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
-  const height = (morphology.stem.baseHeight + growth.stemHeight * morphology.stem.growthHeight)
+  const targetStemHeight = (morphology.stem.baseHeight + growth.stemHeight * morphology.stem.growthHeight)
     * (0.2 + 0.8 * growth.emergence) * growth.variation.internodeScale
+  // Each internode has its own elongation window. Lower internodes start first;
+  // upper internodes follow later, so nodes and attached leaves move with the stem.
   const internodes = Array.from({ length: morphology.stem.internodeCount }, (_, index) => {
-    const t = (index + 1) / morphology.stem.internodeCount
-    return height * (0.055 + 0.035 * Math.sin(t * Math.PI)) * (0.92 + 0.08 * growth.variation.internodeScale)
+    const onset = 3.5 + index * 1.15
+    const elongation = smoothstep((growth.biologicalAgeDays - onset) / (13.5 + index * 0.18))
+    const weight = 0.88 + 0.12 * Math.sin(((index + 1) / morphology.stem.internodeCount) * Math.PI)
+    return targetStemHeight / morphology.stem.internodeCount * weight * elongation
   })
+  const internodeTotal = internodes.reduce((sum, length) => sum + length, 0)
+  const nodeHeights = internodes.map((_, index) => internodes.slice(0, index + 1).reduce((sum, length) => sum + length, 0))
   const stem = growth.emergence < 0.04 ? null : {
-    height, lean: growth.variation.stemLean + growth.response.postureLean, emergence: growth.emergence, internodes, nodeHeights: Array.from({ length: morphology.leaf.count }, (_, index) => 0.08 + ((index + 1) / morphology.leaf.count) * 0.78), nodeVisibility: Array.from({ length: morphology.leaf.count }, (_, index) => smoothstep((growth.biologicalAgeDays - morphology.leaf.firstNodeAge - index * morphology.leaf.nodeIntervalDays) / morphology.leaf.unfoldDays)),
+    height: internodeTotal, lean: growth.variation.stemLean + growth.response.postureLean,
+    emergence: growth.emergence, internodes, nodeHeights,
+    nodeVisibility: Array.from({ length: morphology.leaf.count }, (_, index) => smoothstep((growth.biologicalAgeDays - morphology.leaf.firstNodeAge - index * morphology.leaf.nodeIntervalDays) / morphology.leaf.unfoldDays)),
   }
 
   const rootProgress = smoothstep((growth.biologicalAgeDays - 0.4) / 2.6)
@@ -99,7 +107,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
       + Math.sin(index * 1.71) * morphology.phyllotaxis.phaseJitterRadians
     return {
       id: index, node, angle,
-      heightRatio: 0.08 + nodeRatio * 0.78,
+      heightRatio: (nodeHeights[Math.min(node - 1, nodeHeights.length - 1)] ?? 0) / Math.max(internodeTotal, 0.001),
       length,
       petioleLength: length * (0.19 + unfold * 0.07),
       widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1) * (0.92 + growth.response.leafVigor * 0.08),
