@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pnpm start -- --hostname 127.0.0.1 --port 3000 > /tmp/petalya-next.log 2>&1 &
+          pnpm exec next start --hostname 127.0.0.1 --port 3000 > /tmp/petalya-next.log 2>&1 &
           SERVER_PID=$!
           echo "Next.js production server PID: $SERVER_PID"
           for attempt in $(seq 1 40); do
