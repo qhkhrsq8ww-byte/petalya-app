@@ -73,6 +73,19 @@ function makeTaperedStem(height: number, lean: number): THREE.BufferGeometry {
   return geometry
 }
 
+function Seed() {
+  return <group position={[0, 0.025, 0]} rotation={[0.18, 0.2, 0.35]}>
+    <mesh scale={[0.046, 0.024, 0.031]} castShadow>
+      <sphereGeometry args={[1, 20, 14]} />
+      <meshStandardMaterial color="#765235" roughness={0.96} />
+    </mesh>
+    <mesh position={[0, 0.006, 0.006]} scale={[0.018, 0.007, 0.025]}>
+      <sphereGeometry args={[1, 16, 10]} />
+      <meshStandardMaterial color="#a27b4c" roughness={0.96} />
+    </mesh>
+  </group>
+}
+
 function Stem({ height, lean }: { height: number; lean: number }) {
   const geometry = useMemo(() => makeTaperedStem(height, lean), [height, lean])
   return <mesh geometry={geometry} castShadow receiveShadow>
@@ -126,11 +139,11 @@ function makeDiscFloretTransforms(count: number): THREE.Matrix4[] {
   return transforms
 }
 
-function DiscFlorets() {
+function DiscFlorets({ senescence }: { senescence: number }) {
   const meshRef = useRef<THREE.InstancedMesh>(null)
   const transforms = useMemo(() => makeDiscFloretTransforms(420), [])
   const geometry = useMemo(() => new THREE.ConeGeometry(1, 2, 5), [])
-  const material = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b87932', roughness: 0.92 }), [])
+  const material = useMemo(() => new THREE.MeshStandardMaterial({ color: new THREE.Color('#b87932').lerp(new THREE.Color('#493522'), senescence), roughness: 0.92 }), [senescence])
   useLayoutEffect(() => {
     if (!meshRef.current) return
     transforms.forEach((matrix, index) => meshRef.current!.setMatrixAt(index, matrix))
@@ -179,17 +192,17 @@ function FlowerHead({ open, scale, senescence }: { open: number; scale: number; 
         <meshPhysicalMaterial color={new THREE.Color(index % 7 === 0 ? '#f0cf79' : '#e3ad48').lerp(new THREE.Color('#9b8656'), senescence * 0.62)} roughness={0.62 + senescence * 0.28} sheen={0.35 * (1 - senescence)} sheenRoughness={0.8} side={THREE.DoubleSide} />
       </mesh>
     }))}
-    <mesh position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.17, 0.17, 1]} castShadow>
+    <mesh position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.17, 0.17, 0.17]} castShadow>
       <cylinderGeometry args={[1, 1, 0.025, 48]} />
-      <meshStandardMaterial color="#694522" roughness={1} />
+      <meshStandardMaterial color={new THREE.Color("#694522").lerp(new THREE.Color("#493522"), senescence)} roughness={1} />
     </mesh>
-    <DiscFlorets />
+    <DiscFlorets senescence={senescence} />
   </group>
 }
 
 function Sunflower({ day, seed }: { day: number; seed: string }) {
   const plant = evaluateGrowth({ ageDays: day, seed })
-  const height = 0.35 + plant.stemHeight * 1.35
+  const height = (0.35 + plant.stemHeight * 1.35) * (0.2 + 0.8 * plant.emergence)
   const windRef = useRef<THREE.Group | null>(null)
   const windPhase = (hashSeed(seed) % 1000) / 1000 * Math.PI * 2
 
@@ -199,15 +212,15 @@ function Sunflower({ day, seed }: { day: number; seed: string }) {
   })
 
   return <group position={[0, -0.9, 0]}>
-    <Stem height={height} lean={plant.variation.stemLean} />
-    <group ref={windRef}>
+    {plant.emergence < 0.04 ? <Seed /> : <Stem height={height} lean={plant.variation.stemLean} />}
+    {plant.emergence >= 0.04 && <group ref={windRef}>
       <Leaves count={plant.leafCount} height={height} spread={plant.variation.leafSpread} unfold={plant.leafUnfold} senescence={plant.senescence} />
       {plant.budScale > 0.02 && <group position={[plant.variation.stemLean * 0.026, height, 0]}>
         {plant.stage === 'budding'
           ? <mesh scale={[0.12 + plant.budScale * 0.04, 0.15 + plant.budScale * 0.05, 0.12]} castShadow><sphereGeometry args={[1, 24, 18]}/><meshStandardMaterial color="#738653" roughness={0.9}/></mesh>
           : <FlowerHead open={plant.stage === 'fading' ? 0.72 + plant.flowerOpen * 0.28 : plant.flowerOpen} scale={plant.variation.bloomScale} senescence={plant.senescence} />}
       </group>}
-    </group>
+    </group>}
     <mesh position={[0, 0.015, 0]} scale={[0.17, 0.035, 0.13]} receiveShadow><sphereGeometry args={[1, 24, 12]}/><meshStandardMaterial color="#76644b" roughness={1}/></mesh>
   </group>
 }
