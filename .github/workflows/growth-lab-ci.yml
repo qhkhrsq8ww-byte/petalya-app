@@ -43,6 +43,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --upgrade pip pyhelios3d
+      - name: Export upstream Helios sunflower leaf-optics reference
+        run: python scripts/botanical/export_helios_sunflower_reference.py --output artifacts/helios/sunflower-leaf-optics.json
       - run: pnpm install --frozen-lockfile
       - name: Fetch existing eight-stage sunflower art references from Git LFS
         run: |
@@ -114,11 +120,11 @@ jobs:
         with:
           name: growth-lab-browser-renders-and-asset-audit
           path: |
+            artifacts/helios/sunflower-leaf-optics.json
             artifacts/growth-lab-day-*.png
             artifacts/growth-lab-rhythm-*.png
             artifacts/growth-lab-tevy-day-*.png
             artifacts/growth-lab-grab3d-stage-*.png
             artifacts/asset-audit/tevy-sunflower-v1/**
             artifacts/asset-audit/grab3d-sunflower-crop-stages/**
-
           if-no-files-found: error
