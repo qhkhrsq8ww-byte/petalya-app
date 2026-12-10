@@ -1,0 +1,85 @@
+export type LabStage = "germination" | "seedling" | "budding" | "blooming" | "fading"
+
+export interface GrowthInput {
+  seed: string
+  ageDays: number
+}
+
+export interface GrowthState {
+  ageDays: number
+  stage: LabStage
+  stemHeight: number
+  leafCount: number
+  leafUnfold: number
+  budScale: number
+  flowerOpen: number
+  variation: { stemLean: number; leafSpread: number; bloomScale: number }
+  stateHash: string
+}
+
+// This 80-day profile is an isolated Growth Lab test fixture, not the approved Garden clock.
+export const LAB_LIFECYCLE_DAYS = 80
+
+export function hashSeed(seed: string): number {
+  let hash = 2166136261
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  return hash >>> 0
+}
+
+export function mulberry32(seed: number): () => number {
+  let value = seed >>> 0
+  return () => {
+    value += 0x6d2b79f5
+    let next = value
+    next = Math.imul(next ^ (next >>> 15), next | 1)
+    next ^= next + Math.imul(next ^ (next >>> 7), next | 61)
+    return ((next ^ (next >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function range(seed: string, key: string, min: number, max: number): number {
+  const random = mulberry32(hashSeed(`${seed}:${key}`))
+  return min + random() * (max - min)
+}
+
+function smoothstep(value: number): number {
+  const t = Math.max(0, Math.min(1, value))
+  return t * t * (3 - 2 * t)
+}
+
+function stageAt(day: number): LabStage {
+  if (day < 7) return "germination"
+  if (day < 26) return "seedling"
+  if (day < 56) return "budding"
+  if (day < 76) return "blooming"
+  return "fading"
+}
+
+export function evaluateGrowth(input: GrowthInput): GrowthState {
+  const ageDays = Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, Math.floor(input.ageDays)))
+  const vegetative = smoothstep((ageDays - 3) / 38)
+  const bud = smoothstep((ageDays - 29) / 27)
+  const bloom = smoothstep((ageDays - 54) / 12) * (1 - smoothstep((ageDays - 77) / 5))
+  const fading = smoothstep((ageDays - 76) / 4)
+  const variation = {
+    stemLean: range(input.seed, "stem-lean", -5, 5),
+    leafSpread: range(input.seed, "leaf-spread", 0.82, 1.18),
+    bloomScale: range(input.seed, "bloom-scale", 0.9, 1.1),
+  }
+  const values = [ageDays, vegetative, bud, bloom, fading, variation.stemLean, variation.leafSpread, variation.bloomScale]
+  const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
+  return {
+    ageDays,
+    stage: stageAt(ageDays),
+    stemHeight: 0.12 + vegetative * 0.78,
+    leafCount: ageDays < 9 ? 0 : Math.min(12, 2 + Math.floor(vegetative * 10)),
+    leafUnfold: vegetative,
+    budScale: bud,
+    flowerOpen: bloom,
+    variation,
+    stateHash,
+  }
+}
