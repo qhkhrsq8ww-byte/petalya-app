@@ -223,6 +223,8 @@ test("sunflower inflorescence expands, sheds ray florets and matures its disc co
   assert.ok(mature.discMaturity > open.discMaturity)
   assert.ok(mature.rayFloretAbscission >= open.rayFloretAbscission)
   assert.ok(mature.headDroop >= open.headDroop)
+  assert.ok(open.anthesisProgress > bud.anthesisProgress)
+  assert.ok(mature.seedFill > open.seedFill)
   assert.equal(mature.rayFloretCount, bud.rayFloretCount)
   assert.equal(mature.discFloretCount, bud.discFloretCount)
 })

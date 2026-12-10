@@ -34,6 +34,8 @@ export interface FlowerOrgan {
   bractScale: number
   rayFloretAbscission: number
   discMaturity: number
+  anthesisProgress: number
+  seedFill: number
   headDroop: number
 }
 export interface PlantOrganModel { stem: StemOrgan | null; roots: RootSystemOrgan | null; cotyledons: CotyledonOrgan[]; leaves: LeafOrgan[]; flower: FlowerOrgan | null }
@@ -123,6 +125,8 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     bractScale: 0.72 + 0.28 * smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 16),
     rayFloretAbscission: smoothstep((growth.senescence - 0.18) / 0.62),
     discMaturity: smoothstep((growth.biologicalAgeDays - 67) / 11),
+    anthesisProgress: smoothstep((growth.biologicalAgeDays - 54) / 14),
+    seedFill: smoothstep((growth.biologicalAgeDays - 64) / 14),
     headDroop: clamp01(growth.senescence * 0.72 + Math.max(0, -growth.response.rhythmScore + 0.35) * 0.06),
   }
   return { stem, roots, cotyledons, leaves, flower }
