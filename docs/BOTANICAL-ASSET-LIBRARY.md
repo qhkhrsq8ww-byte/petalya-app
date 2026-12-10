@@ -270,3 +270,32 @@ The official Grab3D static JSON API was used to resolve the model's published GL
 **Decision:** approve for isolated Growth Lab stage benchmark only. The audit script copies the exact downloaded GLB into the build's temporary `public/botanical/sunflower/` path and retains the untouched source binary, license/source note and inspection JSON in the CI artifact. No binary is committed to the repository.
 
 CI audit: run `48495269709`, artifact `16376756140`. Browser screenshot artifact includes the Tevy benchmark and procedural day 0/12/35/60/80. The new Grab3D renderer and screenshot were added after this run and require the next CI pass.
+
+
+---
+
+## 14. Screenshot review and first organ-system expansion (2026-12-10)
+
+The production Chromium artifact for run `48508767255` was inspected after the capture job completed successfully. This is a code/rendering smoke pass, not visual acceptance.
+
+### Findings from actual renders
+- The procedural plant occupies too little of the viewport compared with the Tevy and Grab3D references; the Growth Lab camera composition underplays the specimen.
+- Early seedling development has no distinct cotyledon pair; the current true-leaf array is doing too much work too early.
+- Root growth is absent from the organ descriptor model.
+- The mature render has only a modest senescence change; the seed head, drooping posture and mature dry foliage are not sufficiently expressed.
+- The current stem is rendered as one continuous tube; species-specific internode values are calculated but not yet represented as visible node structure.
+- The 8 art-stage references are useful shape targets, but remain image references and are not runtime geometry.
+
+### Verified external model structure
+- Tevy Sunflower v1 LOD0: one scene node, one mesh, two primitives, two materials; attributes include `_WIND`, `COLOR_0`, `NORMAL`, `POSITION`, `TEXCOORD_0`. It is a useful wind/material/whole-plant reference, not an organ rig.
+- Grab3D crop stages: four separately addressable nodes and four independent meshes, one complete static plant per stage. It is useful for four silhouette checkpoints, not continuous organ growth.
+- Both source pages declare CC0 1.0. Exact files, SHA-256, source notes and parsed inspection reports are retained in the CI artifact for run `48508767255`.
+
+### Next implementation sequence
+1. **Seed and emergence:** seed coat opening, hypocotyl arc, paired cotyledons, taproot and lateral roots.
+2. **Vegetative architecture:** visible internode spacing, petiole geometry, alternating phyllotaxis, leaf primordia and age-specific leaf shape.
+3. **Inflorescence:** receptacle, involucral bracts, two ray-floret rings, disc-floret spiral, bud swelling and progressive anthesis.
+4. **Maturation:** head nod, stem curvature, petal abscission, disc darkening, seed maturation and leaf senescence.
+5. **Calibration:** compare 8 art keyframes and 4 Grab3D silhouettes; add fractional-day snapshots between each checkpoint.
+
+The first code increment adds deterministic root-system and cotyledon descriptors, renders the cotyledon pair, and increases specimen scale in the isolated Growth Lab. Roots are represented in the renderer-neutral model first; a dedicated soil cutaway/debug view is a later visual task so roots are not misleadingly drawn above ground.
