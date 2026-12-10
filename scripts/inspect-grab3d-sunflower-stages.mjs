@@ -43,6 +43,9 @@ const report = {
   images: (document.images ?? []).map((image, index) => ({ index, mimeType: image.mimeType ?? null, bufferView: image.bufferView ?? null, uri: image.uri ?? null })),
 }
 await writeFile(path.join(auditRoot, "sunflower-crop-stages.glb"), bytes)
+const runtimeDir = path.resolve("public/botanical/sunflower")
+await mkdir(runtimeDir, { recursive: true })
+await writeFile(path.join(runtimeDir, "grab3d-sunflower-crop-stages.glb"), bytes)
 await writeFile(path.join(auditRoot, "inspection.json"), JSON.stringify(report, null, 2) + "\n")
 await writeFile(path.join(auditRoot, "LICENSE-AND-SOURCE.txt"), [
   "Asset: Grab3D Sunflower Crop Stages",
