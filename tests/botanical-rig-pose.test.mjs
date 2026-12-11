@@ -34,6 +34,10 @@ test("rig pose exports stable IDs, shared stem attachments and canvas coordinate
   assert.deepEqual(secondStem.attachment, firstStem.endPosition)
   const leaf = pose.organs.find((organ) => organ.organId === "leaf.00")
   assert.equal(leaf.attachmentId, "leaf.00.attachment")
+  assert.ok(leaf.geometry.leftContour.length >= 9, "leaf exports a sampled contour")
+  assert.equal(leaf.geometry.leftContour.length, leaf.geometry.rightContour.length)
+  assert.ok(leaf.geometry.maximumWidth > 0)
+  assert.ok(leaf.geometry.leftContour.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)))
   assert.equal(leaf.parentNodeId, "stem.node.01")
   const leafAnchor = pose.anchors.find((anchor) => anchor.anchorId === leaf.attachmentId)
   assert.deepEqual(leafAnchor.position, leaf.attachment)
@@ -90,4 +94,24 @@ test("occlusion order is deterministic and every declared organ appears exactly 
   const pose = evaluatePlantRigPose(evaluateCanonicalPlant(input))
   assert.deepEqual(pose.occlusionOrder, pose.organs.map((organ) => organ.organId))
   assert.equal(new Set(pose.occlusionOrder).size, pose.occlusionOrder.length)
+})
+
+test("leaf geometry varies by node and unfolds continuously with biological age", () => {
+  const at = (ageDays) => evaluatePlantRigPose(evaluateCanonicalPlant({
+    seed: "leaf-geometry-sweep", ageDays, environment: NEUTRAL_PLANT_ENVIRONMENT,
+  }), "poised")
+  const young = at(30)
+  const mature = at(80)
+  const youngLeaf = young.organs.find((organ) => organ.organId === "leaf.04")
+  const matureLeaf = mature.organs.find((organ) => organ.organId === "leaf.04")
+  assert.ok(matureLeaf.geometry.maximumWidth > youngLeaf.geometry.maximumWidth)
+  const widths = mature.organs.filter((organ) => organ.organType === "leaf").map((organ) => organ.geometry.maximumWidth)
+  assert.ok(new Set(widths.map((width) => width.toFixed(4))).size >= 4, "leaf widths must differ by node")
+  for (let age = 20; age <= 90; age += 1) {
+    const pose = at(age)
+    for (const leaf of pose.organs.filter((organ) => organ.organType === "leaf")) {
+      assert.ok(leaf.geometry.leftContour.length === leaf.geometry.rightContour.length)
+      assert.ok(leaf.geometry.maximumWidth >= 0)
+    }
+  }
 })
