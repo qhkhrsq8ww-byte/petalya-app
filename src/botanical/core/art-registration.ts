@@ -23,7 +23,7 @@ export interface SourceArtRegistration {
 }
 
 export interface SourceArtRegistrationIssue {
-  code: "INVALID_TRANSFORM" | "CANVAS_MISMATCH" | "POSE_MISMATCH" | "UNKNOWN_ANCHOR" | "LANDMARK_OUT_OF_TOLERANCE" | "NO_FIT_LANDMARKS"
+  code: "INVALID_TRANSFORM" | "CANVAS_MISMATCH" | "POSE_MISMATCH" | "UNKNOWN_ANCHOR" | "LANDMARK_OUT_OF_TOLERANCE" | "NO_FIT_LANDMARKS" | "INVALID_LANDMARK" | "SOURCE_LANDMARK_OUT_OF_BOUNDS"
   landmarkId?: string
   message: string
 }
@@ -82,6 +82,20 @@ export function validateSourceArtRegistration(
   const landmarkResiduals: SourceArtRegistrationReport["landmarkResiduals"] = []
   let fitCount = 0
   for (const landmark of registration.landmarks) {
+    if (landmark.role !== "fit" && landmark.role !== "validation") {
+      fail("INVALID_LANDMARK", `Landmark ${landmark.id} has an unsupported role.`, landmark.id)
+      continue
+    }
+    if (!Number.isFinite(landmark.source.x) || !Number.isFinite(landmark.source.y)) {
+      fail("INVALID_LANDMARK", `Landmark ${landmark.id} must have finite source coordinates.`, landmark.id)
+      continue
+    }
+    if (landmark.source.x < 0 || landmark.source.y < 0
+      || landmark.source.x > registration.sourceCanvas.width
+      || landmark.source.y > registration.sourceCanvas.height) {
+      fail("SOURCE_LANDMARK_OUT_OF_BOUNDS", `Landmark ${landmark.id} lies outside the original source canvas.`, landmark.id)
+      continue
+    }
     if (landmark.role === "fit") fitCount += 1
     const target = anchors.get(landmark.targetAnchorId)
     if (!target) {
