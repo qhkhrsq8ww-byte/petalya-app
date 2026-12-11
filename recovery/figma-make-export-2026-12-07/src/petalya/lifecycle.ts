@@ -2,6 +2,8 @@ import type { Text } from './i18n'
 
 /** One natural-reference lifecycle; the accelerated virtual mode has been removed. */
 export type Mode = 'natural'
+/** Migrate any previously stored lifecycle mode to the sole supported natural mode. */
+export const normalizeMode = (_legacyMode: unknown): Mode => 'natural'
 export const MIN = 60_000
 export const HOUR = 60 * MIN
 export const DAY = 24 * HOUR
