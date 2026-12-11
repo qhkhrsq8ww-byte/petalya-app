@@ -250,10 +250,10 @@ test("strict Figmake manifest validation reports every unmapped rig organ", () =
 
 test("rig coordinates remain continuous during dense GDD scrubbing", () => {
   const postures = ["flourishing", "poised", "resting"]
-  const maxAllowedCanvasStep = 6
+  const maxAllowedCanvasStep = 2
   for (const posture of postures) {
     let previous = null
-    for (let gdd = 0; gdd <= 2310; gdd += 5) {
+    for (let gdd = 0; gdd <= 2310; gdd += 1) {
       const { pose } = poseAt(gdd, posture)
       const currentAnchors = new Map(pose.anchors.map((anchor) => [anchor.anchorId, anchor.canvasPosition]))
       if (previous) {
