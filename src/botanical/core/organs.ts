@@ -80,7 +80,7 @@ function instanceRandom(growth: GrowthState, channel: string, index: number): nu
 }
 
 /** Deterministic, renderer-neutral Helianthus annuus organ descriptors. */
-function describeSunflowerCompatibilityModel(growth: GrowthState, species: SpeciesDefinition = SUNFLOWER_SPECIES): PlantOrganModel {
+function describeSunflowerCompatibilityModel(growth: GrowthState, species: SpeciesDefinition<typeof SUNFLOWER_SPECIES.morphology> = SUNFLOWER_SPECIES): PlantOrganModel {
   const morphology = species.morphology
   const targetStemHeight = (morphology.stem.baseHeight + growth.stemHeight * morphology.stem.growthHeight)
     * (0.2 + 0.8 * growth.emergence) * growth.variation.internodeScale
