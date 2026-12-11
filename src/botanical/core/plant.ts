@@ -5,6 +5,7 @@ export interface PlantEvaluationInput {
   seed: string
   plantedAt: ClockInstant
   observedAt: ClockInstant
+  thermalTimeGdd?: number
 }
 
 export interface PlantEvaluation {
@@ -20,6 +21,6 @@ export function evaluatePlantAt(input: PlantEvaluationInput): PlantEvaluation {
   const clock = evaluateGrowthClock(input.plantedAt, input.observedAt)
   return {
     clock,
-    growth: evaluateGrowth({ seed: input.seed, ageDays: clock.ageDays }),
+    growth: evaluateGrowth({ seed: input.seed, ageDays: clock.ageDays, thermalTimeGdd: input.thermalTimeGdd }),
   }
 }
