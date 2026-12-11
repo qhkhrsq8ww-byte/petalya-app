@@ -3,15 +3,15 @@ import assert from "node:assert/strict"
 import { evaluateCanonicalPlant } from "../src/botanical/core/canonical-state.ts"
 import { NEUTRAL_PLANT_ENVIRONMENT } from "../src/botanical/core/environment.ts"
 
-test("canonical plant snapshot is deterministic and explicitly marks demo phenology", () => {
+test("canonical plant snapshot is deterministic and identifies the natural regional reference profile", () => {
   const input = { seed: "cross-renderer-seed", ageDays: 58, environment: NEUTRAL_PLANT_ENVIRONMENT }
   const first = evaluateCanonicalPlant(input)
   const second = evaluateCanonicalPlant(input)
   assert.deepEqual(first, second)
   assert.equal(first.schemaVersion, 1)
   assert.equal(first.speciesId, "helianthus-annuus")
-  assert.equal(first.fixtureId, "sunflower-lab-80d-demo-v1")
-  assert.equal(first.phenologyStatus, "demo-unvalidated")
+  assert.equal(first.fixtureId, "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1")
+  assert.equal(first.phenologyStatus, "regional-reference-not-universal")
   assert.equal(first.stateHash, second.stateHash)
 })
 
@@ -47,7 +47,7 @@ test("canonical state hash changes when biological input changes", () => {
 })
 
 test("canonical anchors and normalized visual channels stay finite", () => {
-  const state = evaluateCanonicalPlant({ seed: "bounds", ageDays: 80, environment: NEUTRAL_PLANT_ENVIRONMENT })
+  const state = evaluateCanonicalPlant({ seed: "bounds", ageDays: 119, environment: NEUTRAL_PLANT_ENVIRONMENT })
   const numbers = [
     ...state.visualRig.leaves.flatMap((leaf) => [leaf.anchor.x, leaf.anchor.y, leaf.anchor.z]),
     ...(state.visualRig.stem?.segments.flatMap((segment) => [segment.startX, segment.endX, segment.startY, segment.endY, segment.length]) ?? []),
@@ -62,7 +62,7 @@ test("canonical anchors and normalized visual channels stay finite", () => {
 })
 
 test("organ identities and counts remain stable from seed to maturity while visibility changes", () => {
-  const days = [0, 2, 7, 20, 35, 54, 64, 80]
+  const days = [0, 2, 10, 20, 28, 46, 61, 71, 84, 104, 119]
   const snapshots = days.map((ageDays) => evaluateCanonicalPlant({
     seed: "stable-organ-fixture",
     ageDays,
