@@ -40,6 +40,7 @@ test("three postures can be evaluated at the same age without changing biologica
   const resting = evaluatePlantRigPose(state, "resting")
   for (const pose of [flourishing, poised, resting]) {
     assert.equal(pose.ageDays, state.growth.ageDays)
+    assert.equal(pose.biologicalAgeDays, state.growth.biologicalAgeDays)
     assert.equal(pose.thermalTimeGdd, state.growth.thermalTimeGdd)
     assert.equal(pose.phenologyStage, state.growth.stage)
     assert.deepEqual(pose.organs.map((organ) => organ.organId), poised.organs.map((organ) => organ.organId))
@@ -59,7 +60,7 @@ test("same seed, GDD and posture replay the exact same rig pose", () => {
 })
 
 test("rig pose remains finite and stable at botanical checkpoints and fractional GDD samples", () => {
-  const samples = [0, 206, 347, 487, 627, 767, 908, 1048, 1188, 1328, 1469, 1609, 1749, 1889, 2030, 2170, 2310]
+  const samples = [0, 103, 206, 276, 347, 417, 487, 557, 627, 697, 767, 837, 908, 978, 1048, 1118, 1188, 1258, 1328, 1398, 1469, 1539, 1609, 1679, 1749, 1819, 1889, 1960, 2030, 2100, 2170, 2240, 2310]
   for (const thermalTimeGdd of samples) {
     const state = evaluateCanonicalPlant({ seed: "gdd-sweep", ageDays: 0, thermalTimeGdd, environment: NEUTRAL_PLANT_ENVIRONMENT })
     const pose = evaluatePlantRigPose(state, "poised")
