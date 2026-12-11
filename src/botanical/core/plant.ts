@@ -1,10 +1,13 @@
 import { evaluateGrowth, type GrowthState } from "./growth.ts"
 import { evaluateGrowthClock, type ClockInstant, type GrowthClockSnapshot } from "./clock.ts"
+import type { SpeciesDefinition } from "../species/definition.ts"
+import { SUNFLOWER_SPECIES } from "../species/sunflower.ts"
 
 export interface PlantEvaluationInput {
   seed: string
   plantedAt: ClockInstant
   observedAt: ClockInstant
+  species?: SpeciesDefinition
 }
 
 export interface PlantEvaluation {
@@ -20,6 +23,6 @@ export function evaluatePlantAt(input: PlantEvaluationInput): PlantEvaluation {
   const clock = evaluateGrowthClock(input.plantedAt, input.observedAt)
   return {
     clock,
-    growth: evaluateGrowth({ seed: input.seed, ageDays: clock.ageDays }),
+    growth: evaluateGrowth({ seed: input.seed, ageDays: clock.ageDays, species: input.species ?? SUNFLOWER_SPECIES }),
   }
 }
