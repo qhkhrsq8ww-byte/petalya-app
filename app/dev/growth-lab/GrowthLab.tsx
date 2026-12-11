@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { evaluateGrowth, LAB_LIFECYCLE_DAYS } from '@/src/botanical/core/growth'
+import { LAB_LIFECYCLE_DAYS } from '@/src/botanical/core/growth'
+import { evaluateCanonicalPlant } from '@/src/botanical/core/canonical-state'
 import { mapHumanRhythmsToEnvironment } from '@/src/botanical/core/environment'
 
 const Plant3D = dynamic(() => import('./Plant3D'), { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-sm text-[#897b64]">正在准备植物场景…</div> })
@@ -61,7 +62,8 @@ export default function GrowthLab() {
     }
   }, [])
   const environment = useMemo(() => mapHumanRhythmsToEnvironment({ movement, sleep, heartRateTrend }), [movement, sleep, heartRateTrend])
-  const plant = useMemo(() => evaluateGrowth({ ageDays: day, seed, environment }), [day, seed, environment])
+  const canonicalState = useMemo(() => evaluateCanonicalPlant({ ageDays: day, seed, environment }), [day, seed, environment])
+  const plant = canonicalState.growth
   return (
     <main className="min-h-screen bg-[#eee7d9] px-5 py-8 text-[#3a3428] md:px-10">
       <div className="mx-auto max-w-5xl">
@@ -71,7 +73,7 @@ export default function GrowthLab() {
         </header>
         <section className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex min-h-[440px] items-center justify-center overflow-hidden rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_45%,#f8f3e8_0%,#e4dac8_72%)] p-2 shadow-inner">
-            <div className="h-[430px] w-full">{renderer === "procedural" ? <Plant3D day={day} seed={seed} environment={environment}/> : renderer === "tevy" ? <TevyBenchmark3D /> : <Grab3DBenchmark3D stage={benchmarkStage} />}</div>
+            <div className="h-[430px] w-full">{renderer === "procedural" ? <Plant3D state={canonicalState}/> : renderer === "tevy" ? <TevyBenchmark3D /> : <Grab3DBenchmark3D stage={benchmarkStage} />}</div>
           </div>
           <aside className="space-y-6 rounded-3xl border border-[#c8bba5] bg-[#f6f0e5] p-6">
             <div className="flex gap-2 rounded-xl bg-[#e9dfcf] p-1 text-xs"><button type="button" onClick={() => setRenderer("procedural")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "procedural" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>程序化生长</button><button type="button" onClick={() => setRenderer("tevy")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "tevy" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>Tevy 整株</button><button type="button" onClick={() => setRenderer("grab3d")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "grab3d" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>四阶段模型</button></div>
@@ -83,7 +85,7 @@ export default function GrowthLab() {
             {renderer === "procedural" && <div className="space-y-3 border-t border-[#d8cdbb] pt-5 text-sm">
               <Metric label="茎秆长度参数" value={plant.stemHeight.toFixed(2)}/><Metric label="叶片数量" value={String(plant.leafCount)}/><Metric label="叶片展开" value={plant.leafUnfold.toFixed(2)}/><Metric label="花苞发育" value={plant.budScale.toFixed(2)}/><Metric label="花朵开放" value={plant.flowerOpen.toFixed(2)}/><Metric label="生长节奏" value={`${plant.response.pace.toFixed(2)}×`}/><Metric label="植物姿态" value={plant.posture}/><Metric label="花期长度参数" value={`${plant.response.floweringDurationDays.toFixed(1)} d`}/><Metric label="花色偏移" value={`${plant.response.flowerHueShift.toFixed(1)}°`}/>
             </div>}
-            <p className="break-all border-t border-[#d8cdbb] pt-4 text-[10px] leading-relaxed text-[#9a8b74]">{renderer === "procedural" ? `STATE HASH · ${plant.stateHash}` : renderer === "tevy" ? "TEVY v1 · CC0 · single merged mesh · _WIND attribute" : `GRAB3D · CC0 · four independent stage meshes · stage ${benchmarkStage}/4`}</p>
+            <p className="break-all border-t border-[#d8cdbb] pt-4 text-[10px] leading-relaxed text-[#9a8b74]">{renderer === "procedural" ? `CANONICAL STATE HASH · ${canonicalState.stateHash}` : renderer === "tevy" ? "TEVY v1 · CC0 · single merged mesh · _WIND attribute" : `GRAB3D · CC0 · four independent stage meshes · stage ${benchmarkStage}/4`}</p>
           </aside>
         </section>
         <section className="mt-10 border-t border-[#c8bba5] pt-6">
