@@ -7,7 +7,7 @@ A clean, private development home for Petalya.
 - Sunflower visual lifecycle: 8 key stages.
 - Plant posture: `flourishing`, `poised`, `resting`.
 - Lifecycle and posture are independent dimensions.
-- Sunflower 35-day virtual and 85-day natural-reference cycles apply only to sunflower.
+- Sunflower uses one natural-reference lifecycle only; accumulated GDD is preferred, with a 119-day North Dakota regional calendar fallback.
 - `poised` is the neutral/default posture when data is unavailable.
 - Health trends must not be presented as diagnosis or as direct control over botanical lifecycle.
 - Preserve approved artwork masters; never overwrite originals during asset integration.
