@@ -254,3 +254,51 @@ test("species organ archetypes are resolved through the registry and unknown IDs
   }
   assert.throws(() => describePlantOrgans(evaluateGrowth({ seed: "registry", ageDays: 30 }), invalidSpecies), /Unknown organ archetype/)
 })
+
+
+test("organ instance identity remains stable while each sunflower organ responds to age and rhythm", () => {
+  const seed = "stable-organ-identity"
+  const make = (ageDays, level) => describePlantOrgans(evaluateGrowth({
+    seed,
+    ageDays,
+    environment: mapHumanRhythmsToEnvironment({ movement: level, sleep: level, heartRateTrend: level }),
+  }))
+  const early = make(58, 0.5)
+  const later = make(62, 0.5)
+  const lowRhythm = make(62, 0.15)
+  assert.deepEqual(early.leaves.map((leaf) => leaf.id), later.leaves.map((leaf) => leaf.id))
+  assert.deepEqual(later.leaves.map((leaf) => leaf.id), lowRhythm.leaves.map((leaf) => leaf.id))
+  assert.deepEqual(later.flower.rayFlorets.map((floret) => floret.id), lowRhythm.flower.rayFlorets.map((floret) => floret.id))
+  assert.deepEqual(later.flower.discFlorets.map((floret) => floret.id), lowRhythm.flower.discFlorets.map((floret) => floret.id))
+  assert.notEqual(later.leaves[0].droop, lowRhythm.leaves[0].droop)
+  assert.notEqual(later.flower.colorHue, lowRhythm.flower.colorHue)
+  assert.notEqual(later.flower.rayFlorets[0].openness, lowRhythm.flower.rayFlorets[0].openness)
+})
+
+test("organ geometry changes continuously across small time and rhythm increments", () => {
+  const seed = "organ-continuity"
+  const sample = (ageDays, movement) => describePlantOrgans(evaluateGrowth({
+    seed,
+    ageDays,
+    environment: mapHumanRhythmsToEnvironment({ movement, sleep: 0.5, heartRateTrend: 0.5 }),
+  }))
+  for (const age of [12, 28, 42, 58, 66, 76]) {
+    const before = sample(age, 0.5)
+    const after = sample(age + 0.05, 0.5)
+    const a = before.leaves[0]
+    const b = after.leaves[0]
+    if (a && b) {
+      assert.ok(Math.abs(b.length - a.length) < 0.02, `leaf length jumped at day ${age}`)
+      assert.ok(Math.abs(b.droop - a.droop) < 0.02, `leaf droop jumped at day ${age}`)
+    }
+    if (before.flower && after.flower) {
+      assert.ok(Math.abs(after.flower.openness - before.flower.openness) < 0.03, `flower openness jumped at day ${age}`)
+      assert.ok(Math.abs(after.flower.headDroop - before.flower.headDroop) < 0.02, `head droop jumped at day ${age}`)
+    }
+  }
+  const low = sample(62, 0.499)
+  const high = sample(62, 0.501)
+  assert.ok(Math.abs(low.leaves[0].length - high.leaves[0].length) < 0.002)
+  assert.ok(Math.abs(low.leaves[0].droop - high.leaves[0].droop) < 0.002)
+  assert.ok(Math.abs(low.flower.colorHue - high.flower.colorHue) < 0.02)
+})
