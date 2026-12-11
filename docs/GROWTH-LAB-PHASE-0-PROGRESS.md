@@ -324,3 +324,25 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 - The latest code and workflow changes are committed on `work/engine-demos`; Growth Lab CI and Petalya quality checks are running for the latest branch head.
 - Do not call the screenshot correction or registry slice accepted until those latest runs complete successfully and the regenerated artifact confirms six distinct engine-day renders.
 - The next implementation step is to extract each organ-family algorithm from the compatibility builder into independent builders, then add a daisy species definition that reuses only the appropriate archetypes.
+
+
+## Focus reset — sunflower-only engine completion (2026-12-11)
+
+Product direction: pause multi-species expansion. Do not add daisy or spend the next milestone extracting generic species builders. The sunflower is the sole reference implementation until its full lifecycle and rhythm response are stable end-to-end.
+
+### Verified browser artifact findings
+- Growth Lab CI run `48685862547` completed successfully and produced artifact `16475015571`.
+- The six `growth-engine-day-*.png` captures are now byte-distinct and visibly show different stages (days 12, 35, 55, 60, 72, 80).
+- A second capture defect was found in the same artifact: all six `growth-rig-day-*.png` files were byte-identical. `RigDemo` did not hydrate the `?day=N` query parameter.
+- Added requested-day hydration to `app/dev/growth-rig/RigDemo.tsx` and a CI SHA-256 uniqueness assertion for both engine and rig render families.
+- The old capture artifact is useful as a before/after baseline, but the rig images from it are not valid stage evidence.
+
+### Engine quality work
+- Added regression tests for stable per-organ identity across age and rhythm changes.
+- Added continuity checks for leaf length/droop, flower openness/head droop, and small rhythm deltas at multiple lifecycle ages.
+- Existing coverage continues to exercise seed determinism, 80-day fixture bounds, 35/85-day time-scale mapping, stage order, rhythm extremes, root/leaf/stem/flower organ progression, and the 24-hour replay clock.
+- The archetype registry is retained as a thin internal seam, but further multi-species extraction is explicitly paused. Keep work focused on sunflower's actual morphology and lifecycle.
+
+### Current validation
+- Latest branch head: `23bf0be14e0435dcbed3b09b1d1c320a1d971cdc`.
+- New Growth Lab CI and quality-check runs have been queued for the rig capture fix and continuity tests. Do not mark these changes validated until both latest-head runs complete successfully and the refreshed artifact contains six distinct images in both capture families.
