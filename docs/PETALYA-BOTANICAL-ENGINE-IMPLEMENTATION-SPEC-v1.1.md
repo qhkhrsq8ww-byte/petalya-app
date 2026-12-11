@@ -49,7 +49,7 @@ plantState = evaluatePlant({
 - 当前已有 Next.js 应用基础和初始 Garden 壳层。
 - 向日葵已有 8 个视觉关键节点、6 个逻辑生命周期阶段的既定产品结构。
 - posture 为 Flourishing / Poised / Resting，且与 lifecycle 独立。
-- 35 天虚拟周期、85 天自然参考周期仅适用于当前向日葵产品基线。
+- 向日葵仅保留自然参考周期，移除 35 天虚拟模式；当前以 NDSU 北达科他区域 GDD 阶段阈值为优先、119 天日历参考为 fallback。
 - Garden 的正式艺术资产槽位仍需经过审查的向日葵资产。
 - Archive、Friends、You 仍有未完成的导航壳层。
 - 健康趋势不得被表达为诊断；不能让单日异常直接控制植物生命周期。
@@ -69,9 +69,9 @@ Phase 0 不做：
 
 ### 1.3 产品基线冲突：必须显式管理
 
-上传的技术方案 v1.0 使用 80 天向日葵周期，并给出 0–80 天的阶段区间；仓库现有产品文档则定义 35 天虚拟周期 / 85 天自然参考周期，以及 8 个视觉关键节点和 6 个逻辑阶段。
+上传的技术方案 v1.0 使用 80 天向日葵周期，并给出 0–80 天的阶段区间；仓库原有产品文档曾定义 35/85 天双模式；该规则已由 2026-12-11 的自然单周期决策取代，仍保留 8 个视觉关键节点和 6 个逻辑阶段。
 
-这两套时间尺度不能在实现中被悄悄混用。Phase 0 应将日龄与时间比例做成可配置输入，并在 Growth Lab 中提供测试配置；正式 Garden 集成前，由产品负责人确认最终产品时间映射。不得把 80 天方案直接覆盖仓库已冻结的 35/85 天产品基线。
+现在不再维护双时间尺度。Growth Engine 优先接收累计 GDD，并以 NDSU 阶段阈值驱动发育；未提供 GDD 时才使用 119 天北达科他区域日历参考。该日历值不是全球通用常数。
 
 类似地，v1.0 提议养护数据影响叶茂、花色、花头大小等质量维度；仓库现有产品实施文档还定义了 growthPace 与健康趋势的边界。Phase 0 不接健康数据、不实现养护加成。后续必须先确定唯一产品规则，再进入实现。
 
@@ -681,7 +681,7 @@ Phase 0 完成后，才决定 Phase 1 是否将 Growth Engine 接入正式 Garde
 
 | 风险 | 对策 |
 |---|---|
-| 80 天与 35/85 天时间模型冲突 | 配置化；正式接入前由产品负责人裁决 |
+| 旧 35/85 天双模式与自然单周期决策冲突 | 已由自然单周期决策取代；以 GDD 为主、区域日历 fallback |
 | 通用树生成器无法生成真实向日葵 | 向日葵使用 Blender 器官资产，不依赖 EZ-Tree |
 | 早期日龄视觉变化过小 | 通过事件密度与艺术化节奏改善，但不得伪称真实生物时间 |
 | 植物像塑料 | 优先修正几何、法线、透光、光照和粗糙度 |
@@ -717,7 +717,7 @@ Phase 0 完成后，才决定 Phase 1 是否将 Growth Engine 接入正式 Garde
 ### Phase 0 禁止事项
 
 - [ ] 不在正式 Garden 中替换现有植物实现。
-- [ ] 不把 80 天配置直接覆盖 35/85 天产品基线。
+- [x] 已移除 35 天虚拟模式；自然参考阶段优先使用累计 GDD。
 - [ ] 不在未验证前将 EZ-Tree 加入核心依赖。
 - [ ] 不将健康原始数据传入渲染或生长模块。
 - [ ] 不将 Math.random 用于任何可持久化的个体参数。
@@ -750,7 +750,7 @@ Phase 0 完成后，才决定 Phase 1 是否将 Growth Engine 接入正式 Garde
 | Web 渲染 | Three.js + React Three Fiber | 采用 |
 | 树类程序化生成 | EZ-Tree 候选 | 待验证，不进入向日葵核心 |
 | 养护数据 | Phase 0 不接入 | 延后 |
-| 时间尺度 | 80 天方案与仓库 35/85 天基线冲突 | 正式接入前待裁决 |
+| 时间尺度 | 采用 GDD 阶段阈值，119 天区域日历仅作 fallback | 已按自然单周期决策更新 |
 | 首页 2.5D / 3D | Growth Lab 先验证单株 3D，再决定产品呈现 | 待验证 |
 | 正式 Garden 集成 | Phase 0 通过后再做 | 暂不执行 |
 
@@ -781,7 +781,7 @@ This is the first separation boundary, not a final botanical morphology model. N
 The prototype now separates a species profile from the renderer:
 
 - `src/botanical/species/sunflower.ts` defines Helianthus annuus morphology controls: 137.5° phyllotactic divergence, node count and timing, internode count, leaf proportions, capitulum ray-floret and disc-floret counts.
-- `growth.ts` now preserves fractional virtual age instead of flooring to whole days. Seed-derived phenotype controls include phyllotaxis phase, internode scale, leaf shape and ray-floret scale, in addition to stem lean, leaf spread and bloom scale.
+- `growth.ts` now preserves fractional natural-reference age instead of flooring to whole days. Seed-derived phenotype controls include phyllotaxis phase, internode scale, leaf shape and ray-floret scale, in addition to stem lean, leaf spread and bloom scale.
 - `organs.ts` describes stable leaf primordia with continuous visibility/unfold curves, node positions, golden-angle arrangement, stem internode descriptors, and capitulum composition. It remains renderer-independent.
 - Growth Lab's day scrubber samples quarter-day increments. Offline reconstruction remains deterministic because all phenotype variation is derived from the seed and all age-dependent values are pure functions.
 
