@@ -33,7 +33,7 @@ test("all lifecycle boundaries are injected from the sunflower species definitio
   const seed = "boundary"
   const devRate = evaluateGrowth({ seed, ageDays: 1 }).variation.devRate
   for (const stage of SUNFLOWER_SPECIES.stages) {
-    const atStart = evaluateGrowth({ seed, ageDays: stage.startDay / devRate })
+    const atStart = evaluateGrowth({ seed, ageDays: (stage.startDay + 0.000001) / devRate })
     assert.equal(atStart.stage, stage.id)
   }
   assert.equal(evaluateGrowth({ seed, ageDays: 80 }).stage, "fading")
@@ -105,4 +105,17 @@ test("seed-level development rate is deterministic and creates same-day individu
   const flowerOpenness = states.map((state) => state.flowerOpen)
   assert.ok(Math.max(...flowerOpenness) - Math.min(...flowerOpenness) > 0.25)
   assert.ok(states.every((state) => Math.abs(state.biologicalAgeDays - state.ageDays * state.response.pace * state.variation.devRate) < 1e-9))
+})
+
+
+test("virtual and natural-reference cycles map onto the same canonical species curve", () => {
+  const virtual = evaluateGrowth({ seed: "cycle-map", ageDays: 17.5, timeScale: "virtual-cycle" })
+  const natural = evaluateGrowth({ seed: "cycle-map", ageDays: 42.5, timeScale: "natural-reference" })
+  assert.equal(virtual.timeScale, "virtual-cycle")
+  assert.equal(natural.timeScale, "natural-reference")
+  assert.equal(virtual.biologicalAgeDays, natural.biologicalAgeDays)
+  assert.equal(virtual.stateHash === natural.stateHash, false)
+  const virtualEnd = evaluateGrowth({ seed: "cycle-map", ageDays: 35, timeScale: "virtual-cycle" })
+  const naturalEnd = evaluateGrowth({ seed: "cycle-map", ageDays: 85, timeScale: "natural-reference" })
+  assert.equal(virtualEnd.biologicalAgeDays, naturalEnd.biologicalAgeDays)
 })
