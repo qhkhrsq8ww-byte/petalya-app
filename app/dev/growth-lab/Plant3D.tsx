@@ -7,8 +7,6 @@ import { hashSeed } from '@/src/botanical/core/growth'
 import type { CanonicalPlantState, CanonicalStemSegmentVisual } from '@/src/botanical/core/canonical-state'
 import type { CotyledonOrgan, DiscFloretOrgan, LeafOrgan, RootSystemOrgan } from '@/src/botanical/core/organs'
 
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
-
 function makeLeafGeometry(): THREE.BufferGeometry {
   // Broad ovate sunflower leaf with shallow, repeated marginal teeth.
   const shape = new THREE.Shape()
