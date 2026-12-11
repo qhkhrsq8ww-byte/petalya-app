@@ -7,7 +7,7 @@ import { evaluateGrowth, hashSeed } from '@/src/botanical/core/growth'
 import { describePlantOrgans, type CotyledonOrgan, type LeafOrgan, type RootSystemOrgan } from '@/src/botanical/core/organs'
 import type { PlantEnvironment } from '@/src/botanical/core/environment'
 import { stemAnchorAt } from '@/src/botanical/core/stem-anchors'
-import { mapLeafVisualChannels } from '@/src/botanical/core/visual-rig'
+import { mapFlowerVisualChannels, mapLeafVisualChannels } from '@/src/botanical/core/visual-rig'
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 
@@ -119,7 +119,7 @@ function Leaves({ organs, height, lean }: { organs: LeafOrgan[]; height: number;
 
   return <group>
     {leaves.map((leaf) => {
-      const visual = mapLeafVisualChannels({ visibility: leaf.visibility, unfold: leaf.unfold, droop: leaf.droop, turgor: 1, senescence: leaf.senescence })
+      const visual = mapLeafVisualChannels({ visibility: leaf.visibility, unfold: leaf.unfold, droop: leaf.droop, turgor: leaf.turgor, senescence: leaf.senescence })
       return <group key={leaf.key} position={[leaf.x, leaf.y, leaf.z]} rotation={[visual.curl, leaf.angle, -Math.PI / 2 + visual.droop + visual.curl * 0.35]} scale={[leaf.length * visual.lengthScale * visual.visibility, leaf.length * leaf.widthRatio * visual.widthScale * visual.visibility, leaf.length * visual.visibility]}>
 
       <mesh position={[0, (leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001)) * 0.5, 0]} castShadow>
@@ -293,6 +293,7 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
   const height = organs.stem?.height ?? (0.35 + plant.stemHeight * 1.35) * (0.2 + 0.8 * plant.emergence)
   const windRef = useRef<THREE.Group | null>(null)
   const windPhase = (hashSeed(seed) % 1000) / 1000 * Math.PI * 2
+  const flowerVisual = organs.flower ? mapFlowerVisualChannels({ visibility: organs.flower.visibility, budScale: organs.flower.budScale, openness: organs.flower.openness, bractScale: organs.flower.bractScale, rayFloretAbscission: organs.flower.rayFloretAbscission, anthesisProgress: organs.flower.anthesisProgress, discMaturity: organs.flower.discMaturity, seedFill: organs.flower.seedFill, headDroop: organs.flower.headDroop }) : null
 
   useFrame(({ clock }) => {
     if (!windRef.current) return
@@ -309,8 +310,8 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
             <Cotyledons organs={organs.cotyledons} height={height} lean={organs.stem?.lean ?? plant.variation.stemLean} />
             <Leaves organs={organs.leaves} height={height} lean={organs.stem?.lean ?? plant.variation.stemLean} />
             {organs.flower && (
-              <group position={[stemAnchorAt(height, organs.stem?.lean ?? plant.variation.stemLean, 1).x, height, 0]} rotation={[0, 0, organs.flower.headDroop * 0.52]}>
-                <FlowerHead open={organs.flower.openness} budScale={organs.flower.budScale} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} receptacleScale={organs.flower.receptacleScale} bractScale={organs.flower.bractScale} rayFloretAbscission={organs.flower.rayFloretAbscission} discMaturity={organs.flower.discMaturity} anthesisProgress={organs.flower.anthesisProgress} seedFill={organs.flower.seedFill} />
+              <group position={[stemAnchorAt(height, organs.stem?.lean ?? plant.variation.stemLean, 1).x, height, 0]} rotation={[0, 0, (flowerVisual?.headDroop ?? 0) * 0.52]}>
+                <FlowerHead open={flowerVisual?.rayOpening ?? 0} budScale={flowerVisual?.budVolume ?? 0} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} receptacleScale={organs.flower.receptacleScale} bractScale={flowerVisual?.bractSpread ?? 0} rayFloretAbscission={flowerVisual?.rayAbscission ?? 0} discMaturity={flowerVisual?.discMaturity ?? 0} anthesisProgress={flowerVisual?.discAnthesis ?? 0} seedFill={flowerVisual?.seedFill ?? 0} />
               </group>
             )}
           </group>
