@@ -24,3 +24,7 @@ export function evaluatePlantAt(input: PlantEvaluationInput): PlantEvaluation {
     growth: evaluateGrowth({ seed: input.seed, ageDays: clock.ageDays, thermalTimeGdd: input.thermalTimeGdd }),
   }
 }
+
+// Renderer-neutral organ rig API; biological evaluation remains canonical and immutable.
+export { evaluatePlantRigPose } from "./rig-pose.ts"
+export type { PlantRigPose, PlantRigOrganPose } from "./rig-pose.ts"
