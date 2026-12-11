@@ -197,6 +197,8 @@ export function describePlantOrgans(growth: GrowthState, species: SpeciesDefinit
     heightRatio: 1,
     rayFloretCount: morphology.capitulum.rayFlorets,
     rayFloretScale: growth.variation.rayFloretScale,
+    rayFlorets,
+    discFlorets,
     colorHue: 43 + growth.variation.flowerHue + growth.response.flowerHueShift,
     colorSaturation: growth.response.flowerSaturation,
     discFloretCount: morphology.capitulum.discFlorets,
