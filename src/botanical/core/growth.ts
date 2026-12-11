@@ -3,17 +3,22 @@ import type { PlantPosture } from "../../../lib/product-contract.ts"
 import { SUNFLOWER_NATURAL_REFERENCE } from "../species/sunflower.ts"
 
 export type SunflowerStage = "germination" | "seedling" | "budding" | "blooming" | "fading"
+export type PhenologyTimeBasis = "gdd" | "regional-calendar-fallback"
 
 export interface GrowthInput {
   seed: string
-  /** Calendar days after planting in the selected regional reference profile. */
+  /** Calendar days after planting; used as a regional fallback when GDD is unavailable. */
   ageDays: number
+  /** Accumulated growing-degree days from planting, using the sunflower base temperature of 44°F. */
+  thermalTimeGdd?: number
   environment?: PlantEnvironment
 }
 
 export interface GrowthState {
   ageDays: number
   biologicalAgeDays: number
+  thermalTimeGdd: number
+  timeBasis: PhenologyTimeBasis
   stage: SunflowerStage
   stemHeight: number
   emergence: number
@@ -29,8 +34,51 @@ export interface GrowthState {
   stateHash: string
 }
 
-/** One North-Dakota regional reference timeline; not a global natural-life constant. */
 export const NATURAL_REFERENCE_DAYS = SUNFLOWER_NATURAL_REFERENCE.totalReferenceDays
+export const NATURAL_REFERENCE_GDD = SUNFLOWER_NATURAL_REFERENCE.referenceGdd.R9
+
+const referencePoints = [
+  { day: 0, gdd: 0 },
+  { day: 10, gdd: 206 },
+  { day: 20, gdd: 347 },
+  { day: 28, gdd: 487 },
+  { day: 34, gdd: 627 },
+  { day: 38, gdd: 767 },
+  { day: 44, gdd: 908 },
+  { day: 46, gdd: 1048 },
+  { day: 61, gdd: 1188 },
+  { day: 67, gdd: 1328 },
+  { day: 71, gdd: 1469 },
+  { day: 73, gdd: 1609 },
+  { day: 77, gdd: 1749 },
+  { day: 84, gdd: 1889 },
+  { day: 86, gdd: 2030 },
+  { day: 104, gdd: 2170 },
+  { day: 119, gdd: 2310 },
+] as const
+
+function interpolate(value: number, points: readonly { day: number; gdd: number }[], from: "day" | "gdd", to: "day" | "gdd"): number {
+  const x = (point: { day: number; gdd: number }) => point[from]
+  const y = (point: { day: number; gdd: number }) => point[to]
+  if (value <= x(points[0])) return y(points[0])
+  for (let index = 1; index < points.length; index += 1) {
+    const left = points[index - 1]
+    const right = points[index]
+    if (value <= x(right)) {
+      const progress = (value - x(left)) / Math.max(1, x(right) - x(left))
+      return y(left) + (y(right) - y(left)) * progress
+    }
+  }
+  return y(points[points.length - 1])
+}
+
+export function calendarDayToGdd(day: number): number {
+  return interpolate(Math.max(0, day), referencePoints, "day", "gdd")
+}
+
+export function gddToReferenceDay(gdd: number): number {
+  return interpolate(Math.max(0, gdd), referencePoints, "gdd", "day")
+}
 
 export function hashSeed(seed: string): number {
   let hash = 2166136261
@@ -62,12 +110,12 @@ function smoothstep(value: number): number {
   return t * t * (3 - 2 * t)
 }
 
-function stageAt(day: number): SunflowerStage {
-  const stages = SUNFLOWER_NATURAL_REFERENCE.referenceDays
-  if (day < stages.VE) return "germination"
-  if (day < stages.R1) return "seedling"
-  if (day < stages.R4) return "budding"
-  if (day < stages.R6) return "blooming"
+function stageAtGdd(gdd: number): SunflowerStage {
+  const stages = SUNFLOWER_NATURAL_REFERENCE.referenceGdd
+  if (gdd < stages.VE) return "germination"
+  if (gdd < stages.R1) return "seedling"
+  if (gdd < stages.R4) return "budding"
+  if (gdd < stages.R6) return "blooming"
   return "fading"
 }
 
@@ -75,9 +123,11 @@ function clamp01(value: number): number { return Math.max(0, Math.min(1, value))
 
 export function evaluateGrowth(input: GrowthInput): GrowthState {
   const requestedAge = Number.isFinite(input.ageDays) ? input.ageDays : 0
-  // Age is never accelerated/compressed by symbolic human rhythm inputs.
   const ageDays = Math.max(0, requestedAge)
-  const biologicalAge = Math.min(NATURAL_REFERENCE_DAYS, ageDays)
+  const hasGdd = input.thermalTimeGdd !== undefined && Number.isFinite(input.thermalTimeGdd)
+  const thermalTimeGdd = Math.min(NATURAL_REFERENCE_GDD, Math.max(0, hasGdd ? input.thermalTimeGdd as number : calendarDayToGdd(ageDays)))
+  const timeBasis: PhenologyTimeBasis = hasGdd ? "gdd" : "regional-calendar-fallback"
+  const biologicalAge = Math.min(NATURAL_REFERENCE_DAYS, gddToReferenceDay(thermalTimeGdd))
   const environment = input.environment ?? NEUTRAL_PLANT_ENVIRONMENT
   const light = clamp01(environment.light)
   const water = clamp01(environment.water)
@@ -92,13 +142,13 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const flowerSaturation = clamp01(0.9 + (light - 0.5) * 0.08 + (water - 0.5) * 0.04 + (temperature - 0.5) * 0.04)
   const floweringDurationDays = 13
   const postureLean = (0.5 - rhythmScore) * 2
-  const stages = SUNFLOWER_NATURAL_REFERENCE.referenceDays
-  const emergence = smoothstep((biologicalAge - 1) / (stages.VE - 1))
-  const vegetative = smoothstep((biologicalAge - stages.VE) / (stages.R1 - stages.VE))
-  const bud = smoothstep((biologicalAge - stages.R1) / (stages.R4 - stages.R1))
-  const bloom = smoothstep((biologicalAge - stages.R4) / (stages.R6 - stages.R4))
-    * (1 - smoothstep((biologicalAge - stages.R6) / (stages.R7 - stages.R6 + 8))) * bloomPotential
-  const fading = smoothstep((biologicalAge - stages.R6) / (stages.R9 - stages.R6))
+  const stages = SUNFLOWER_NATURAL_REFERENCE.referenceGdd
+  const emergence = smoothstep(thermalTimeGdd / stages.VE)
+  const vegetative = smoothstep((thermalTimeGdd - stages.VE) / (stages.R1 - stages.VE))
+  const bud = smoothstep((thermalTimeGdd - stages.R1) / (stages.R4 - stages.R1))
+  const bloom = smoothstep((thermalTimeGdd - stages.R4) / (stages.R6 - stages.R4))
+    * (1 - smoothstep((thermalTimeGdd - stages.R6) / (stages.R9 - stages.R6))) * bloomPotential
+  const fading = smoothstep((thermalTimeGdd - stages.R6) / (stages.R9 - stages.R6))
   const variation = {
     stemLean: range(input.seed, "stem-lean", -5, 5),
     leafSpread: range(input.seed, "leaf-spread", 0.82, 1.18),
@@ -109,13 +159,14 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     rayFloretScale: range(input.seed, "ray-floret-scale", 0.94, 1.06),
     flowerHue: range(input.seed, "flower-hue", -4.5, 4.5),
   }
-  const values = [ageDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
+  const values = [ageDays, biologicalAge, thermalTimeGdd, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
-    ageDays, biologicalAgeDays: biologicalAge, stage: stageAt(biologicalAge),
+    ageDays, biologicalAgeDays: biologicalAge, thermalTimeGdd, timeBasis,
+    stage: stageAtGdd(thermalTimeGdd),
     stemHeight: (0.12 + vegetative * 0.78) * emergence,
     emergence,
-    leafCount: biologicalAge < stages.V4 ? 0 : Math.min(12, 2 + Math.floor(smoothstep((biologicalAge - stages.V4) / (stages.R4 - stages.V4)) * 10)),
+    leafCount: thermalTimeGdd < stages.V4 ? 0 : Math.min(12, 2 + Math.floor(smoothstep((thermalTimeGdd - stages.V4) / (stages.R4 - stages.V4)) * 10)),
     leafUnfold: vegetative, budScale: bud, flowerOpen: clamp01(bloom), senescence: fading,
     environment: { light, water, temperature }, posture,
     response: { pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean },
