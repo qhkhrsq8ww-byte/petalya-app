@@ -93,15 +93,15 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const flowerSaturation = clamp01(0.82 + (light - 0.5) * 0.16 + (water - 0.5) * 0.08 + (temperature - 0.5) * 0.08)
   const floweringDurationDays = 20 + (light - 0.5) * 1 + (water - 0.5) * 2.5 + (temperature - 0.5) * 1.5
   const postureLean = (0.5 - rhythmScore) * 3
-  const fadingStart = 77 + (floweringDurationDays - 20)
+  const fadingStart = species.phenology.fadeStartDay + (floweringDurationDays - 20)
   const devRate = range(input.seed, "dev-rate", 0.92, 1.08)
   const biologicalAge = Math.min(species.lifecycle.labFixtureDays, ageDays * pace * devRate)
-  const emergence = smoothstep((biologicalAge - 1) / 4)
-  const vegetative = smoothstep((biologicalAge - 3) / 38)
-  const bud = smoothstep((biologicalAge - 29) / 27)
+  const emergence = smoothstep((biologicalAge - species.phenology.emergenceStartDay) / species.phenology.emergenceDurationDays)
+  const vegetative = smoothstep((biologicalAge - species.phenology.vegetativeStartDay) / species.phenology.vegetativeDurationDays)
+  const bud = smoothstep((biologicalAge - species.phenology.budStartDay) / species.phenology.budDurationDays)
 
-  const bloom = clamp01(smoothstep((biologicalAge - (54 - (temperature - 0.5) * 2)) / 12) * (1 - smoothstep((biologicalAge - fadingStart) / 5)) * bloomPotential)
-  const fading = smoothstep((biologicalAge - (fadingStart - 1)) / 4)
+  const bloom = clamp01(smoothstep((biologicalAge - (species.phenology.bloomStartDay - (temperature - 0.5) * 2)) / species.phenology.bloomDurationDays) * (1 - smoothstep((biologicalAge - fadingStart) / species.phenology.fadeDurationDays)) * bloomPotential)
+  const fading = smoothstep((biologicalAge - (fadingStart - species.phenology.senescenceStartOffsetDays)) / species.phenology.senescenceDurationDays)
   const variation = {
     stemLean: range(input.seed, "stem-lean", -5, 5),
     leafSpread: range(input.seed, "leaf-spread", 0.82, 1.18),
@@ -122,7 +122,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     stage: stageAt(biologicalAge, species.stages),
     stemHeight: (0.12 + vegetative * 0.78) * emergence,
     emergence,
-    leafCount: biologicalAge < 9 ? 0 : Math.min(12, 2 + Math.floor(vegetative * 10)),
+    leafCount: biologicalAge < species.phenology.leafCountStartDay ? 0 : Math.min(species.phenology.leafCountMax, species.phenology.leafCountBase + Math.floor(vegetative * (species.phenology.leafCountMax - species.phenology.leafCountBase))),
     leafUnfold: vegetative,
     budScale: bud,
     flowerOpen: bloom,
