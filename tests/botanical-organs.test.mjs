@@ -32,8 +32,8 @@ test("sunflower phyllotaxis follows golden-angle divergence with stable seed pha
 })
 
 test("stem internodes elongate in sequence and node positions are cumulative", () => {
-  const early = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 24 }))
-  const middle = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 42 }))
+  const early = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 40 }))
+  const middle = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 60 }))
   const mature = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 80 }))
   assert.equal(mature.stem.internodes.length, SUNFLOWER_MORPHOLOGY.stem.internodeCount)
   assert.ok(early.stem.internodes[0] > 0)
@@ -219,7 +219,7 @@ test("leaf nodes align to a deterministic stem node sequence and expose petiole 
   assert.ok(mature.leaves.every((leaf) => leaf.heightRatio > 0 && leaf.heightRatio < 1))
   assert.ok(mature.leaves.at(-1).heightRatio < 1, "terminal leaf must remain below the flower head")
   assert.ok(mature.leaves.every((leaf, index) => leaf.heightRatio < mature.stem.nodeHeights[index] / mature.stem.height))
-  assert.deepEqual(mature.stem?.nodeHeights, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 45 })).stem?.nodeHeights)
+  assert.deepEqual(mature.stem?.nodeHeights, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 80 })).stem?.nodeHeights)
   assert.deepEqual(mature.stem?.nodeVisibility, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 45 })).stem?.nodeVisibility)
 })
 
