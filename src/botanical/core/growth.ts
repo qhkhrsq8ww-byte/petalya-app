@@ -111,6 +111,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const bloom = clamp01(smoothstep((biologicalAge - (species.phenology.bloomStartDay - (temperature - 0.5) * 2)) / species.phenology.bloomDurationDays) * (1 - smoothstep((biologicalAge - fadingStart) / species.phenology.fadeDurationDays)) * bloomPotential)
   const fading = smoothstep((biologicalAge - (fadingStart - species.phenology.senescenceStartOffsetDays)) / species.phenology.senescenceDurationDays)
   const variation = {
+    devRate,
     stemLean: range(input.seed, "stem-lean", -5, 5),
     leafSpread: range(input.seed, "leaf-spread", 0.82, 1.18),
     bloomScale: range(input.seed, "bloom-scale", 0.9, 1.1),
