@@ -39,7 +39,8 @@ export interface FlowerOrgan {
   seedFill: number
   headDroop: number
 }
-export interface PlantOrganModel { stem: StemOrgan | null; roots: RootSystemOrgan | null; cotyledons: CotyledonOrgan[]; leaves: LeafOrgan[]; flower: FlowerOrgan | null }
+export interface DiscFloretOrgan { id: number; x: number; y: number; radial: number; angle: number; anthesis: number; maturity: number; seedFill: number; visibility: number; sizeVariation: number }
+export interface PlantOrganModel { stem: StemOrgan | null; roots: RootSystemOrgan | null; cotyledons: CotyledonOrgan[]; leaves: LeafOrgan[]; flower: FlowerOrgan | null; discFlorets: DiscFloretOrgan[] }
 
 function clamp01(value: number): number { return Math.max(0, Math.min(1, value)) }
 function smoothstep(value: number): number {
@@ -140,5 +141,24 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     seedFill: smoothstep((growth.biologicalAgeDays - 64) / 14),
     headDroop: clamp01(growth.senescence * 0.72 + Math.max(0, -growth.response.rhythmScore + 0.35) * 0.06),
   }
-  return { stem, roots, cotyledons, leaves, flower }
+  const discFlorets: DiscFloretOrgan[] = Array.from({ length: morphology.capitulum.discFlorets }, (_, index) => {
+    const radial = Math.sqrt((index + 0.5) / morphology.capitulum.discFlorets)
+    const angle = index * Math.PI * (3 - Math.sqrt(5))
+    const anthesis = flower ? clamp01((flower.anthesisProgress - (1 - radial) * 0.78) / 0.22) : 0
+    const seedFill = flower ? flower.seedFill * (0.72 + 0.28 * radial) : 0
+    return {
+      id: index,
+      x: Math.cos(angle) * 0.158 * radial,
+      y: Math.sin(angle) * 0.158 * radial,
+      radial,
+      angle,
+      anthesis,
+      maturity: flower?.discMaturity ?? 0,
+      seedFill,
+      visibility: flower ? flower.visibility * (0.015 + anthesis * 0.985) : 0,
+      sizeVariation: 0.72 + 0.28 * Math.sin(index * 12.9898),
+    }
+  })
+
+  return { stem, roots, cotyledons, leaves, flower, discFlorets }
 }
