@@ -3,11 +3,11 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { evaluateGrowth, hashSeed } from '@/src/botanical/core/growth'
+import { hashSeed } from '@/src/botanical/core/growth'
+import type { CanonicalPlantState } from '@/src/botanical/core/canonical-state'
 import { describePlantOrgans, type CotyledonOrgan, type LeafOrgan, type RootSystemOrgan } from '@/src/botanical/core/organs'
 import type { PlantEnvironment } from '@/src/botanical/core/environment'
-import { stemAnchorAt } from '@/src/botanical/core/stem-anchors'
-import { mapFlowerVisualChannels, mapLeafVisualChannels } from '@/src/botanical/core/visual-rig'
+
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 
@@ -48,22 +48,15 @@ function Seed() {
   </group>
 }
 
-function Stem({ internodes, lean }: { internodes: number[]; lean: number }) {
-  const totalHeight = internodes.reduce((sum, length) => sum + length, 0)
-  let accumulated = 0
+function Stem({ segments }: { segments: CanonicalPlantState['visualRig']['stem'] extends infer T ? NonNullable<T>['segments'] : never }) {
   return <group>
-    {internodes.map((length, index) => {
-      const start = accumulated
-      accumulated += length
+    {segments.map(({ index, length, startY, endY, startX, endX }) => {
       if (length <= 0.0005) return null
-      const midpoint = (start + length * 0.5) / Math.max(totalHeight, 0.001)
-      const end = accumulated / Math.max(totalHeight, 0.001)
-      const startX = lean * 0.008 * Math.pow(start / Math.max(totalHeight, 0.001), 1.55)
-      const endX = lean * 0.008 * Math.pow(end, 1.55)
+      const midpoint = (startY + length * 0.5) / Math.max(segments.reduce((sum, segment) => sum + segment.length, 0), 0.001)
       const radiusBottom = 0.032 * (1 - midpoint * 0.48)
       const radiusTop = radiusBottom * (1 - 0.035 - index * 0.0008)
       const tilt = -Math.atan2(endX - startX, length)
-      return <mesh key={index} position={[(startX + endX) * 0.5, start + length * 0.5, 0]} rotation={[0, 0, tilt]} castShadow receiveShadow>
+      return <mesh key={index} position={[(startX + endX) * 0.5, startY + length * 0.5, 0]} rotation={[0, 0, tilt]} castShadow receiveShadow>
         <cylinderGeometry args={[radiusTop, radiusBottom, length + 0.003, 12, 1]} />
         <meshStandardMaterial color="#62794b" roughness={0.88} />
       </mesh>
@@ -71,16 +64,16 @@ function Stem({ internodes, lean }: { internodes: number[]; lean: number }) {
   </group>
 }
 
-function StemNodes({ heights, visibility, lean }: { heights: number[]; visibility: number[]; lean: number }) {
+function StemNodes({ anchors, visibility }: { anchors: Array<{ x: number; y: number; z: number }>; visibility: number[] }) {
   return <group>
-    {heights.map((nodeHeight, index) => <mesh key={index} position={[stemAnchorAt(heights.at(-1) ?? 0, lean, nodeHeight / Math.max(heights.at(-1) ?? 0, 0.001)).x, nodeHeight, 0]} scale={[0.037 * visibility[index], 0.026 * visibility[index], 0.037 * visibility[index]]} castShadow>
+    {anchors.map((anchor, index) => <mesh key={index} position={[anchor.x, anchor.y, anchor.z]} scale={[0.037 * visibility[index], 0.026 * visibility[index], 0.037 * visibility[index]]} castShadow>
       <sphereGeometry args={[1, 10, 8]} />
       <meshStandardMaterial color="#708653" roughness={0.9} />
     </mesh>)}
   </group>
 }
 
-function Cotyledons({ organs, height, lean }: { organs: CotyledonOrgan[]; height: number; lean: number }) {
+function Cotyledons({ organs, anchor }: { organs: CotyledonOrgan[]; anchor: { x: number; y: number; z: number } | null }) {
   const geometry = useMemo(() => {
     const shape = new THREE.Shape()
     shape.absellipse(0, 0.5, 0.17, 0.48, 0, Math.PI * 2, false, 0)
@@ -88,8 +81,9 @@ function Cotyledons({ organs, height, lean }: { organs: CotyledonOrgan[]; height
     result.computeVertexNormals()
     return result
   }, [])
+  if (!anchor) return null
   return <group>
-    {organs.map((organ) => <group key={organ.id} position={[stemAnchorAt(height, lean, 0.13).x, height * 0.13, 0]} rotation={[0, organ.angle, -Math.PI / 2]} scale={[organ.length * organ.visibility, organ.length * organ.widthRatio * organ.visibility, organ.length * organ.visibility]}>
+    {organs.map((organ) => <group key={organ.id} position={[anchor.x, anchor.y, anchor.z]} rotation={[0, organ.angle, -Math.PI / 2]} scale={[organ.length * organ.visibility, organ.length * organ.widthRatio * organ.visibility, organ.length * organ.visibility]}>
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshPhysicalMaterial color={new THREE.Color('#91a968').lerp(new THREE.Color('#aa9668'), organ.senescence * 0.72)} roughness={0.82} side={THREE.DoubleSide} />
       </mesh>
@@ -97,7 +91,7 @@ function Cotyledons({ organs, height, lean }: { organs: CotyledonOrgan[]; height
   </group>
 }
 
-function Leaves({ organs, height, lean }: { organs: LeafOrgan[]; height: number; lean: number }) {
+function Leaves({ organs, visuals }: { organs: LeafOrgan[]; visuals: CanonicalPlantState['visualRig']['leaves'] }) {
   const geometry = useMemo(makeLeafGeometry, [])
   const veinGeometry = useMemo(() => new THREE.TubeGeometry(
     new THREE.LineCurve3(new THREE.Vector3(0, 0.02, 0.009), new THREE.Vector3(0, 0.96, 0.009)),
@@ -115,12 +109,14 @@ function Leaves({ organs, height, lean }: { organs: LeafOrgan[]; height: number;
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
     return geometry
   }, [])
-  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, ...stemAnchorAt(height, lean, organ.heightRatio), length: organ.length, widthRatio: organ.widthRatio, petioleLength: organ.petioleLength, visibility: organ.visibility, unfold: organ.unfold, droop: organ.droop, turgor: organ.turgor, senescence: organ.senescence }))
+  const visualById = new Map(visuals.map((item) => [item.organId, item]))
+  const leaves = organs.map((organ) => ({ ...organ, visual: visualById.get(organ.id) }))
 
   return <group>
     {leaves.map((leaf) => {
-      const visual = mapLeafVisualChannels({ visibility: leaf.visibility, unfold: leaf.unfold, droop: leaf.droop, turgor: leaf.turgor, senescence: leaf.senescence })
-      return <group key={leaf.key} position={[leaf.x, leaf.y, leaf.z]} rotation={[visual.curl, leaf.angle, -Math.PI / 2 + visual.droop + visual.curl * 0.35]} scale={[leaf.length * visual.lengthScale * visual.visibility, leaf.length * leaf.widthRatio * visual.widthScale * visual.visibility, leaf.length * visual.visibility]}>
+      if (!leaf.visual) return null
+      const visual = leaf.visual.channels
+      return <group key={leaf.id} position={[leaf.visual.anchor.x, leaf.visual.anchor.y, leaf.visual.anchor.z]} rotation={[visual.curl, leaf.angle, -Math.PI / 2 + visual.droop + visual.curl * 0.35]} scale={[leaf.length * visual.lengthScale * visual.visibility, leaf.length * leaf.widthRatio * visual.widthScale * visual.visibility, leaf.length * visual.visibility]}>
 
       <mesh position={[0, (leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001)) * 0.5, 0]} castShadow>
         <cylinderGeometry args={[0.009, 0.014, leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001), 7]} />
@@ -287,13 +283,13 @@ function FlowerHead({ open, budScale, scale, senescence, rayFloretCount, rayFlor
   </group>
 }
 
-function Sunflower({ day, seed, environment }: { day: number; seed: string; environment: PlantEnvironment }) {
-  const plant = evaluateGrowth({ ageDays: day, seed, environment })
-  const organs = describePlantOrgans(plant)
+function Sunflower({ state }: { state: CanonicalPlantState }) {
+  const plant = state.growth
+  const organs = state.organs
   const height = organs.stem?.height ?? (0.35 + plant.stemHeight * 1.35) * (0.2 + 0.8 * plant.emergence)
   const windRef = useRef<THREE.Group | null>(null)
   const windPhase = (hashSeed(seed) % 1000) / 1000 * Math.PI * 2
-  const flowerVisual = organs.flower ? mapFlowerVisualChannels({ visibility: organs.flower.visibility, budScale: organs.flower.budScale, openness: organs.flower.openness, bractScale: organs.flower.bractScale, rayFloretAbscission: organs.flower.rayFloretAbscission, anthesisProgress: organs.flower.anthesisProgress, discMaturity: organs.flower.discMaturity, seedFill: organs.flower.seedFill, headDroop: organs.flower.headDroop }) : null
+  const flowerVisual = state.visualRig.flower
 
   useFrame(({ clock }) => {
     if (!windRef.current) return
@@ -304,13 +300,13 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
     <group position={[0, -0.9, 0]}>
       <group scale={[1.28, 1.28, 1.28]}>
         <RootSystem roots={organs.roots} />
-        {organs.stem === null ? <Seed /> : <><Stem internodes={organs.stem.internodes} lean={organs.stem.lean} /><StemNodes heights={organs.stem.nodeHeights} visibility={organs.stem.nodeVisibility} lean={organs.stem.lean} /></>}
+        {organs.stem === null ? <Seed /> : <><Stem segments={state.visualRig.stem?.segments ?? []} /><StemNodes anchors={state.visualRig.stem?.nodeAnchors ?? []} visibility={organs.stem.nodeVisibility} /></>}
         {plant.emergence >= 0.04 && (
           <group ref={windRef}>
-            <Cotyledons organs={organs.cotyledons} height={height} lean={organs.stem?.lean ?? plant.variation.stemLean} />
-            <Leaves organs={organs.leaves} height={height} lean={organs.stem?.lean ?? plant.variation.stemLean} />
+            <Cotyledons organs={organs.cotyledons} anchor={state.visualRig.cotyledonAnchor} />
+            <Leaves organs={organs.leaves} visuals={state.visualRig.leaves} />
             {organs.flower && (
-              <group position={[stemAnchorAt(height, organs.stem?.lean ?? plant.variation.stemLean, 1).x, height, 0]} rotation={[0, 0, (flowerVisual?.headDroop ?? 0) * 0.52]} scale={0.35 + (flowerVisual?.visibility ?? 0) * 0.65}>
+              <group position={[state.visualRig.flowerAnchor?.x ?? 0, state.visualRig.flowerAnchor?.y ?? height, state.visualRig.flowerAnchor?.z ?? 0]} rotation={[0, 0, (flowerVisual?.headDroop ?? 0) * 0.52]} scale={0.35 + (flowerVisual?.visibility ?? 0) * 0.65}>
                 <FlowerHead open={flowerVisual?.rayOpening ?? 0} budScale={flowerVisual?.budVolume ?? 0} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} receptacleScale={organs.flower.receptacleScale} bractScale={flowerVisual?.bractSpread ?? 0} rayFloretAbscission={flowerVisual?.rayAbscission ?? 0} rayOpeningAngle={flowerVisual?.rayOpeningAngle ?? 0} rayCurl={flowerVisual?.rayCurl ?? 0} rayDroop={flowerVisual?.rayDroop ?? 0} discMaturity={flowerVisual?.discMaturity ?? 0} anthesisProgress={flowerVisual?.discAnthesis ?? 0} seedFill={flowerVisual?.seedFill ?? 0} />
               </group>
             )}
@@ -325,7 +321,7 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
   )
 }
 
-export default function Plant3D({ day, seed, environment }: { day: number; seed: string; environment: PlantEnvironment }) {
+export default function Plant3D({ state }: { state: CanonicalPlantState }) {
   return <div className="h-full w-full">
     <Canvas shadows dpr={[1, 1.75]} camera={{ position: [3.2, 2.7, 5.5], fov: 34 }} gl={{ antialias: true, alpha: true }}>
       <color attach="background" args={['#eee7d9']} />
@@ -337,7 +333,7 @@ export default function Plant3D({ day, seed, environment }: { day: number; seed:
         <circleGeometry args={[2.2, 64]} />
         <meshStandardMaterial color="#b9a17e" roughness={1} transparent opacity={0.24} depthWrite={false} />
       </mesh>
-      <Sunflower day={day} seed={seed} environment={environment} />
+      <Sunflower state={state} />
     </Canvas>
   </div>
 }
