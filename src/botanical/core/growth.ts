@@ -121,7 +121,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     flowerHue: range(input.seed, "flower-hue", -4.5, 4.5),
   }
   const values = [ageDays, curveAgeDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.devRate, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
-  const stateHash = `${species.id}:${species.version}:${values.map((value) => Number(value.toFixed(5))).join(":")}`
+  const stateHash = `${species.id}:${species.version}:${timeScale}:${values.map((value) => Number(value.toFixed(5))).join(":")}`
   return {
     speciesId: species.id,
     configVersion: species.version,
