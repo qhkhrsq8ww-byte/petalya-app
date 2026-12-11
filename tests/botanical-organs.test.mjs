@@ -2,7 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { evaluateGrowth } from "../src/botanical/core/growth.ts"
 import { describePlantOrgans, ORGAN_ARCHETYPE_REGISTRY, OrganArchetypeRegistry } from "../src/botanical/core/organs.ts"
-import { SUNFLOWER_MORPHOLOGY } from "../src/botanical/species/sunflower.ts"
+import { SUNFLOWER_MORPHOLOGY, SUNFLOWER_SPECIES } from "../src/botanical/species/sunflower.ts"
 import { mapHumanRhythmsToEnvironment } from "../src/botanical/core/environment.ts"
 
 test("organ model is deterministic for a fixed seed and fractional age", () => {
@@ -249,7 +249,7 @@ test("species organ archetypes are resolved through the registry and unknown IDs
   registry.register("test-organ", () => ({ leaves: [] }))
   assert.throws(() => registry.register("test-organ", () => ({})), /already registered/)
   const invalidSpecies = {
-    ...((await import("../src/botanical/species/sunflower.ts")).SUNFLOWER_SPECIES),
+    ...SUNFLOWER_SPECIES,
     organArchetypes: ["missing-organ"],
   }
   assert.throws(() => describePlantOrgans(evaluateGrowth({ seed: "registry", ageDays: 30 }), invalidSpecies), /Unknown organ archetype/)
