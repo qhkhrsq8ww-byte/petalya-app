@@ -23,7 +23,7 @@ export interface CanonicalPlantState {
   schemaVersion: 1
   speciesId: "helianthus-annuus"
   seed: string
-  fixtureId: "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1"
+  referenceProfileId: "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1"
   phenologyStatus: "regional-reference-not-universal"
   growth: GrowthState
   keyframe: { index: number; progress: number }
@@ -118,7 +118,7 @@ export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPla
     schemaVersion: 1 as const,
     speciesId: "helianthus-annuus" as const,
     seed: input.seed,
-    fixtureId: "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1" as const,
+    referenceProfileId: "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1" as const,
     phenologyStatus: "regional-reference-not-universal" as const,
     growth,
     keyframe,
