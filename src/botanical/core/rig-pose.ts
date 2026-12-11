@@ -110,11 +110,15 @@ export function evaluatePlantRigPose(
   state: CanonicalPlantState,
   posture: PlantPosture = state.growth.posture,
 ): PlantRigPose {
-  const postureDelta = POSTURE_LEVEL[posture] - POSTURE_LEVEL[state.growth.posture]
+  // Requested posture is an absolute presentation state, not a delta from the
+  // environment-derived source posture. Remove the source posture contribution
+  // from the canonical stem lean before applying the requested posture.
+  const postureDelta = POSTURE_LEVEL[posture]
   const stem = state.organs.stem
   const stemHeight = Math.max(stem.height, 0.001)
-  const baseLean = state.visualRig.stem?.lean ?? stem.lean
-  const effectiveLean = baseLean + postureDelta * 0.45
+  const sourceLean = state.visualRig.stem?.lean ?? stem.lean
+  const baseLean = sourceLean - state.growth.response.postureLean
+  const effectiveLean = baseLean + postureDelta * 0.12
   const anchorAtRatio = (ratio: number, z = 0): RigVec3 => {
     const anchor = stemAnchorAt(stemHeight, effectiveLean, ratio, z)
     return { x: anchor.x, y: anchor.y, z: anchor.z }
