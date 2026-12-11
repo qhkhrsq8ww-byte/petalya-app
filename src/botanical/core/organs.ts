@@ -136,7 +136,7 @@ function describeSunflowerCompatibilityModel(growth: GrowthState, species: Speci
     const sizeEnvelope = 0.68 + Math.sin(nodeRatio * Math.PI) * 0.32
     const lengthScale = 0.91 + instanceRandom(growth, "leaf-length", index) * 0.18
     const widthScale = 0.88 + instanceRandom(growth, "leaf-width", index) * 0.24
-    const bladeCurvature = 0.12 + instanceRandom(growth, "leaf-curvature", index) * 0.3
+    const bladeCurvature = clamp01(0.12 + instanceRandom(growth, "leaf-curvature", index) * 0.3 + (1 - growth.response.leafTurgor) * 0.22 + (1 - growth.response.leafVigor) * 0.12) * 0.62
     const rotationOffset = (instanceRandom(growth, "leaf-rotation", index) - 0.5) * 5
     const length = (morphology.leaf.minLength + (morphology.leaf.maxLength - morphology.leaf.minLength) * sizeEnvelope)
       * growth.variation.leafSpread * growth.response.leafVigor * (0.35 + unfold * 0.65) * lengthScale
