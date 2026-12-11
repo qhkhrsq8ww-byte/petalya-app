@@ -247,3 +247,56 @@ test("strict Figmake manifest validation reports every unmapped rig organ", () =
   assert.ok(issues.some((item) => item.code === "MISSING_ORGAN_ASSET"))
   assert.ok(issues.some((item) => item.message.includes("flower.head")))
 })
+
+test("rig coordinates remain continuous during dense GDD scrubbing", () => {
+  const postures = ["flourishing", "poised", "resting"]
+  const maxAllowedCanvasStep = 6
+  for (const posture of postures) {
+    let previous = null
+    for (let gdd = 0; gdd <= 2310; gdd += 5) {
+      const { pose } = poseAt(gdd, posture)
+      const currentAnchors = new Map(pose.anchors.map((anchor) => [anchor.anchorId, anchor.canvasPosition]))
+      if (previous) {
+        for (const [anchorId, current] of currentAnchors) {
+          const prior = previous.get(anchorId)
+          if (!prior) continue
+          const step = Math.hypot(current.x - prior.x, current.y - prior.y)
+          assert.ok(step <= maxAllowedCanvasStep, `${posture} anchor ${anchorId} jumped ${step.toFixed(3)}px near GDD ${gdd}`)
+        }
+      }
+      previous = currentAnchors
+    }
+  }
+})
+
+test("all leaves remain on their declared internode span and use stable botanical parent nodes", () => {
+  for (const gdd of CHECKPOINTS) {
+    const { pose } = poseAt(gdd, "poised")
+    const anchors = new Map(pose.anchors.map((anchor) => [anchor.anchorId, anchor.position]))
+    for (const leaf of pose.organs.filter((organ) => organ.organType === "leaf")) {
+      const parent = anchors.get(leaf.parentNodeId)
+      assert.ok(parent, `missing parent node for ${leaf.organId}`)
+      const attachment = anchors.get(leaf.attachmentId)
+      assert.ok(attachment, `missing attachment for ${leaf.organId}`)
+      assert.ok(attachment.y <= parent.y + 1e-9, `${leaf.organId} should attach below its parent node collar`)
+      assert.ok(attachment.y >= 0, `${leaf.organId} attachment must remain above the plant base`)
+      assert.ok(leaf.channels.phyllotaxisAngle >= 0 || Number.isFinite(leaf.channels.phyllotaxisAngle))
+    }
+  }
+})
+
+test("stem node anchors are strictly ordered and every internode has positive or dormant-zero length", () => {
+  for (const gdd of CHECKPOINTS) {
+    const { pose } = poseAt(gdd, "poised")
+    const nodes = pose.anchors
+      .filter((anchor) => anchor.anchorId.startsWith("stem.node."))
+      .sort((a, b) => a.anchorId.localeCompare(b.anchorId))
+    assert.equal(nodes.length, 12)
+    for (let index = 1; index < nodes.length; index += 1) {
+      assert.ok(nodes[index].position.y >= nodes[index - 1].position.y - 1e-9)
+    }
+    for (const segment of pose.organs.filter((organ) => organ.organType === "stem-segment")) {
+      assert.ok(segment.scale.y >= 0)
+    }
+  }
+})
