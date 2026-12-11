@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { mkdir, writeFile } from "node:fs/promises"
 import { dirname, resolve } from "node:path"
-import { evaluateCanonicalPlant } from "../src/botanical/core/canonical-state.ts"
-import { NEUTRAL_PLANT_ENVIRONMENT } from "../src/botanical/core/environment.ts"
-import { evaluatePlantRigPose } from "../src/botanical/core/rig-pose.ts"
-import { gddToReferenceDay } from "../src/botanical/core/growth.ts"
+import { evaluateCanonicalPlant } from "../../src/botanical/core/canonical-state.ts"
+import { NEUTRAL_PLANT_ENVIRONMENT } from "../../src/botanical/core/environment.ts"
+import { evaluatePlantRigPose } from "../../src/botanical/core/rig-pose.ts"
+import { gddToReferenceDay } from "../../src/botanical/core/growth.ts"
 
 const checkpoints = [
   { id: "PLANTING", gdd: 0 }, { id: "VE", gdd: 206 }, { id: "V4", gdd: 347 }, { id: "V8", gdd: 487 },
