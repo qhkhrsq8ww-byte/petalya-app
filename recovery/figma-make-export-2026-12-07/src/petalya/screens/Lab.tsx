@@ -162,7 +162,6 @@ export function Lab() {
           </thead>
           <tbody>
             {sp.stages.map((st, i) => {
-              const v = stageDays('virtual', i)
               const n = stageDays('natural', i)
               return (
                 <tr key={st.id} className="border-t border-ink/8">
