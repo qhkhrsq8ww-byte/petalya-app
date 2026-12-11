@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { evaluateGrowth } from "../src/botanical/core/growth.ts"
-import { describePlantOrgans } from "../src/botanical/core/organs.ts"
+import { describePlantOrgans, ORGAN_ARCHETYPE_REGISTRY, OrganArchetypeRegistry } from "../src/botanical/core/organs.ts"
 import { SUNFLOWER_MORPHOLOGY } from "../src/botanical/species/sunflower.ts"
 import { mapHumanRhythmsToEnvironment } from "../src/botanical/core/environment.ts"
 
@@ -238,4 +238,19 @@ test("sunflower inflorescence expands, sheds ray florets and matures its disc co
   assert.ok(mature.seedFill > open.seedFill)
   assert.equal(mature.rayFloretCount, bud.rayFloretCount)
   assert.equal(mature.discFloretCount, bud.discFloretCount)
+})
+
+
+test("species organ archetypes are resolved through the registry and unknown IDs fail loudly", () => {
+  for (const id of ["herbaceous-stem", "alternate-leaves", "taproot-system", "capitulum"]) {
+    assert.equal(ORGAN_ARCHETYPE_REGISTRY.has(id), true)
+  }
+  const registry = new OrganArchetypeRegistry()
+  registry.register("test-organ", () => ({ leaves: [] }))
+  assert.throws(() => registry.register("test-organ", () => ({})), /already registered/)
+  const invalidSpecies = {
+    ...((await import("../src/botanical/species/sunflower.ts")).SUNFLOWER_SPECIES),
+    organArchetypes: ["missing-organ"],
+  }
+  assert.throws(() => describePlantOrgans(evaluateGrowth({ seed: "registry", ageDays: 30 }), invalidSpecies), /Unknown organ archetype/)
 })
