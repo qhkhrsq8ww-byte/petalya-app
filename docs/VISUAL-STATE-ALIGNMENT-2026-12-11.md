@@ -97,7 +97,7 @@ Do not call the visual alignment fixed merely because typecheck/build pass. It i
 ## Guardrails
 
 - Do not merge this research work into Garden.
-- Do not change the approved Garden lifecycle (35-day virtual / 85-day natural-reference baseline).
-- Do not treat the lab-only 80-day fixture as product lifecycle.
+- Do not reintroduce an accelerated virtual cycle. Use one natural-reference lifecycle; the current 119-day North Dakota calendar profile is regional only.
+- Do not treat the 119-day North Dakota regional calendar reference as a universal cultivar schedule.
 - Do not use sleep as measured soil moisture or health data as direct plant physiology.
 - Do not let the 3D placeholder define the final watercolor 2D visual style.
