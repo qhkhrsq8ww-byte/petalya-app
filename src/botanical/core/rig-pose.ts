@@ -2,6 +2,7 @@ import type { PlantPosture } from "../../../lib/product-contract.ts"
 import type { CanonicalPlantState } from "./canonical-state.ts"
 import { stemAnchorAt } from "./stem-anchors.ts"
 import { SUNFLOWER_MORPHOLOGY } from "../species/sunflower.ts"
+import { createSunflowerLeafGeometry, type LeafGeometry } from "./leaf-geometry.ts"
 
 export type RigVec2 = { x: number; y: number }
 export type RigVec3 = RigVec2 & { z: number }
@@ -254,33 +255,57 @@ export function evaluatePlantRigPose(
     const rotation = side >= 0 ? spread - droop * 0.9 : Math.PI - spread + droop * 0.9
     const nodeId = `stem.node.${String(leaf.node).padStart(2, "0")}`
     anchors.push(anchorRecord(`leaf.${String(leaf.id).padStart(2, "0")}.attachment`, attachment))
-    organs.push(makePose({
-      organId: `leaf.${String(leaf.id).padStart(2, "0")}`,
-      organType: "leaf",
-      attachmentId: `leaf.${String(leaf.id).padStart(2, "0")}.attachment`,
-      parentNodeId: nodeId,
-      attachment,
-      position: attachment,
-      rotation,
-      scale: { x: leaf.length / 0.5, y: leaf.widthRatio / 0.5 },
-      opacity: leaf.visibility,
-      depth: 20 + depthAxis * 0.02 + leaf.node * 0.0001,
-      pivotRole: "petiole-base",
-      occlusionGroup: `leaf-whorl.${String(leaf.node).padStart(2, "0")}`,
-      channels: {
-        visibility: leaf.visibility,
-        unfold: leaf.unfold,
-        length: leaf.length,
-        petioleLength: leaf.petioleLength,
-        widthRatio: leaf.widthRatio,
-        droop,
-        turgor: clamp(leaf.turgor + postureDelta * 0.08),
-        senescence: leaf.senescence,
-        phyllotaxisAngle: leaf.angle,
-        projectedSide: side,
-        depthAxis,
-      },
-    }))
+    const turgor = clamp(leaf.turgor + postureDelta * 0.08)
+    const geometry = createSunflowerLeafGeometry({
+      length: leaf.length,
+      widthRatio: leaf.widthRatio,
+      petioleLength: leaf.petioleLength,
+      unfold: leaf.unfold,
+      senescence: leaf.senescence,
+      node: leaf.node,
+      turgor,
+    })
+    const postureWidth = 1 + postureDelta * 0.10
+    const postureCurl = postureDelta * 0.018
+    const deformedGeometry: LeafGeometry = {
+      ...geometry,
+      leftContour: geometry.leftContour.map((point) => ({ x: point.x, y: point.y * postureWidth + point.x * postureCurl })),
+      rightContour: geometry.rightContour.map((point) => ({ x: point.x, y: point.y * postureWidth + point.x * postureCurl })),
+      centerline: geometry.centerline.map((point) => ({ x: point.x, y: point.y + point.x * postureCurl })),
+    }
+    organs.push({
+      ...makePose({
+        organId: `leaf.${String(leaf.id).padStart(2, "0")}`,
+        organType: "leaf",
+        attachmentId: `leaf.${String(leaf.id).padStart(2, "0")}.attachment`,
+        parentNodeId: nodeId,
+        attachment,
+        position: attachment,
+        rotation,
+        scale: { x: 1, y: 1 },
+        opacity: leaf.visibility,
+        depth: 20 + depthAxis * 0.02 + leaf.node * 0.0001,
+        pivotRole: "petiole-base",
+        occlusionGroup: `leaf-whorl.${String(leaf.node).padStart(2, "0")}`,
+        channels: {
+          visibility: leaf.visibility,
+          unfold: leaf.unfold,
+          length: leaf.length,
+          petioleLength: leaf.petioleLength,
+          widthRatio: leaf.widthRatio,
+          maximumWidth: geometry.maximumWidth,
+          droop,
+          turgor,
+          senescence: leaf.senescence,
+          phyllotaxisAngle: leaf.angle,
+          projectedSide: side,
+          depthAxis,
+          postureWidth,
+          postureCurl,
+        },
+      }),
+      geometry: deformedGeometry,
+    })
   })
 
   const flower = state.organs.flower
