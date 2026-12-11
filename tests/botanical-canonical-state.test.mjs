@@ -93,3 +93,12 @@ test("canonical state selects the eight natural-reference watercolor poses", () 
   assert.equal(mature.keyframe.index, 7)
   assert.equal(mature.keyframe.progress, 1)
 })
+
+
+test("canonical watercolor pose selection follows supplied thermal time", () => {
+  const state = evaluateCanonicalPlant({ seed: "gdd-keyframe", ageDays: 0, thermalTimeGdd: 1048, environment: NEUTRAL_PLANT_ENVIRONMENT })
+  assert.equal(state.growth.timeBasis, "gdd")
+  assert.equal(state.growth.biologicalAgeDays, 46)
+  assert.equal(state.keyframe.index, 4)
+  assert.equal(state.keyframe.progress, 0)
+})
