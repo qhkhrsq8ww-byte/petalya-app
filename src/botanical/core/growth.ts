@@ -143,7 +143,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const floweringDurationDays = 13
   const postureLean = (0.5 - rhythmScore) * 2
   const stages = SUNFLOWER_NATURAL_REFERENCE.referenceGdd
-  const emergence = smoothstep(thermalTimeGdd / stages.VE)
+  const emergence = smoothstep((thermalTimeGdd - stages.VE * 0.15) / (stages.VE * 0.85))
   const vegetative = smoothstep((thermalTimeGdd - stages.VE) / (stages.R1 - stages.VE))
   const bud = smoothstep((thermalTimeGdd - stages.R1) / (stages.R4 - stages.R1))
   const bloom = smoothstep((thermalTimeGdd - stages.R4) / (stages.R6 - stages.R4))
