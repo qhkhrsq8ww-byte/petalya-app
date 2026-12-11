@@ -102,7 +102,7 @@ jobs:
           for day in 0 10 20 28 46 71 84 104 119; do
             echo "Rendering natural watercolor key pose at day $day"
             pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=$day&renderer=watercolor" "artifacts/growth-lab-watercolor-day-$day.png"
-            test -s "artifacts/growth-lab-day-$day.png"
+            test -s "artifacts/growth-lab-watercolor-day-$day.png"
           done
           for gdd in 206 487 1048 1469 1889 2170 2310; do
             echo "Rendering natural phenology GDD $gdd"
