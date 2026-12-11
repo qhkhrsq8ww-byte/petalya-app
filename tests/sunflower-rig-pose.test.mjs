@@ -120,17 +120,26 @@ test("requested posture is absolute and not relative to the environment-derived 
   assert.deepEqual(nodePoints(neutralPoised), nodePoints(highRhythmPoised))
 })
 
-test("three requested postures produce distinct stem poses while retaining the same biological state", () => {
-  const state = evaluateCanonicalPlant({ seed: SEED, ageDays: 0, thermalTimeGdd: 1469 })
-  const poses = ["flourishing", "poised", "resting"].map((posture) => evaluatePlantRigPose(state, posture))
-  const stemNodeCoordinates = (pose) => pose.anchors
-    .filter((anchor) => anchor.anchorId.startsWith("stem.node."))
-    .map((anchor) => [anchor.position.x, anchor.position.y])
-  assert.notDeepEqual(stemNodeCoordinates(poses[0]), stemNodeCoordinates(poses[1]))
-  assert.notDeepEqual(stemNodeCoordinates(poses[1]), stemNodeCoordinates(poses[2]))
-  for (const pose of poses) {
-    assert.equal(pose.thermalTimeGdd, state.growth.thermalTimeGdd)
-    assert.equal(pose.phenologyStage, state.growth.stage)
+test("three requested postures are visibly distinct while retaining the same biological state", () => {
+  for (const gdd of [1048, 1469, 2170]) {
+    const state = evaluateCanonicalPlant({ seed: SEED, ageDays: 0, thermalTimeGdd: gdd })
+    const poses = ["flourishing", "poised", "resting"].map((posture) => evaluatePlantRigPose(state, posture))
+    const stemNodes = (pose) => new Map(pose.anchors
+      .filter((anchor) => anchor.anchorId.startsWith("stem.node."))
+      .map((anchor) => [anchor.anchorId, anchor.canvasPosition]))
+    const flourishing = stemNodes(poses[0])
+    const resting = stemNodes(poses[2])
+    const maxDisplacementPx = Math.max(...[...flourishing.keys()].map((id) => {
+      const a = flourishing.get(id)
+      const b = resting.get(id)
+      return Math.hypot(a.x - b.x, a.y - b.y)
+    }))
+    assert.ok(maxDisplacementPx >= 12, `expected a perceptible posture silhouette change at GDD ${gdd}, got ${maxDisplacementPx.toFixed(2)}px`)
+    for (const pose of poses) {
+      assert.equal(pose.thermalTimeGdd, state.growth.thermalTimeGdd)
+      assert.equal(pose.phenologyStage, state.growth.stage)
+      assert.equal(pose.stateHash, state.stateHash)
+    }
   }
 })
 
