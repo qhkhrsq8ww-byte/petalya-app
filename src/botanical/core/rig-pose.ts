@@ -121,7 +121,12 @@ export function evaluatePlantRigPose(
   const effectiveLean = baseLean + postureDelta * 0.12
   const anchorAtRatio = (ratio: number, z = 0): RigVec3 => {
     const anchor = stemAnchorAt(stemHeight, effectiveLean, ratio, z)
-    return { x: anchor.x, y: anchor.y, z: anchor.z }
+    // The legacy lean coefficient produced sub-pixel differences between the
+    // three requested postures. Add a smooth, height-weighted presentation bend
+    // so posture reads at normal display size without translating the plant base.
+    const normalizedHeight = clamp(ratio)
+    const postureBend = postureDelta * 0.02 * Math.pow(normalizedHeight, 1.55)
+    return { x: anchor.x + postureBend, y: anchor.y, z: anchor.z }
   }
   const anchorRecord = (anchorId: string, position: RigVec3) => ({ anchorId, position, canvasPosition: canvasPoint(position) })
   const anchors: PlantRigPose["anchors"] = [anchorRecord("plant.base", { x: 0, y: 0, z: 0 })]
