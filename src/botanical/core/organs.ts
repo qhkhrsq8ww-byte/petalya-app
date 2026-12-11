@@ -8,8 +8,12 @@ export interface LeafOrgan {
   angle: number
   heightRatio: number
   length: number
+  lengthScale: number
   petioleLength: number
   widthRatio: number
+  widthScale: number
+  bladeCurvature: number
+  rotationOffset: number
   droop: number
   visibility: number
   unfold: number
@@ -128,8 +132,12 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     const unfold = smoothstep((growth.biologicalAgeDays - emergenceDay - 0.7) / morphology.leaf.unfoldDays)
     const nodeRatio = node / morphology.leaf.count
     const sizeEnvelope = 0.68 + Math.sin(nodeRatio * Math.PI) * 0.32
+    const lengthScale = 0.91 + instanceRandom(growth, "leaf-length", index) * 0.18
+    const widthScale = 0.88 + instanceRandom(growth, "leaf-width", index) * 0.24
+    const bladeCurvature = 0.12 + instanceRandom(growth, "leaf-curvature", index) * 0.3
+    const rotationOffset = (instanceRandom(growth, "leaf-rotation", index) - 0.5) * 5
     const length = (morphology.leaf.minLength + (morphology.leaf.maxLength - morphology.leaf.minLength) * sizeEnvelope)
-      * growth.variation.leafSpread * growth.response.leafVigor * (0.35 + unfold * 0.65)
+      * growth.variation.leafSpread * growth.response.leafVigor * (0.35 + unfold * 0.65) * lengthScale
     const divergence = morphology.phyllotaxis.divergenceDegrees * Math.PI / 180
     const angle = growth.variation.phyllotaxisPhase + index * divergence
       + Math.sin(index * 1.71) * morphology.phyllotaxis.phaseJitterRadians
@@ -137,9 +145,10 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
       id: index, node, angle,
       // Attach the leaf just below its node collar; the terminal flower remains above the final leaf.
       heightRatio: Math.max(0, (nodeHeights[Math.min(node - 1, nodeHeights.length - 1)] - internodes[Math.min(node - 1, internodes.length - 1)] * 0.22) / Math.max(internodeTotal, 0.001)),
-      length,
+      length, lengthScale,
       petioleLength: length * (0.19 + unfold * 0.07),
       widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1) * (0.92 + growth.response.leafVigor * 0.08),
+      widthScale, bladeCurvature, rotationOffset,
       droop: clamp01((morphology.leaf.matureDroop + nodeRatio * 0.18 + (1 - growth.response.leafTurgor) * 0.28 + (0.5 - growth.response.rhythmScore) * 0.12 + growth.senescence * (0.22 + nodeRatio * 0.18)) / 0.8) * 0.8,
       visibility, unfold, senescence: clamp01(growth.senescence * (1.2 - nodeRatio * 0.45)),
     }
