@@ -1,3 +1,5 @@
+import type { SpeciesDefinition } from "./definition.ts"
+
 /** Species-specific morphology parameters for Helianthus annuus (common sunflower).
  * Values are normalized prototype controls and must be calibrated against botanical references.
  */
@@ -17,3 +19,31 @@ export const SUNFLOWER_MORPHOLOGY = {
   },
   capitulum: { initiationDay: 29, rayFlorets: 42, discFlorets: 420, budRadius: 0.12 },
 } as const
+
+
+/**
+ * Species-level engine definition. The 80-day timeline is retained only as a
+ * lab fixture; product timing remains 35 virtual / 85 natural-reference days.
+ * Stage boundaries are the current lab calibration and must not be silently
+ * interpreted as approved product day boundaries.
+ */
+export const SUNFLOWER_SPECIES = {
+  id: "helianthus-annuus",
+  version: "1.0.0",
+  lifeform: "annual",
+  lifecycle: {
+    labFixtureDays: 80,
+    virtualCycleDays: 35,
+    naturalReferenceDays: 85,
+    cycleEndRule: "seed",
+  },
+  stages: [
+    { id: "germination", startDay: 0, endDay: 7 },
+    { id: "seedling", startDay: 7, endDay: 26 },
+    { id: "budding", startDay: 26, endDay: 56 },
+    { id: "blooming", startDay: 56, endDay: 76 },
+    { id: "fading", startDay: 76, endDay: 80 },
+  ],
+  organArchetypes: ["herbaceous-stem", "alternate-leaves", "taproot-system", "capitulum"],
+  morphology: SUNFLOWER_MORPHOLOGY,
+} as const satisfies SpeciesDefinition<typeof SUNFLOWER_MORPHOLOGY>
