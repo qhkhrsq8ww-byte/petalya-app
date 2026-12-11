@@ -1,0 +1,96 @@
+import { evaluateGrowth, type GrowthInput, type GrowthState } from "./growth.ts"
+import { describePlantOrgans, type PlantOrganModel } from "./organs.ts"
+import type { PlantEnvironment } from "./environment.ts"
+import { stemAnchorAt } from "./stem-anchors.ts"
+import { mapFlowerVisualChannels, mapLeafVisualChannels, type FlowerVisualChannels, type LeafVisualChannels } from "./visual-rig.ts"
+
+export interface CanonicalPlantInput extends GrowthInput {
+  speciesId?: "helianthus-annuus"
+}
+
+export interface CanonicalLeafVisual {
+  organId: number
+  anchor: { x: number; y: number; z: number }
+  channels: LeafVisualChannels
+}
+
+export interface CanonicalPlantState {
+  schemaVersion: 1
+  speciesId: "helianthus-annuus"
+  fixtureId: "sunflower-lab-80d-demo-v1"
+  phenologyStatus: "demo-unvalidated"
+  growth: GrowthState
+  organs: PlantOrganModel
+  visualRig: {
+    stem: { height: number; lean: number } | null
+    leaves: CanonicalLeafVisual[]
+    flower: FlowerVisualChannels | null
+    flowerAnchor: { x: number; y: number; z: number } | null
+  }
+  stateHash: string
+}
+
+function hashCanonicalJson(value: string): string {
+  let hash = 2166136261
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0")
+}
+
+/**
+ * Evaluate biology and renderer-neutral visual channels once.
+ * Renderers receive this immutable snapshot and must not recalculate growth.
+ * The current sunflower phenology remains a lab-only, unvalidated demo fixture.
+ */
+export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPlantState {
+  const growth = evaluateGrowth(input)
+  const organs = describePlantOrgans(growth)
+  const height = organs.stem?.height ?? (0.35 + growth.stemHeight * 1.35) * (0.2 + 0.8 * growth.emergence)
+  const lean = organs.stem?.lean ?? growth.variation.stemLean
+
+  const leaves: CanonicalLeafVisual[] = organs.leaves.map((organ) => ({
+    organId: organ.id,
+    anchor: stemAnchorAt(height, lean, organ.heightRatio),
+    channels: mapLeafVisualChannels({
+      visibility: organ.visibility,
+      unfold: organ.unfold,
+      droop: organ.droop,
+      turgor: organ.turgor,
+      senescence: organ.senescence,
+    }),
+  }))
+
+  const flower = organs.flower
+    ? mapFlowerVisualChannels({
+        visibility: organs.flower.visibility,
+        budScale: organs.flower.budScale,
+        openness: organs.flower.openness,
+        bractScale: organs.flower.bractScale,
+        rayFloretAbscission: organs.flower.rayFloretAbscission,
+        anthesisProgress: organs.flower.anthesisProgress,
+        discMaturity: organs.flower.discMaturity,
+        seedFill: organs.flower.seedFill,
+        headDroop: organs.flower.headDroop,
+      })
+    : null
+
+  const payload = {
+    schemaVersion: 1 as const,
+    speciesId: "helianthus-annuus" as const,
+    fixtureId: "sunflower-lab-80d-demo-v1" as const,
+    phenologyStatus: "demo-unvalidated" as const,
+    growth,
+    organs,
+    visualRig: {
+      stem: organs.stem ? { height: organs.stem.height, lean: organs.stem.lean } : null,
+      leaves,
+      flower,
+      flowerAnchor: organs.flower ? stemAnchorAt(height, lean, 1) : null,
+    },
+  }
+  return { ...payload, stateHash: hashCanonicalJson(JSON.stringify(payload)) }
+}
+
+export type { PlantEnvironment }
