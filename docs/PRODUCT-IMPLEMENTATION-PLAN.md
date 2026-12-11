@@ -68,12 +68,12 @@ Health data may influence growth pace and posture through separately specified r
 - Species-configurable lifecycle data.
 - 8 sunflower visual key moments mapped to the 6 logical lifecycle stages where appropriate.
 - Archive records and date-based visual playback.
-- 35-day virtual / 85-day natural-reference cycles for sunflower only.
+- One natural-reference sunflower lifecycle only; GDD-driven stages with a North Dakota regional calendar fallback.
 
 ### M3 — Onboarding and adoption
 - Complete first-run sequence.
 - Adoption moment designed as sitting with the plant in stillness / inward attention.
-- Species selection and clear explanation of virtual vs real-world time.
+- Species selection and clear explanation of the natural phenology reference, GDD input and regional fallback.
 
 ### M4 — Health data and privacy
 - Permission explainer and explicit opt-in.
