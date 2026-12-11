@@ -111,6 +111,9 @@ jobs:
             pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab/cutout?day=$day" "artifacts/cutout-watercolor-day-$day.png"
             test -s "artifacts/cutout-watercolor-day-$day.png"
           done
+          echo "Rendering sunflower rig pose coordinate diagnostics"
+          pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 2500 --full-page "http://127.0.0.1:3000/dev/growth-lab/rig-pose" "artifacts/sunflower-rig-pose-lab.png"
+          test -s "artifacts/sunflower-rig-pose-lab.png"
           for gdd in 206 487 1048 1469 1889 2170 2310; do
             echo "Rendering natural phenology GDD $gdd"
             pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?gdd=$gdd&renderer=watercolor" "artifacts/growth-lab-gdd-$gdd.png"
@@ -139,6 +142,7 @@ jobs:
             artifacts/growth-lab-watercolor-day-*.png
             artifacts/growth-lab-gdd-*.png
             artifacts/cutout-watercolor-day-*.png
+            artifacts/sunflower-rig-pose-lab.png
             artifacts/growth-lab-rhythm-*.png
             artifacts/growth-lab-tevy-day-*.png
             artifacts/growth-lab-grab3d-stage-*.png
