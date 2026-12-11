@@ -44,7 +44,7 @@ export interface PlantRigPose {
     pixelsPerUnit: 420
     imageYAxis: "down"
   }
-  anchors: Array<{ anchorId: string; position: RigVec3 }>
+  anchors: Array<{ anchorId: string; position: RigVec3; canvasPosition: RigVec2 }>
   organs: PlantRigOrganPose[]
   occlusionOrder: string[]
   stateHash: string
@@ -111,13 +111,14 @@ export function evaluatePlantRigPose(
     const anchor = stemAnchorAt(stemHeight, effectiveLean, ratio, z)
     return { x: anchor.x, y: anchor.y, z: anchor.z }
   }
-  const anchors: PlantRigPose["anchors"] = [{ anchorId: "plant.base", position: { x: 0, y: 0, z: 0 } }]
+  const anchorRecord = (anchorId: string, position: RigVec3) => ({ anchorId, position, canvasPosition: canvasPoint(position) })
+  const anchors: PlantRigPose["anchors"] = [anchorRecord("plant.base", { x: 0, y: 0, z: 0 })]
   const organs: PlantRigOrganPose[] = []
 
   // Stem joints and segments use one shared centerline, so leaf attachments cannot drift away.
   stem.nodeHeights.forEach((height, index) => {
     const ratio = height / stemHeight
-    anchors.push({ anchorId: `stem.node.${String(index + 1).padStart(2, "0")}`, position: anchorAtRatio(ratio) })
+    anchors.push(anchorRecord(`stem.node.${String(index + 1).padStart(2, "0")}`, anchorAtRatio(ratio)))
   })
 
   let previousY = 0
@@ -186,7 +187,7 @@ export function evaluatePlantRigPose(
 
   // Cotyledons attach to the basal stem zone; their own phyllotaxis phase is stable per seed.
   const cotyledonAnchor = anchorAtRatio(0.13)
-  anchors.push({ anchorId: "stem.cotyledon-collar", position: cotyledonAnchor })
+  anchors.push(anchorRecord("stem.cotyledon-collar", cotyledonAnchor))
   state.organs.cotyledons.forEach((cotyledon) => {
     const lateral = Math.sin(cotyledon.angle)
     const depthAxis = Math.cos(cotyledon.angle)
@@ -218,7 +219,7 @@ export function evaluatePlantRigPose(
     const spread = 0.28 + (1 - Math.abs(side)) * 0.36
     const rotation = side >= 0 ? spread - droop * 0.58 : Math.PI - spread + droop * 0.58
     const nodeId = `stem.node.${String(leaf.node).padStart(2, "0")}`
-    anchors.push({ anchorId: `leaf.${String(leaf.id).padStart(2, "0")}.attachment`, position: attachment })
+    anchors.push(anchorRecord(`leaf.${String(leaf.id).padStart(2, "0")}.attachment`, attachment))
     organs.push(makePose({
       organId: `leaf.${String(leaf.id).padStart(2, "0")}`,
       organType: "leaf",
@@ -250,7 +251,7 @@ export function evaluatePlantRigPose(
 
   const flower = state.organs.flower
   const flowerAnchor = anchorAtRatio(1, 0.04)
-  anchors.push({ anchorId: "flower.head.peduncle", position: flowerAnchor })
+  anchors.push(anchorRecord("flower.head.peduncle", flowerAnchor))
   if (flower) {
     const headScale = flower.scale * (0.15 + 0.85 * flower.budScale) * (1 + flower.openness * 0.18)
     const headDroop = clamp(flower.headDroop + Math.max(0, -postureDelta) * 0.045 - Math.max(0, postureDelta) * 0.025)
