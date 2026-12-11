@@ -130,7 +130,7 @@ function initial(scenario: Scenario) {
           {
             id: 'p-sun',
             species: 'sunflower',
-            mode: 'virtual',
+            mode: 'natural',
             sownAt: now - 23 * DAY - 5 * HOUR,
             posture: 'poised',
             rootedSeen: true,
@@ -138,9 +138,9 @@ function initial(scenario: Scenario) {
           },
         ]
       : scenario === 'sown'
-        ? [{ id: 'p-new', species: 'sunflower', mode: 'virtual', sownAt: now - 3 * HOUR, posture: 'poised', shares: [], rootedSeen: false }]
+        ? [{ id: 'p-new', species: 'sunflower', mode: 'natural', sownAt: now - 3 * HOUR, posture: 'poised', shares: [], rootedSeen: false }]
         : []
-  const zhouSown = now - 35 * DAY - 10 * HOUR // completed ten hours ago
+  const zhouSown = now - 119 * DAY - 10 * HOUR // completed ten hours ago
   return {
     onboarded: scenario !== 'new',
     step: 'brand' as OnboardingStep,
@@ -151,13 +151,13 @@ function initial(scenario: Scenario) {
     window: returning
       ? ([
           { id: 'w-linxi', owner: { name: { zh: '林夕', en: 'Lin Xi' }, place: { zh: '杭州', en: 'Hangzhou' } }, species: 'sunflower', mode: 'natural', sownAt: now - 60 * DAY, posture: 'flourishing', note: { zh: '今早它又转向了窗口。', en: 'It turned to the window again this morning.' }, placedAt: now - 30 * DAY },
-          { id: 'w-zhou', owner: { name: { zh: '周以安', en: 'Zhou Yi’an' } }, species: 'sunflower', mode: 'virtual', sownAt: zhouSown, posture: 'resting', note: { zh: '谢谢你一路看着它。', en: 'Thank you for watching it all the way.' }, placedAt: now - 20 * DAY },
+          { id: 'w-zhou', owner: { name: { zh: '周以安', en: 'Zhou Yi’an' } }, species: 'sunflower', mode: 'natural', sownAt: zhouSown, posture: 'resting', note: { zh: '谢谢你一路看着它。', en: 'Thank you for watching it all the way.' }, placedAt: now - 20 * DAY },
           { id: 'w-qiu', owner: { name: { zh: '秋禾', en: 'Qiu He' }, place: { zh: '成都', en: 'Chengdu' } }, species: 'sunflower', mode: 'natural', sownAt: now - 30 * DAY, posture: 'poised', placedAt: now - 9 * DAY, revokedAt: now - 5 * HOUR },
         ] as WindowPlant[])
       : [],
     porch: returning
       ? ([
-          { id: 'i-mira', owner: { name: { zh: 'Mira', en: 'Mira' }, place: { zh: '里斯本', en: 'Lisbon' } }, species: 'sunflower', mode: 'virtual', sownAt: now - 12 * DAY, posture: 'poised', note: { zh: '想让你也看看它。', en: 'I wanted you to see it too.' }, arrivedAt: now - 11 * HOUR, gift: false },
+          { id: 'i-mira', owner: { name: { zh: 'Mira', en: 'Mira' }, place: { zh: '里斯本', en: 'Lisbon' } }, species: 'sunflower', mode: 'natural', sownAt: now - 12 * DAY, posture: 'poised', note: { zh: '想让你也看看它。', en: 'I wanted you to see it too.' }, arrivedAt: now - 11 * HOUR, gift: false },
           { id: 'i-he', owner: { name: { zh: '阿禾', en: 'He' } }, species: 'sunflower', mode: 'natural', sownAt: now - 20 * DAY, posture: 'flourishing', arrivedAt: now - 76 * HOUR, gift: false },
         ] as Invite[])
       : [],
@@ -167,9 +167,9 @@ function initial(scenario: Scenario) {
           {
             id: 'a-first',
             species: 'sunflower',
-            mode: 'virtual',
+            mode: 'natural',
             sownAt: now - 130 * DAY,
-            completedAt: now - 95 * DAY,
+            completedAt: now - 11 * DAY,
             postures: ['poised', 'flourishing', 'resting', 'poised', 'flourishing'],
           },
         ] as ArchiveEntry[])
@@ -300,7 +300,7 @@ function useStoreValue(scenario: Scenario) {
       /* ——— sowing, hesitation, rooting ——— */
       finishOnboarding: () =>
         patch((p) => {
-          const plant = newPlant(p.draft.mode ?? 'virtual', nowOf(p), p.draft.posture ?? 'poised')
+          const plant = newPlant(p.draft.mode ?? 'natural', nowOf(p), p.draft.posture ?? 'poised')
           return { onboarded: true, plants: [plant, ...p.plants], gardenIndex: 0, tab: 'garden', stack: [], toast: toastOf('种子已播下 · 24 小时内可以收回', 'Seed sown · you can take it back within 24 hours') }
         }),
       sow: (mode: Mode) =>
@@ -497,7 +497,7 @@ function useStoreValue(scenario: Scenario) {
             id: `i-${now}`,
             owner: kind === 'gift' ? { name: { zh: '阿栀', en: 'Zhi' }, place: { zh: '苏州', en: 'Suzhou' } } : { name: { zh: '南乔', en: 'Nan Qiao' }, place: { zh: '厦门', en: 'Xiamen' } },
             species: 'sunflower',
-            mode: kind === 'gift' ? 'natural' : 'virtual',
+            mode: kind === 'gift' ? 'natural' : 'natural',
             sownAt: now - (kind === 'gift' ? 40 : 14) * DAY,
             posture: 'flourishing',
             note: { zh: '这株花由我亲手养护，想送给你。', en: 'I have cared for this plant and would love to give it to you.' },
