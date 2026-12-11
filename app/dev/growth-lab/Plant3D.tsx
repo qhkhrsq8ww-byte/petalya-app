@@ -4,10 +4,8 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { hashSeed } from '@/src/botanical/core/growth'
-import type { CanonicalPlantState } from '@/src/botanical/core/canonical-state'
-import { describePlantOrgans, type CotyledonOrgan, type LeafOrgan, type RootSystemOrgan } from '@/src/botanical/core/organs'
-import type { PlantEnvironment } from '@/src/botanical/core/environment'
-
+import type { CanonicalPlantState, CanonicalStemSegmentVisual } from '@/src/botanical/core/canonical-state'
+import type { CotyledonOrgan, LeafOrgan, RootSystemOrgan } from '@/src/botanical/core/organs'
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 
@@ -48,7 +46,7 @@ function Seed() {
   </group>
 }
 
-function Stem({ segments }: { segments: CanonicalPlantState['visualRig']['stem'] extends infer T ? NonNullable<T>['segments'] : never }) {
+function Stem({ segments }: { segments: CanonicalStemSegmentVisual[] }) {
   return <group>
     {segments.map(({ index, length, startY, endY, startX, endX }) => {
       if (length <= 0.0005) return null
