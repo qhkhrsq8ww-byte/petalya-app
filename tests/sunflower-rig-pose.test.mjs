@@ -134,7 +134,13 @@ test("three requested postures are visibly distinct while retaining the same bio
       const b = resting.get(id)
       return Math.hypot(a.x - b.x, a.y - b.y)
     }))
-    assert.ok(maxDisplacementPx >= 12, `expected a perceptible posture silhouette change at GDD ${gdd}, got ${maxDisplacementPx.toFixed(2)}px`)
+    assert.ok(maxDisplacementPx >= 20, `expected a perceptible posture silhouette change at GDD ${gdd}, got ${maxDisplacementPx.toFixed(2)}px`)
+    const leafDroopMean = (pose) => {
+      const leaves = pose.organs.filter((organ) => organ.organType === "leaf")
+      return leaves.reduce((sum, leaf) => sum + leaf.channels.droop, 0) / leaves.length
+    }
+    assert.ok(leafDroopMean(resting) - leafDroopMean(flourishing) >= 0.12,
+      `expected posture to alter leaf presentation at GDD ${gdd}`)
     for (const pose of poses) {
       assert.equal(pose.thermalTimeGdd, state.growth.thermalTimeGdd)
       assert.equal(pose.phenologyStage, state.growth.stage)
