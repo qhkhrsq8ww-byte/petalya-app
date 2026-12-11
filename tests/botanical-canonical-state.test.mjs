@@ -80,3 +80,16 @@ test("organ identities and counts remain stable from seed to maturity while visi
   assert.equal(snapshots[0].organs.flower.visibility, 0)
   assert.ok(snapshots.at(-1).organs.flower.visibility > 0)
 })
+
+
+test("canonical state selects the eight natural-reference watercolor poses", () => {
+  const starts = [0, 10, 20, 28, 46, 71, 86, 104]
+  starts.forEach((ageDays, index) => {
+    const state = evaluateCanonicalPlant({ seed: "watercolor-keyframes", ageDays, environment: NEUTRAL_PLANT_ENVIRONMENT })
+    assert.equal(state.keyframe.index, index)
+    assert.equal(state.keyframe.progress, 0)
+  })
+  const mature = evaluateCanonicalPlant({ seed: "watercolor-keyframes", ageDays: 119, environment: NEUTRAL_PLANT_ENVIRONMENT })
+  assert.equal(mature.keyframe.index, 7)
+  assert.equal(mature.keyframe.progress, 1)
+})
