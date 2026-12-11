@@ -5,7 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { hashSeed } from '@/src/botanical/core/growth'
 import type { CanonicalPlantState, CanonicalStemSegmentVisual } from '@/src/botanical/core/canonical-state'
-import type { CotyledonOrgan, LeafOrgan, RootSystemOrgan } from '@/src/botanical/core/organs'
+import type { CotyledonOrgan, DiscFloretOrgan, LeafOrgan, RootSystemOrgan } from '@/src/botanical/core/organs'
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 
@@ -175,27 +175,8 @@ function RootSystem({ roots }: { roots: RootSystemOrgan | null }) {
   </group>
 }
 
-function makeDiscFloretTransforms(count: number): THREE.Matrix4[] {
-  const transforms: THREE.Matrix4[] = []
-  const dummy = new THREE.Object3D()
-  for (let index = 0; index < count; index += 1) {
-    const radius = 0.158 * Math.sqrt((index + 0.5) / count)
-    const angle = index * GOLDEN_ANGLE
-    const x = Math.cos(angle) * radius
-    const y = Math.sin(angle) * radius
-    const size = 0.72 + 0.28 * Math.sin(index * 12.9898)
-    dummy.position.set(x, y, 0.055)
-    dummy.rotation.set(Math.PI / 2 + 0.12 * Math.sin(angle), 0, angle)
-    dummy.scale.set(0.006 * size, 0.018 * size, 0.006 * size)
-    dummy.updateMatrix()
-    transforms.push(dummy.matrix.clone())
-  }
-  return transforms
-}
-
-function DiscFlorets({ senescence, count, anthesisProgress, seedFill, discMaturity }: { senescence: number; count: number; anthesisProgress: number; seedFill: number; discMaturity: number }) {
+function DiscFlorets({ senescence, florets }: { senescence: number; florets: DiscFloretOrgan[] }) {
   const meshRef = useRef<THREE.InstancedMesh>(null)
-  const transforms = useMemo(() => makeDiscFloretTransforms(count), [count])
   const geometry = useMemo(() => new THREE.ConeGeometry(1, 2, 5), [])
   const material = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b87932', roughness: 0.92 }), [])
   useLayoutEffect(() => {
@@ -204,26 +185,21 @@ function DiscFlorets({ senescence, count, anthesisProgress, seedFill, discMaturi
     const pollen = new THREE.Color('#b87932')
     const amber = new THREE.Color('#d49a3c')
     const seed = new THREE.Color('#493522')
-    transforms.forEach((matrix, index) => {
-      const radial = Math.sqrt((index + 0.5) / Math.max(count, 1))
-      // Disc florets progress from the rim toward the centre.
-      const opened = Math.max(0, Math.min(1, (anthesisProgress - (1 - radial) * 0.78) / 0.22))
-      const filled = seedFill * (0.72 + 0.28 * radial)
-      dummy.position.setFromMatrixPosition(matrix)
-      dummy.quaternion.setFromRotationMatrix(matrix)
-      const baseScale = 0.72 + 0.28 * Math.sin(index * 12.9898)
-      const size = baseScale * (0.015 + opened * 0.985) * (1 + filled * 0.28)
+    florets.forEach((floret, index) => {
+      dummy.position.set(floret.x, floret.y, 0.055)
+      dummy.rotation.set(Math.PI / 2 + 0.12 * Math.sin(floret.angle), 0, floret.angle)
+      const size = floret.sizeVariation * (0.015 + floret.anthesis * 0.985) * (1 + floret.seedFill * 0.28)
       dummy.scale.set(0.006 * size, 0.018 * size, 0.006 * size)
       dummy.updateMatrix()
       meshRef.current!.setMatrixAt(index, dummy.matrix)
-      const color = pollen.clone().lerp(amber, opened * (1 - discMaturity) * 0.55).lerp(seed, Math.max(discMaturity, filled) * 0.92)
+      const color = pollen.clone().lerp(amber, floret.anthesis * (1 - floret.maturity) * 0.55).lerp(seed, Math.max(floret.maturity, floret.seedFill) * 0.92)
       color.lerp(seed, senescence * 0.16)
       meshRef.current!.setColorAt(index, color)
     })
     meshRef.current.instanceMatrix.needsUpdate = true
     if (meshRef.current.instanceColor) meshRef.current.instanceColor.needsUpdate = true
-  }, [transforms, count, anthesisProgress, seedFill, discMaturity, senescence])
-  return <instancedMesh ref={meshRef} args={[geometry, material, transforms.length]} frustumCulled={false} />
+  }, [florets, senescence])
+  return <instancedMesh ref={meshRef} args={[geometry, material, florets.length]} frustumCulled={false} />
 }
 
 function makePetalGeometry(): THREE.BufferGeometry {
@@ -236,7 +212,7 @@ function makePetalGeometry(): THREE.BufferGeometry {
   return geometry
 }
 
-function FlowerHead({ open, budScale, scale, senescence, rayFloretCount, rayFloretScale, discFloretCount, colorHue, colorSaturation, receptacleScale, bractScale, rayFloretAbscission, rayOpeningAngle, rayCurl, rayDroop, discMaturity, anthesisProgress, seedFill }: { open: number; budScale: number; scale: number; senescence: number; rayFloretCount: number; rayFloretScale: number; discFloretCount: number; colorHue: number; colorSaturation: number; receptacleScale: number; bractScale: number; rayFloretAbscission: number; rayOpeningAngle: number; rayCurl: number; rayDroop: number; discMaturity: number; anthesisProgress: number; seedFill: number }) {
+function FlowerHead({ open, budScale, scale, senescence, rayFloretCount, rayFloretScale, discFlorets, colorHue, colorSaturation, receptacleScale, bractScale, rayFloretAbscission, rayOpeningAngle, rayCurl, rayDroop }: { open: number; budScale: number; scale: number; senescence: number; rayFloretCount: number; rayFloretScale: number; discFlorets: DiscFloretOrgan[]; colorHue: number; colorSaturation: number; receptacleScale: number; bractScale: number; rayFloretAbscission: number; rayOpeningAngle: number; rayCurl: number; rayDroop: number }) {
   const petalGeometry = useMemo(makePetalGeometry, [])
   const petalCount = rayFloretCount
   const petalColor = new THREE.Color().setHSL(colorHue / 360, colorSaturation, 0.62)
@@ -277,7 +253,7 @@ function FlowerHead({ open, budScale, scale, senescence, rayFloretCount, rayFlor
       <cylinderGeometry args={[1, 1, 0.025, 48]} />
       <meshStandardMaterial color={new THREE.Color("#694522").lerp(new THREE.Color("#493522"), senescence)} roughness={1} />
     </mesh>
-    <DiscFlorets senescence={senescence} count={discFloretCount} anthesisProgress={anthesisProgress} seedFill={seedFill} discMaturity={discMaturity} />
+    <DiscFlorets senescence={senescence} florets={discFlorets} />
   </group>
 }
 
@@ -286,7 +262,7 @@ function Sunflower({ state }: { state: CanonicalPlantState }) {
   const organs = state.organs
   const height = organs.stem?.height ?? (0.35 + plant.stemHeight * 1.35) * (0.2 + 0.8 * plant.emergence)
   const windRef = useRef<THREE.Group | null>(null)
-  const windPhase = (hashSeed(seed) % 1000) / 1000 * Math.PI * 2
+  const windPhase = (hashSeed(state.seed) % 1000) / 1000 * Math.PI * 2
   const flowerVisual = state.visualRig.flower
 
   useFrame(({ clock }) => {
@@ -305,7 +281,7 @@ function Sunflower({ state }: { state: CanonicalPlantState }) {
             <Leaves organs={organs.leaves} visuals={state.visualRig.leaves} />
             {organs.flower && (
               <group position={[state.visualRig.flowerAnchor?.x ?? 0, state.visualRig.flowerAnchor?.y ?? height, state.visualRig.flowerAnchor?.z ?? 0]} rotation={[0, 0, (flowerVisual?.headDroop ?? 0) * 0.52]} scale={0.35 + (flowerVisual?.visibility ?? 0) * 0.65}>
-                <FlowerHead open={flowerVisual?.rayOpening ?? 0} budScale={flowerVisual?.budVolume ?? 0} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} receptacleScale={organs.flower.receptacleScale} bractScale={flowerVisual?.bractSpread ?? 0} rayFloretAbscission={flowerVisual?.rayAbscission ?? 0} rayOpeningAngle={flowerVisual?.rayOpeningAngle ?? 0} rayCurl={flowerVisual?.rayCurl ?? 0} rayDroop={flowerVisual?.rayDroop ?? 0} discMaturity={flowerVisual?.discMaturity ?? 0} anthesisProgress={flowerVisual?.discAnthesis ?? 0} seedFill={flowerVisual?.seedFill ?? 0} />
+                <FlowerHead open={flowerVisual?.rayOpening ?? 0} budScale={flowerVisual?.budVolume ?? 0} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFlorets={organs.discFlorets} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} receptacleScale={organs.flower.receptacleScale} bractScale={flowerVisual?.bractSpread ?? 0} rayFloretAbscission={flowerVisual?.rayAbscission ?? 0} rayOpeningAngle={flowerVisual?.rayOpeningAngle ?? 0} rayCurl={flowerVisual?.rayCurl ?? 0} rayDroop={flowerVisual?.rayDroop ?? 0}  />
               </group>
             )}
           </group>
