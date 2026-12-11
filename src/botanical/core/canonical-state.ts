@@ -19,6 +19,7 @@ export interface CanonicalLeafVisual {
 export interface CanonicalPlantState {
   schemaVersion: 1
   speciesId: "helianthus-annuus"
+  seed: string
   fixtureId: "sunflower-lab-80d-demo-v1"
   phenologyStatus: "demo-unvalidated"
   growth: GrowthState
@@ -101,6 +102,7 @@ export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPla
   const payload = {
     schemaVersion: 1 as const,
     speciesId: "helianthus-annuus" as const,
+    seed: input.seed,
     fixtureId: "sunflower-lab-80d-demo-v1" as const,
     phenologyStatus: "demo-unvalidated" as const,
     growth,
