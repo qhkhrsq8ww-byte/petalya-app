@@ -1,6 +1,7 @@
 import type { PlantPosture } from "../../../lib/product-contract.ts"
 import type { CanonicalPlantState } from "./canonical-state.ts"
 import { stemAnchorAt } from "./stem-anchors.ts"
+import { SUNFLOWER_MORPHOLOGY } from "../species/sunflower.ts"
 
 export type RigVec2 = { x: number; y: number }
 export type RigVec3 = RigVec2 & { z: number }
@@ -10,6 +11,7 @@ export interface PlantRigOrganPose {
   organId: string
   organType: RigOrganType
   attachmentId: string
+  parentNodeId?: string
   attachment: RigVec3
   position: RigVec3
   /** Radians, counter-clockwise in plant-local Y-up space. */
@@ -109,7 +111,7 @@ export function evaluatePlantRigPose(
     const anchor = stemAnchorAt(stemHeight, effectiveLean, ratio, z)
     return { x: anchor.x, y: anchor.y, z: anchor.z }
   }
-  const anchors: PlantRigPose["anchors"] = []
+  const anchors: PlantRigPose["anchors"] = [{ anchorId: "plant.base", position: { x: 0, y: 0, z: 0 } }]
   const organs: PlantRigOrganPose[] = []
 
   // Stem joints and segments use one shared centerline, so leaf attachments cannot drift away.
@@ -128,20 +130,21 @@ export function evaluatePlantRigPose(
     const dx = end.x - start.x
     const dy = end.y - start.y
     const segmentLength = Math.hypot(dx, dy)
-    const center = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2, z: 0 }
+    const taperProgress = index / Math.max(1, stem.internodes.length - 1)
+    const stemRadius = SUNFLOWER_MORPHOLOGY.stem.basalRadius * (1 - SUNFLOWER_MORPHOLOGY.stem.taper * taperProgress)
     organs.push(makePose({
       organId: `stem.segment.${String(index).padStart(2, "0")}`,
       organType: "stem-segment",
-      attachmentId: `stem.node.${String(index + 1).padStart(2, "0")}`,
+      attachmentId: index === 0 ? "plant.base" : `stem.node.${String(index).padStart(2, "0")}`,
       attachment: start,
-      position: center,
+      position: start,
       rotation: Math.atan2(dy, dx) + Math.PI / 2,
-      scale: { x: 0.72 - (index / Math.max(1, stem.internodes.length - 1)) * 0.28, y: segmentLength },
+      scale: { x: stemRadius / SUNFLOWER_MORPHOLOGY.stem.basalRadius, y: segmentLength },
       opacity: 1,
       depth: 10 + index * 0.001,
       pivotRole: "base-center",
       occlusionGroup: "stem",
-      channels: { segmentLength, startY, endY },
+      channels: { segmentLength, startY, endY, stemRadius, taperProgress },
     }))
   })
 
@@ -154,7 +157,7 @@ export function evaluatePlantRigPose(
       organType: "root",
       attachmentId: "plant.base",
       attachment: rootOrigin,
-      position: { x: 0, y: -tap.length / 2, z: rootOrigin.z },
+      position: rootOrigin,
       rotation: Math.PI,
       scale: { x: tap.radius, y: tap.length },
       opacity: tap.visibility,
@@ -169,7 +172,7 @@ export function evaluatePlantRigPose(
         organType: "root",
         attachmentId: "plant.base",
         attachment: rootOrigin,
-        position: { x: Math.cos(root.angle) * root.length * 0.42, y: -Math.sin(root.angle) * root.length * 0.42, z: rootOrigin.z },
+        position: rootOrigin,
         rotation: root.angle,
         scale: { x: root.radius, y: root.length },
         opacity: root.visibility,
@@ -219,7 +222,8 @@ export function evaluatePlantRigPose(
     organs.push(makePose({
       organId: `leaf.${String(leaf.id).padStart(2, "0")}`,
       organType: "leaf",
-      attachmentId: nodeId,
+      attachmentId: `leaf.${String(leaf.id).padStart(2, "0")}.attachment`,
+      parentNodeId: nodeId,
       attachment,
       position: attachment,
       rotation,
@@ -250,13 +254,13 @@ export function evaluatePlantRigPose(
   if (flower) {
     const headScale = flower.scale * (0.15 + 0.85 * flower.budScale) * (1 + flower.openness * 0.18)
     const headDroop = clamp(flower.headDroop + Math.max(0, -postureDelta) * 0.045 - Math.max(0, postureDelta) * 0.025)
-    const headPosition = { ...flowerAnchor, x: flowerAnchor.x + headDroop * 0.025 }
+    const headPosition = { ...flowerAnchor, x: flowerAnchor.x + headDroop * 0.025, y: flowerAnchor.y + headScale * 0.12 }
     organs.push(makePose({
       organId: "flower.head",
       organType: "flower-head",
       attachmentId: "flower.head.peduncle",
       attachment: flowerAnchor,
-      position: headPosition,
+      position: flowerAnchor,
       rotation: -headDroop * 0.42,
       scale: { x: headScale, y: headScale },
       opacity: flower.visibility,
@@ -278,7 +282,7 @@ export function evaluatePlantRigPose(
       organType: "bract",
       attachmentId: "flower.head.peduncle",
       attachment: flowerAnchor,
-      position: headPosition,
+      position: flowerAnchor,
       rotation: -headDroop * 0.42,
       scale: { x: headScale * flower.bractScale, y: headScale * flower.bractScale },
       opacity: flower.visibility,
