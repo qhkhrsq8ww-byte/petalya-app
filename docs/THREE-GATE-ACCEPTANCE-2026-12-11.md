@@ -40,10 +40,10 @@ The same NDSU guide's regional example lists approximate planting-to-stage calen
 
 ### Current Growth Lab fixture audit
 
-The existing growth evaluator's 80-day timeline uses hand-authored smoothstep windows (for example emergence, bud initiation, anthesis and fading) and a simplified normalized light/water/temperature response. Those values are useful for rendering tests but are not currently calibrated to a cultivar, location, photoperiod, temperature regime or published phenology dataset.
+The existing growth evaluator's 119-day timeline uses hand-authored smoothstep windows (for example emergence, bud initiation, anthesis and fading) and a simplified normalized light/water/temperature response. Those values are useful for rendering tests but are not currently calibrated to a cultivar, location, photoperiod, temperature regime or published phenology dataset.
 
 Therefore:
-- Keep LAB_LIFECYCLE_DAYS = 80 explicitly labelled **research/demo fixture**.
+- Use the single 119-day North Dakota regional calendar reference as an initial reference profile; do not expose an accelerated virtual cycle.
 - Do not call day 29 a botanical universal bud-initiation day, or day 54 a universal anthesis onset.
 - Do not map the NDSU regional calendar-day table directly onto the 80-day fixture.
 - Do not promote these parameters into Garden's 35-day virtual lifecycle or its 85-day natural-reference framing.
@@ -181,8 +181,8 @@ Pixel equality is not required: 3D and watercolor have different materials and a
 ## Guardrails
 
 - Research branch only; no Garden changes.
-- The 80-day lab fixture remains a fixture, not a botanical life-cycle claim.
-- The 35-day virtual / 85-day natural-reference Garden baseline remains unchanged.
+- The 119-day profile is a North Dakota regional example, not a universal botanical life-cycle constant.
+- There is no 35-day virtual mode. Product and Growth Lab use one natural-reference lifecycle; its 119-day value is a regional example and must be replaced by cultivar/location GDD calibration when available.
 - No full-plant watercolor skeletal deformation as the default.
 - No renderer-specific biology; one canonical state for every renderer.
 - Do not claim expert review until an identified botanist / agronomist has actually reviewed the relevant parameter set.
