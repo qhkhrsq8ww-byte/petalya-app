@@ -56,8 +56,8 @@ export function describePlantOrgans(growth: GrowthState, options: { includeDorma
   // Each internode has its own elongation window. Lower internodes start first;
   // upper internodes follow later, so nodes and attached leaves move with the stem.
   const internodes = Array.from({ length: morphology.stem.internodeCount }, (_, index) => {
-    const onset = 3.5 + index * 1.15
-    const elongation = smoothstep((growth.biologicalAgeDays - onset) / (13.5 + index * 0.18))
+    const onset = 18 + index * 3.5
+    const elongation = smoothstep((growth.biologicalAgeDays - onset) / (34 + index * 0.35))
     const weight = 0.88 + 0.12 * Math.sin(((index + 1) / morphology.stem.internodeCount) * Math.PI)
     return targetStemHeight / morphology.stem.internodeCount * weight * elongation
   })
@@ -142,9 +142,9 @@ export function describePlantOrgans(growth: GrowthState, options: { includeDorma
     receptacleScale: 0.62 + 0.38 * smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 24),
     bractScale: 0.72 + 0.28 * smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 16),
     rayFloretAbscission: smoothstep((growth.senescence - 0.18) / 0.62),
-    discMaturity: smoothstep((growth.biologicalAgeDays - 67) / 11),
-    anthesisProgress: smoothstep((growth.biologicalAgeDays - 54) / 14),
-    seedFill: smoothstep((growth.biologicalAgeDays - 64) / 14),
+    discMaturity: smoothstep((growth.biologicalAgeDays - 84) / 20),
+    anthesisProgress: smoothstep((growth.biologicalAgeDays - 71) / 13),
+    seedFill: smoothstep((growth.biologicalAgeDays - 84) / 20),
     headDroop: clamp01(growth.senescence * 0.72 + Math.max(0, -growth.response.rhythmScore + 0.35) * 0.06),
   }
   const flower = includeDormant || budVisibility > 0.001 ? flowerData : null
