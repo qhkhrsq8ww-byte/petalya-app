@@ -4,6 +4,7 @@ import {
   CYCLE_DAYS,
   LOGICAL_STAGE_IDS,
   logicalStageOf,
+  normalizeMode,
   SUNFLOWER_VISUAL_STAGE_TO_LOGICAL,
   VISUAL_STAGE_BOUNDS,
   visualStageOf,
