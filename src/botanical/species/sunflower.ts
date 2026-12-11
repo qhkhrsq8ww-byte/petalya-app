@@ -19,15 +19,11 @@ export const SUNFLOWER_MORPHOLOGY = {
 } as const
 
 
-/**
- * Provenance audit for the current research fixture.
- * Stage definitions are literature-backed; the numeric day windows and geometry
- * below are not calibrated to a cultivar or growing environment.
- */
+/** Provenance audit for the selected regional natural-reference profile. */
 export const SUNFLOWER_PARAMETER_PROVENANCE = {
   species: "Helianthus annuus",
-  fixtureId: "sunflower-lab-80d-demo-v1",
-  overallStatus: "demo-unvalidated",
+  profileId: "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1",
+  overallStatus: "regional-reference-not-universal",
   references: [
     {
       id: "schneiter-miller-1981",
@@ -35,33 +31,30 @@ export const SUNFLOWER_PARAMETER_PROVENANCE = {
       citation: "Schneiter, A.A. & Miller, J.F. (1981), Crop Science 21:901-903",
       doi: "10.2135/cropsci1981.0011183X002100060024x",
       url: "https://doi.org/10.2135/cropsci1981.0011183X002100060024x",
-      claim: "Morphological definitions of VE, V, R1-R9 growth stages; R5 substages track proportion of disc area flowering.",
-      conditions: "A stage classification framework; not a universal calendar-day schedule.",
-      uncertainty: "Stage definitions are established; timing remains genotype- and environment-dependent.",
+      claim: "Morphological definitions of VE, V and R1-R9; R5 substages track the proportion of the disc area flowering.",
+      conditions: "Stage classification framework; it does not define universal calendar dates.",
+      uncertainty: "Stage definitions are established; timing varies with genotype and environment.",
       status: "literature-stage-definition",
     },
     {
       id: "ndsu-sunflower-guide",
       title: "NDSU Sunflower Production Guide (A1995)",
       url: "https://www.ndsu.edu/agriculture/extension/publications/sunflower-production-guide",
-      claim: "Regional GDD and planting-to-stage examples; guide notes genetic background and growing-season environment affect development.",
-      conditions: "North Dakota regional agronomic reference; GDD base 44°F; calendar days are illustrative regional averages.",
-      uncertainty: "Not transferable as fixed dates to an unspecified cultivar, location or climate.",
-      status: "regional-reference",
+      claim: "Regional planting-to-stage examples and GDD guidance; notes genetic background and growing-season conditions affect development.",
+      conditions: "North Dakota regional reference; base temperature 44°F; calendar days are regional examples.",
+      uncertainty: "Not a universal cultivar schedule and not directly transferable to other climates.",
+      status: "regional-calendar-reference",
     },
   ],
   parameters: [
-    { parameter: "growth.emergence", currentCurve: "smoothstep((biologicalAgeDays - 1) / 4)", source: null, conditions: "Unspecified lab fixture", uncertainty: "No cultivar/location calibration", status: "demo-only" },
-    { parameter: "growth.vegetative", currentCurve: "smoothstep((biologicalAgeDays - 3) / 38)", source: null, conditions: "Unspecified lab fixture", uncertainty: "True-leaf count thresholds not linked to age curve", status: "demo-only" },
-    { parameter: "growth.bud", currentCurve: "smoothstep((biologicalAgeDays - 29) / 27)", source: null, conditions: "Unspecified lab fixture", uncertainty: "Day 29 is not a universal R1 date", status: "demo-only" },
-    { parameter: "growth.anthesis", currentCurve: "smoothstep((biologicalAgeDays - 54) / 12)", source: null, conditions: "Unspecified lab fixture", uncertainty: "Not calibrated to R4/R5 or disc flowering fraction", status: "demo-only" },
-    { parameter: "growth.senescence", currentCurve: "fadingStart derived from demo floweringDurationDays", source: null, conditions: "Unspecified lab fixture", uncertainty: "Not calibrated to R6-R9 or physiological maturity", status: "demo-only" },
-    { parameter: "leaf.firstNodeAge", currentValue: 8, source: null, conditions: "Normalized lab days", uncertainty: "Organ emergence timing needs cultivar and environmental evidence", status: "demo-only" },
-    { parameter: "leaf.nodeIntervalDays", currentValue: 2.35, source: null, conditions: "Normalized lab days", uncertainty: "Not validated against leaf appearance rate / phyllochron", status: "demo-only" },
-    { parameter: "leaf.unfoldDays", currentValue: 4.8, source: null, conditions: "Normalized lab days", uncertainty: "No species-specific unfolding dataset attached", status: "demo-only" },
-    { parameter: "capitulum.initiationDay", currentValue: 29, source: "schneiter-miller-1981", conditions: "The source supports R1 morphology, not day 29", uncertainty: "Numeric age remains demo-only", status: "demo-only" },
-    { parameter: "stem.geometry", currentValue: "normalized geometry constants", source: null, conditions: "Renderer scale, not botanical units", uncertainty: "Not a measured cultivar morphology dataset", status: "art-direction-demo" },
-    { parameter: "leaf.geometry", currentValue: "normalized geometry constants", source: null, conditions: "Renderer scale, not botanical units", uncertainty: "Not a measured cultivar morphology dataset", status: "art-direction-demo" },
+    { parameter: "phenology.VE", currentValue: 10, source: "ndsu-sunflower-guide", conditions: "North Dakota regional planting-to-stage example", uncertainty: "Cultivar and conditions vary", status: "regional-reference" },
+    { parameter: "phenology.V4", currentValue: 20, source: "ndsu-sunflower-guide", conditions: "North Dakota regional planting-to-stage example", uncertainty: "Leaf stage is morphological; calendar timing varies", status: "regional-reference" },
+    { parameter: "phenology.V8", currentValue: 28, source: "ndsu-sunflower-guide", conditions: "North Dakota regional planting-to-stage example", uncertainty: "Leaf stage is morphological; calendar timing varies", status: "regional-reference" },
+    { parameter: "phenology.R1", currentValue: 46, source: "ndsu-sunflower-guide", conditions: "North Dakota regional planting-to-stage example", uncertainty: "Not a universal bud initiation date", status: "regional-reference" },
+    { parameter: "phenology.R2-R6", currentValue: [61, 67, 71, 73, 77, 84], source: "ndsu-sunflower-guide", conditions: "North Dakota regional planting-to-stage examples", uncertainty: "Calendar examples are not transferable constants", status: "regional-reference" },
+    { parameter: "phenology.R7-R9", currentValue: [86, 104, 119], source: "ndsu-sunflower-guide", conditions: "North Dakota regional planting-to-stage examples", uncertainty: "Maturity timing varies with genotype and season", status: "regional-reference" },
+    { parameter: "leaf.geometry", currentValue: "normalized art-direction controls", source: null, conditions: "Renderer units", uncertainty: "Not a measured cultivar morphology dataset", status: "art-direction-only" },
+    { parameter: "stem.geometry", currentValue: "normalized art-direction controls", source: null, conditions: "Renderer units", uncertainty: "Not a measured cultivar morphology dataset", status: "art-direction-only" },
   ],
 } as const
 
