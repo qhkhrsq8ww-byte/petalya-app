@@ -69,7 +69,7 @@ export function mapFlowerVisualChannels(input: {
     budVolume: clamp01(input.budScale) * (1 - opening * 0.88),
     bractSpread: clamp01(input.bractScale) * (0.58 + opening * 0.42),
     rayOpening: opening,
-    rayOpeningAngle: opening * Math.PI * 0.48,
+    rayOpeningAngle: opening * 0.48,
     rayCurl: (1 - opening) * 0.18,
     rayDroop: clamp01(input.rayFloretAbscission) * 0.28,
     rayAbscission: clamp01(input.rayFloretAbscission),
