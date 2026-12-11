@@ -40,10 +40,11 @@ export function mapLeafVisualChannels(input: {
   const unfold = clamp01(input.unfold)
   return {
     visibility: clamp01(input.visibility),
-    lengthScale: 0.35 + unfold * 0.65,
-    widthScale: 0.9 + unfold * 0.1,
+    // Organ length/width already encode anatomical expansion; the rig must not apply it twice.
+    lengthScale: 1,
+    widthScale: 1,
     unfold,
-    curl: (1 - unfold) * 0.42,
+    curl: (1 - unfold) * 0.42 + (1 - clamp01((input.turgor - 0.82) / 0.36)) * 0.08,
     droop: clamp01(input.droop / 0.8) * 0.8,
     turgor: clamp01((input.turgor - 0.82) / 0.36),
     senescence: clamp01(input.senescence),
