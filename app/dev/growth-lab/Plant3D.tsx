@@ -310,7 +310,7 @@ function Sunflower({ day, seed, environment }: { day: number; seed: string; envi
             <Cotyledons organs={organs.cotyledons} height={height} lean={organs.stem?.lean ?? plant.variation.stemLean} />
             <Leaves organs={organs.leaves} height={height} lean={organs.stem?.lean ?? plant.variation.stemLean} />
             {organs.flower && (
-              <group position={[stemAnchorAt(height, organs.stem?.lean ?? plant.variation.stemLean, 1).x, height, 0]} rotation={[0, 0, (flowerVisual?.headDroop ?? 0) * 0.52]}>
+              <group position={[stemAnchorAt(height, organs.stem?.lean ?? plant.variation.stemLean, 1).x, height, 0]} rotation={[0, 0, (flowerVisual?.headDroop ?? 0) * 0.52]} scale={0.35 + (flowerVisual?.visibility ?? 0) * 0.65}>
                 <FlowerHead open={flowerVisual?.rayOpening ?? 0} budScale={flowerVisual?.budVolume ?? 0} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFloretCount={organs.flower.discFloretCount} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} receptacleScale={organs.flower.receptacleScale} bractScale={flowerVisual?.bractSpread ?? 0} rayFloretAbscission={flowerVisual?.rayAbscission ?? 0} discMaturity={flowerVisual?.discMaturity ?? 0} anthesisProgress={flowerVisual?.discAnthesis ?? 0} seedFill={flowerVisual?.seedFill ?? 0} />
               </group>
             )}
