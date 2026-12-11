@@ -4,9 +4,10 @@ import { dirname, resolve } from "node:path"
 import { evaluateCanonicalPlant } from "../src/botanical/core/canonical-state.ts"
 import { NEUTRAL_PLANT_ENVIRONMENT } from "../src/botanical/core/environment.ts"
 import { evaluatePlantRigPose } from "../src/botanical/core/rig-pose.ts"
+import { gddToReferenceDay } from "../src/botanical/core/growth.ts"
 
 const checkpoints = [
-  { id: "VE", gdd: 206 }, { id: "V4", gdd: 347 }, { id: "V8", gdd: 487 },
+  { id: "PLANTING", gdd: 0 }, { id: "VE", gdd: 206 }, { id: "V4", gdd: 347 }, { id: "V8", gdd: 487 },
   { id: "V12", gdd: 627 }, { id: "V16", gdd: 767 }, { id: "V20", gdd: 908 },
   { id: "R1", gdd: 1048 }, { id: "R2", gdd: 1188 }, { id: "R3", gdd: 1328 },
   { id: "R4", gdd: 1469 }, { id: "R5_1", gdd: 1609 }, { id: "R5_5", gdd: 1749 },
@@ -23,7 +24,7 @@ const output = resolve(process.argv[3] ?? "artifacts/sunflower-rig-fixtures-v1.j
 const fixtures = allSamples.flatMap((checkpoint) => postures.map((posture) => {
   const state = evaluateCanonicalPlant({
     seed,
-    ageDays: 0,
+    ageDays: gddToReferenceDay(checkpoint.gdd),
     thermalTimeGdd: checkpoint.gdd,
     environment: NEUTRAL_PLANT_ENVIRONMENT,
   })
