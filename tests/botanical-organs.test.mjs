@@ -302,3 +302,15 @@ test("organ geometry changes continuously across small time and rhythm increment
   assert.ok(Math.abs(low.leaves[0].droop - high.leaves[0].droop) < 0.002)
   assert.ok(Math.abs(low.flower.colorHue - high.flower.colorHue) < 0.02)
 })
+
+
+test("sunflower leaf-level curvature and rotation are stable per individual and vary across seeds", () => {
+  const make = (seed) => describePlantOrgans(evaluateGrowth({ seed, ageDays: 34 })).leaves
+  const first = make("leaf-geometry-a")
+  const repeat = make("leaf-geometry-a")
+  const other = make("leaf-geometry-b")
+  assert.deepEqual(first.map((leaf) => [leaf.id, leaf.bladeCurvature, leaf.rotationOffset]), repeat.map((leaf) => [leaf.id, leaf.bladeCurvature, leaf.rotationOffset]))
+  assert.ok(first.every((leaf) => leaf.bladeCurvature >= 0.12 && leaf.bladeCurvature <= 0.42))
+  assert.ok(first.every((leaf) => leaf.rotationOffset >= -2.5 && leaf.rotationOffset <= 2.5))
+  assert.notDeepEqual(first.map((leaf) => [leaf.bladeCurvature, leaf.rotationOffset]), other.map((leaf) => [leaf.bladeCurvature, leaf.rotationOffset]))
+})
