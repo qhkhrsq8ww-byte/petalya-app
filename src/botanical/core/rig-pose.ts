@@ -27,6 +27,8 @@ export interface PlantRigOrganPose {
   pivotRole: "base-center" | "petiole-base" | "peduncle-base" | "organ-center" | "root-crown"
   occlusionGroup: string
   channels: Record<string, number>
+  /** Explicit local-space contour for organ-level renderers. */
+  geometry?: LeafGeometry
   canvasPosition: RigVec2
   canvasRotation: number
 }
