@@ -1,0 +1,358 @@
+import type { PlantPosture } from "../../../lib/product-contract.ts"
+import type { CanonicalPlantState } from "./canonical-state.ts"
+import { stemAnchorAt } from "./stem-anchors.ts"
+
+export type RigVec2 = { x: number; y: number }
+export type RigVec3 = RigVec2 & { z: number }
+export type RigOrganType = "root" | "stem-segment" | "cotyledon" | "leaf" | "flower-head" | "bract" | "ray-floret" | "disc-floret"
+
+export interface PlantRigOrganPose {
+  organId: string
+  organType: RigOrganType
+  attachmentId: string
+  attachment: RigVec3
+  position: RigVec3
+  /** Radians, counter-clockwise in plant-local Y-up space. */
+  rotation: number
+  scale: RigVec2
+  opacity: number
+  depth: number
+  /** Semantic pivot role; exact pixel pivot is measured by Figmake and stored in its asset manifest. */
+  pivotRole: "base-center" | "petiole-base" | "peduncle-base" | "organ-center" | "root-crown"
+  occlusionGroup: string
+  channels: Record<string, number>
+  canvasPosition: RigVec2
+  canvasRotation: number
+}
+
+export interface PlantRigPose {
+  schemaVersion: 1
+  speciesId: "helianthus-annuus"
+  seed: string
+  ageDays: number
+  thermalTimeGdd: number
+  phenologyStage: string
+  posture: PlantPosture
+  postureDelta: number
+  coordinateSpace: "plant-local-y-up"
+  canvas: {
+    width: 1024
+    height: 1024
+    origin: { x: 512; y: 900 }
+    pixelsPerUnit: 420
+    imageYAxis: "down"
+  }
+  anchors: Array<{ anchorId: string; position: RigVec3 }>
+  organs: PlantRigOrganPose[]
+  occlusionOrder: string[]
+  stateHash: string
+  poseHash: string
+}
+
+const POSTURE_LEVEL: Record<PlantPosture, number> = {
+  flourishing: 1,
+  poised: 0,
+  resting: -1,
+}
+
+const CANVAS = {
+  width: 1024 as const,
+  height: 1024 as const,
+  origin: { x: 512 as const, y: 900 as const },
+  pixelsPerUnit: 420 as const,
+  imageYAxis: "down" as const,
+}
+
+function clamp(value: number, min = 0, max = 1): number {
+  return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : min
+}
+
+function hash(value: string): string {
+  let result = 2166136261
+  for (let index = 0; index < value.length; index += 1) {
+    result ^= value.charCodeAt(index)
+    result = Math.imul(result, 16777619)
+  }
+  return (result >>> 0).toString(16).padStart(8, "0")
+}
+
+function canvasPoint(point: RigVec3): RigVec2 {
+  return {
+    x: CANVAS.origin.x + point.x * CANVAS.pixelsPerUnit,
+    y: CANVAS.origin.y - point.y * CANVAS.pixelsPerUnit,
+  }
+}
+
+function makePose(input: Omit<PlantRigOrganPose, "canvasPosition" | "canvasRotation">): PlantRigOrganPose {
+  return {
+    ...input,
+    canvasPosition: canvasPoint(input.position),
+    canvasRotation: -input.rotation,
+  }
+}
+
+/**
+ * Convert one immutable canonical biological snapshot into an explicit,
+ * deterministic cut-out rig pose. Posture is an overrideable presentation axis:
+ * it never mutates age, GDD, organ identity or phenology.
+ */
+export function evaluatePlantRigPose(
+  state: CanonicalPlantState,
+  posture: PlantPosture = state.growth.posture,
+): PlantRigPose {
+  const postureDelta = POSTURE_LEVEL[posture] - POSTURE_LEVEL[state.growth.posture]
+  const stem = state.organs.stem
+  const stemHeight = Math.max(stem.height, 0.001)
+  const baseLean = state.visualRig.stem?.lean ?? stem.lean
+  const effectiveLean = baseLean + postureDelta * 0.45
+  const anchorAtRatio = (ratio: number, z = 0): RigVec3 => {
+    const anchor = stemAnchorAt(stemHeight, effectiveLean, ratio, z)
+    return { x: anchor.x, y: anchor.y, z: anchor.z }
+  }
+  const anchors: PlantRigPose["anchors"] = []
+  const organs: PlantRigOrganPose[] = []
+
+  // Stem joints and segments use one shared centerline, so leaf attachments cannot drift away.
+  stem.nodeHeights.forEach((height, index) => {
+    const ratio = height / stemHeight
+    anchors.push({ anchorId: `stem.node.${String(index + 1).padStart(2, "0")}`, position: anchorAtRatio(ratio) })
+  })
+
+  let previousY = 0
+  stem.internodes.forEach((length, index) => {
+    const startY = previousY
+    const endY = previousY + length
+    previousY = endY
+    const start = anchorAtRatio(startY / stemHeight)
+    const end = anchorAtRatio(endY / stemHeight)
+    const dx = end.x - start.x
+    const dy = end.y - start.y
+    const segmentLength = Math.hypot(dx, dy)
+    const center = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2, z: 0 }
+    organs.push(makePose({
+      organId: `stem.segment.${String(index).padStart(2, "0")}`,
+      organType: "stem-segment",
+      attachmentId: `stem.node.${String(index + 1).padStart(2, "0")}`,
+      attachment: start,
+      position: center,
+      rotation: Math.atan2(dy, dx) + Math.PI / 2,
+      scale: { x: 0.72 - (index / Math.max(1, stem.internodes.length - 1)) * 0.28, y: segmentLength },
+      opacity: 1,
+      depth: 10 + index * 0.001,
+      pivotRole: "base-center",
+      occlusionGroup: "stem",
+      channels: { segmentLength, startY, endY },
+    }))
+  })
+
+  // Root descriptors share the ground origin and keep stable IDs.
+  if (state.organs.roots) {
+    const rootOrigin = { x: 0, y: 0, z: -0.02 }
+    const tap = state.organs.roots.taproot
+    organs.push(makePose({
+      organId: "root.tap",
+      organType: "root",
+      attachmentId: "plant.base",
+      attachment: rootOrigin,
+      position: { x: 0, y: -tap.length / 2, z: rootOrigin.z },
+      rotation: Math.PI,
+      scale: { x: tap.radius, y: tap.length },
+      opacity: tap.visibility,
+      depth: 1,
+      pivotRole: "root-crown",
+      occlusionGroup: "roots",
+      channels: { visibility: tap.visibility, length: tap.length },
+    }))
+    state.organs.roots.laterals.forEach((root) => {
+      organs.push(makePose({
+        organId: `root.lateral.${String(root.id - 1).padStart(2, "0")}`,
+        organType: "root",
+        attachmentId: "plant.base",
+        attachment: rootOrigin,
+        position: { x: Math.cos(root.angle) * root.length * 0.42, y: -Math.sin(root.angle) * root.length * 0.42, z: rootOrigin.z },
+        rotation: root.angle,
+        scale: { x: root.radius, y: root.length },
+        opacity: root.visibility,
+        depth: 1.1,
+        pivotRole: "root-crown",
+        occlusionGroup: "roots",
+        channels: { visibility: root.visibility, length: root.length },
+      }))
+    })
+  }
+
+  // Cotyledons attach to the basal stem zone; their own phyllotaxis phase is stable per seed.
+  const cotyledonAnchor = anchorAtRatio(0.13)
+  anchors.push({ anchorId: "stem.cotyledon-collar", position: cotyledonAnchor })
+  state.organs.cotyledons.forEach((cotyledon) => {
+    const lateral = Math.sin(cotyledon.angle)
+    const depthAxis = Math.cos(cotyledon.angle)
+    const rotation = lateral >= 0 ? 0.48 : Math.PI - 0.48
+    const attachment = { ...cotyledonAnchor, z: depthAxis * 0.018 }
+    organs.push(makePose({
+      organId: `cotyledon.${String(cotyledon.id).padStart(2, "0")}`,
+      organType: "cotyledon",
+      attachmentId: "stem.cotyledon-collar",
+      attachment,
+      position: attachment,
+      rotation,
+      scale: { x: cotyledon.length, y: cotyledon.widthRatio },
+      opacity: cotyledon.visibility,
+      depth: 18 + depthAxis * 0.01,
+      pivotRole: "petiole-base",
+      occlusionGroup: "cotyledons",
+      channels: { visibility: cotyledon.visibility, senescence: cotyledon.senescence },
+    }))
+  })
+
+  // True leaves use their computed node-relative height, phyllotaxis and posture-adjusted droop.
+  state.organs.leaves.forEach((leaf) => {
+    const side = Math.sin(leaf.angle)
+    const depthAxis = Math.cos(leaf.angle)
+    const ratio = leaf.heightRatio
+    const attachment = anchorAtRatio(ratio, depthAxis * 0.025 + leaf.node * 0.0002)
+    const droop = clamp(leaf.droop + Math.max(0, -postureDelta) * 0.055 - Math.max(0, postureDelta) * 0.035, 0, 0.8)
+    const spread = 0.28 + (1 - Math.abs(side)) * 0.36
+    const rotation = side >= 0 ? spread - droop * 0.58 : Math.PI - spread + droop * 0.58
+    const nodeId = `stem.node.${String(leaf.node).padStart(2, "0")}`
+    anchors.push({ anchorId: `leaf.${String(leaf.id).padStart(2, "0")}.attachment`, position: attachment })
+    organs.push(makePose({
+      organId: `leaf.${String(leaf.id).padStart(2, "0")}`,
+      organType: "leaf",
+      attachmentId: nodeId,
+      attachment,
+      position: attachment,
+      rotation,
+      scale: { x: leaf.length / 0.5, y: leaf.widthRatio / 0.5 },
+      opacity: leaf.visibility,
+      depth: 20 + depthAxis * 0.02 + leaf.node * 0.0001,
+      pivotRole: "petiole-base",
+      occlusionGroup: `leaf-whorl.${String(leaf.node).padStart(2, "0")}`,
+      channels: {
+        visibility: leaf.visibility,
+        unfold: leaf.unfold,
+        length: leaf.length,
+        petioleLength: leaf.petioleLength,
+        widthRatio: leaf.widthRatio,
+        droop,
+        turgor: clamp(leaf.turgor + postureDelta * 0.045),
+        senescence: leaf.senescence,
+        phyllotaxisAngle: leaf.angle,
+        projectedSide: side,
+        depthAxis,
+      },
+    }))
+  })
+
+  const flower = state.organs.flower
+  const flowerAnchor = anchorAtRatio(1, 0.04)
+  anchors.push({ anchorId: "flower.head.peduncle", position: flowerAnchor })
+  if (flower) {
+    const headScale = flower.scale * (0.15 + 0.85 * flower.budScale) * (1 + flower.openness * 0.18)
+    const headDroop = clamp(flower.headDroop + Math.max(0, -postureDelta) * 0.045 - Math.max(0, postureDelta) * 0.025)
+    const headPosition = { ...flowerAnchor, x: flowerAnchor.x + headDroop * 0.025 }
+    organs.push(makePose({
+      organId: "flower.head",
+      organType: "flower-head",
+      attachmentId: "flower.head.peduncle",
+      attachment: flowerAnchor,
+      position: headPosition,
+      rotation: -headDroop * 0.42,
+      scale: { x: headScale, y: headScale },
+      opacity: flower.visibility,
+      depth: 40,
+      pivotRole: "peduncle-base",
+      occlusionGroup: "flower-head",
+      channels: {
+        visibility: flower.visibility,
+        budScale: flower.budScale,
+        openness: flower.openness,
+        senescence: flower.senescence,
+        headDroop,
+        receptacleScale: flower.receptacleScale,
+        bractScale: flower.bractScale,
+      },
+    }))
+    organs.push(makePose({
+      organId: "flower.bracts",
+      organType: "bract",
+      attachmentId: "flower.head.peduncle",
+      attachment: flowerAnchor,
+      position: headPosition,
+      rotation: -headDroop * 0.42,
+      scale: { x: headScale * flower.bractScale, y: headScale * flower.bractScale },
+      opacity: flower.visibility,
+      depth: 41,
+      pivotRole: "peduncle-base",
+      occlusionGroup: "flower-bracts",
+      channels: { visibility: flower.visibility, bractScale: flower.bractScale },
+    }))
+
+    const rayCount = flower.rayFloretCount
+    for (let index = 0; index < rayCount; index += 1) {
+      const angle = (index / rayCount) * Math.PI * 2
+      const radial = headScale * (0.28 + flower.openness * 0.2)
+      const position = {
+        x: headPosition.x + Math.cos(angle) * radial,
+        y: headPosition.y + Math.sin(angle) * radial,
+        z: headPosition.z + 0.006,
+      }
+      organs.push(makePose({
+        organId: `flower.ray.${String(index).padStart(2, "0")}`,
+        organType: "ray-floret",
+        attachmentId: "flower.head",
+        attachment: headPosition,
+        position,
+        rotation: angle + Math.PI / 2 - headDroop * 0.2,
+        scale: { x: flower.rayFloretScale, y: 0.42 + flower.openness * 0.58 },
+        opacity: flower.visibility * (1 - flower.rayFloretAbscission),
+        depth: 42 + Math.sin(angle) * 0.001,
+        pivotRole: "organ-center",
+        occlusionGroup: "flower-rays",
+        channels: { anthesis: flower.anthesisProgress, abscission: flower.rayFloretAbscission, openness: flower.openness },
+      }))
+    }
+
+    state.organs.discFlorets.forEach((floret) => {
+      const position = {
+        x: headPosition.x + floret.x * headScale,
+        y: headPosition.y + floret.y * headScale,
+        z: headPosition.z + 0.012 + floret.radial * 0.001,
+      }
+      organs.push(makePose({
+        organId: `flower.disc.${String(floret.id).padStart(3, "0")}`,
+        organType: "disc-floret",
+        attachmentId: "flower.head",
+        attachment: headPosition,
+        position,
+        rotation: floret.angle,
+        scale: { x: floret.sizeVariation * 0.08, y: floret.sizeVariation * 0.08 },
+        opacity: floret.visibility,
+        depth: 43 + floret.radial * 0.001,
+        pivotRole: "organ-center",
+        occlusionGroup: "flower-disc",
+        channels: { anthesis: floret.anthesis, maturity: floret.maturity, seedFill: floret.seedFill, radial: floret.radial },
+      }))
+    })
+  }
+
+  organs.sort((a, b) => a.depth - b.depth || a.organId.localeCompare(b.organId))
+  const occlusionOrder = organs.map((organ) => organ.organId)
+  const payload = {
+    schemaVersion: 1 as const,
+    speciesId: "helianthus-annuus" as const,
+    seed: state.seed,
+    ageDays: state.growth.ageDays,
+    thermalTimeGdd: state.growth.thermalTimeGdd,
+    phenologyStage: state.growth.stage,
+    posture,
+    postureDelta,
+    coordinateSpace: "plant-local-y-up" as const,
+    canvas: CANVAS,
+    anchors,
+    organs,
+    occlusionOrder,
+    stateHash: state.stateHash,
+  }
+  return { ...payload, poseHash: hash(JSON.stringify(payload)) }
+}
