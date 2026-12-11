@@ -1,4 +1,4 @@
-import CutoutGrowthLab from './CutoutGrowthLab'
+import CutoutGrowthLab from '../CutoutGrowthLab'
 
 export const metadata = {
   title: 'Cut-out Watercolor Lab — Petalya',
