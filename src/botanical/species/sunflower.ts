@@ -68,6 +68,7 @@ export const SUNFLOWER_NATURAL_REFERENCE = {
     VE: 10, V4: 20, V8: 28, R1: 46, R2: 61, R3: 67,
     R4: 71, R5_1: 73, R5_5: 77, R6: 84, R7: 86, R8: 104, R9: 119,
   },
+  keyframeDays: [0, 10, 20, 28, 46, 71, 86, 104],
   totalReferenceDays: 119,
   gddBaseFahrenheit: 44,
   gddBaseCelsius: 6.7,
