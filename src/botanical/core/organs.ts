@@ -225,7 +225,7 @@ function describeSunflowerCompatibilityModel(growth: GrowthState, species: Speci
  */
 export interface OrganArchetypeContext {
   growth: GrowthState
-  species: SpeciesDefinition
+  species: SpeciesDefinition<typeof SUNFLOWER_SPECIES.morphology>
   /** Lazily computes the legacy sunflower-compatible descriptor once. */
   compatibilityModel: () => PlantOrganModel
 }
@@ -246,7 +246,7 @@ export class OrganArchetypeRegistry {
     return this.builders.has(id)
   }
 
-  build(species: SpeciesDefinition, context: OrganArchetypeContext): PlantOrganModel {
+  build(species: SpeciesDefinition<typeof SUNFLOWER_SPECIES.morphology>, context: OrganArchetypeContext): PlantOrganModel {
     const result: PlantOrganModel = { stem: null, roots: null, cotyledons: [], leaves: [], flower: null }
     for (const id of species.organArchetypes) {
       const builder = this.builders.get(id)
@@ -271,7 +271,7 @@ export const ORGAN_ARCHETYPE_REGISTRY = new OrganArchetypeRegistry()
  * Describe organs by the archetypes declared by the species definition.
  * Compatibility geometry is computed at most once per evaluation.
  */
-export function describePlantOrgans(growth: GrowthState, species: SpeciesDefinition = SUNFLOWER_SPECIES): PlantOrganModel {
+export function describePlantOrgans(growth: GrowthState, species: SpeciesDefinition<typeof SUNFLOWER_SPECIES.morphology> = SUNFLOWER_SPECIES): PlantOrganModel {
   let cached: PlantOrganModel | undefined
   const context: OrganArchetypeContext = {
     growth,
