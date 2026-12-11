@@ -1,10 +1,12 @@
-export type LabStage = "germination" | "seedling" | "budding" | "blooming" | "fading"
-
 import { NEUTRAL_PLANT_ENVIRONMENT, type PlantEnvironment } from "./environment.ts"
 import type { PlantPosture } from "../../../lib/product-contract.ts"
+import { SUNFLOWER_NATURAL_REFERENCE } from "../species/sunflower.ts"
+
+export type SunflowerStage = "germination" | "seedling" | "budding" | "blooming" | "fading"
 
 export interface GrowthInput {
   seed: string
+  /** Calendar days after planting in the selected regional reference profile. */
   ageDays: number
   environment?: PlantEnvironment
 }
@@ -12,7 +14,7 @@ export interface GrowthInput {
 export interface GrowthState {
   ageDays: number
   biologicalAgeDays: number
-  stage: LabStage
+  stage: SunflowerStage
   stemHeight: number
   emergence: number
   leafCount: number
@@ -27,8 +29,8 @@ export interface GrowthState {
   stateHash: string
 }
 
-// This 80-day profile is an isolated Growth Lab test fixture, not the approved Garden clock.
-export const LAB_LIFECYCLE_DAYS = 80
+/** One North-Dakota regional reference timeline; not a global natural-life constant. */
+export const NATURAL_REFERENCE_DAYS = SUNFLOWER_NATURAL_REFERENCE.totalReferenceDays
 
 export function hashSeed(seed: string): number {
   let hash = 2166136261
@@ -60,11 +62,12 @@ function smoothstep(value: number): number {
   return t * t * (3 - 2 * t)
 }
 
-function stageAt(day: number, fadingStart: number): LabStage {
-  if (day < 7) return "germination"
-  if (day < 26) return "seedling"
-  if (day < 56) return "budding"
-  if (day < fadingStart) return "blooming"
+function stageAt(day: number): SunflowerStage {
+  const stages = SUNFLOWER_NATURAL_REFERENCE.referenceDays
+  if (day < stages.VE) return "germination"
+  if (day < stages.R1) return "seedling"
+  if (day < stages.R4) return "budding"
+  if (day < stages.R6) return "blooming"
   return "fading"
 }
 
@@ -72,31 +75,30 @@ function clamp01(value: number): number { return Math.max(0, Math.min(1, value))
 
 export function evaluateGrowth(input: GrowthInput): GrowthState {
   const requestedAge = Number.isFinite(input.ageDays) ? input.ageDays : 0
-  const ageDays = Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, requestedAge))
+  // Age is never accelerated/compressed by symbolic human rhythm inputs.
+  const ageDays = Math.max(0, requestedAge)
+  const biologicalAge = Math.min(NATURAL_REFERENCE_DAYS, ageDays)
   const environment = input.environment ?? NEUTRAL_PLANT_ENVIRONMENT
   const light = clamp01(environment.light)
   const water = clamp01(environment.water)
   const temperature = clamp01(environment.temperature)
-
-  // Long-term rhythm summaries gently influence pace/posture and bounded phenotype/phenology.
   const rhythmScore = clamp01(light * 0.4 + water * 0.35 + temperature * 0.25)
-  const pace = 0.92 + rhythmScore * 0.16
+  const pace = 1
   const posture: PlantPosture = rhythmScore >= 0.66 ? "flourishing" : rhythmScore <= 0.34 ? "resting" : "poised"
-  const leafVigor = Math.max(0.82, Math.min(1.18, 1 + (light - 0.5) * 0.14 + (water - 0.5) * 0.06 + (temperature - 0.5) * 0.04))
-  const leafTurgor = Math.max(0.82, Math.min(1.18, 1 + (water - 0.5) * 0.22 + (light - 0.5) * 0.05 + (temperature - 0.5) * 0.05))
-  const bloomPotential = Math.max(0.82, Math.min(1.18, 1 + (light - 0.5) * 0.10 + (water - 0.5) * 0.08 + (temperature - 0.5) * 0.06))
-  const flowerHueShift = (light - 0.5) * 7 + (water - 0.5) * 3 + (temperature - 0.5) * 5
-  const flowerSaturation = clamp01(0.82 + (light - 0.5) * 0.16 + (water - 0.5) * 0.08 + (temperature - 0.5) * 0.08)
-  const floweringDurationDays = 20 + (light - 0.5) * 1 + (water - 0.5) * 2.5 + (temperature - 0.5) * 1.5
-  const postureLean = (0.5 - rhythmScore) * 3
-  const fadingStart = 77 + (floweringDurationDays - 20)
-  const biologicalAge = Math.min(LAB_LIFECYCLE_DAYS, ageDays * pace)
-  const emergence = smoothstep((biologicalAge - 1) / 4)
-  const vegetative = smoothstep((biologicalAge - 3) / 38)
-  const bud = smoothstep((biologicalAge - 29) / 27)
-
-  const bloom = clamp01(smoothstep((biologicalAge - (54 - (temperature - 0.5) * 2)) / 12) * (1 - smoothstep((biologicalAge - fadingStart) / 5)) * bloomPotential)
-  const fading = smoothstep((biologicalAge - (fadingStart - 1)) / 4)
+  const leafVigor = Math.max(0.9, Math.min(1.1, 1 + (light - 0.5) * 0.10 + (water - 0.5) * 0.04 + (temperature - 0.5) * 0.03))
+  const leafTurgor = Math.max(0.9, Math.min(1.1, 1 + (water - 0.5) * 0.14 + (light - 0.5) * 0.03 + (temperature - 0.5) * 0.03))
+  const bloomPotential = Math.max(0.94, Math.min(1.06, 1 + (light - 0.5) * 0.04 + (water - 0.5) * 0.03 + (temperature - 0.5) * 0.02))
+  const flowerHueShift = (light - 0.5) * 3 + (water - 0.5) * 1.5 + (temperature - 0.5) * 2
+  const flowerSaturation = clamp01(0.9 + (light - 0.5) * 0.08 + (water - 0.5) * 0.04 + (temperature - 0.5) * 0.04)
+  const floweringDurationDays = 13
+  const postureLean = (0.5 - rhythmScore) * 2
+  const stages = SUNFLOWER_NATURAL_REFERENCE.referenceDays
+  const emergence = smoothstep((biologicalAge - 1) / (stages.VE - 1))
+  const vegetative = smoothstep((biologicalAge - stages.VE) / (stages.R1 - stages.VE))
+  const bud = smoothstep((biologicalAge - stages.R1) / (stages.R4 - stages.R1))
+  const bloom = smoothstep((biologicalAge - stages.R4) / (stages.R6 - stages.R4))
+    * (1 - smoothstep((biologicalAge - stages.R6) / (stages.R7 - stages.R6 + 8))) * bloomPotential
+  const fading = smoothstep((biologicalAge - stages.R6) / (stages.R9 - stages.R6))
   const variation = {
     stemLean: range(input.seed, "stem-lean", -5, 5),
     leafSpread: range(input.seed, "leaf-spread", 0.82, 1.18),
@@ -110,20 +112,13 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const values = [ageDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
-    ageDays,
-    biologicalAgeDays: biologicalAge,
-    stage: stageAt(biologicalAge, fadingStart - 1),
+    ageDays, biologicalAgeDays: biologicalAge, stage: stageAt(biologicalAge),
     stemHeight: (0.12 + vegetative * 0.78) * emergence,
     emergence,
-    leafCount: biologicalAge < 9 ? 0 : Math.min(12, 2 + Math.floor(vegetative * 10)),
-    leafUnfold: vegetative,
-    budScale: bud,
-    flowerOpen: bloom,
-    senescence: fading,
-    environment: { light, water, temperature },
-    posture,
+    leafCount: biologicalAge < stages.V4 ? 0 : Math.min(12, 2 + Math.floor(smoothstep((biologicalAge - stages.V4) / (stages.R4 - stages.V4)) * 10)),
+    leafUnfold: vegetative, budScale: bud, flowerOpen: clamp01(bloom), senescence: fading,
+    environment: { light, water, temperature }, posture,
     response: { pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean },
-    variation,
-    stateHash,
+    variation, stateHash,
   }
 }
