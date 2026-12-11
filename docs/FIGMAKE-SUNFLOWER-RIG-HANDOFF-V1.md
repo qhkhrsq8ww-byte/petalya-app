@@ -15,6 +15,7 @@ From the repository root:
 ```bash
 pnpm install
 pnpm export:sunflower-rig
+pnpm validate:sunflower-rig
 ```
 
 Optional output path and deterministic seed:
@@ -23,9 +24,9 @@ Optional output path and deterministic seed:
 pnpm export:sunflower-rig artifacts/sunflower-rig/rig-poses-v1.json petalya-figmake-reference-v1
 ```
 
-The exporter writes a JSON bundle containing 18 GDD samples × 3 posture states = 54 rig poses. The 18 samples are 14 named biological reference checkpoints (VE through R9), one explicit emergence baseline at GDD 0, and three deliberately selected in-between samples. This is a calibration set, not a claim that only these times exist: the engine evaluates arbitrary GDD continuously.
+The exporter writes a JSON bundle containing 18 GDD samples × 3 posture states = 54 rig poses. The validator then checks the complete pose matrix, finite numeric transforms, unique organ and anchor IDs, resolvable attachment/parent/end-anchor references, exact occlusion permutations, stable organ identity and biological state hashes across the three presentation postures, and distinct pose hashes. The 18 samples are 14 named biological reference checkpoints (VE through R9), one explicit emergence baseline at GDD 0, and three deliberately selected in-between samples. This is a calibration set, not a claim that only these times exist: the engine evaluates arbitrary GDD continuously.
 
-The engine also provides `src/botanical/core/art-manifest.ts`. Its `validateArtAssetManifest(manifest, pose)` function checks Figmake's measured manifest against a specific exported pose: canvas registration, organ IDs, attachment / parent references, source bounds, crop origin, local pivot, depth, occlusion group and posture. For final acceptance, call `validateArtAssetManifest(manifest, pose, { requireCompleteCoverage: true })` so every rig organ must be mapped to a cutout or declared cluster. The automated tests include valid and deliberately broken manifests.
+The engine also provides `src/botanical/core/art-manifest.ts`. Its `validateArtAssetManifest(manifest, pose)` function checks Figmake's measured manifest against a specific exported pose: canvas registration, organ IDs, attachment / parent references, source bounds, crop origin, local pivot, depth, occlusion group and posture. For final acceptance, call `validateArtAssetManifest(manifest, pose, { requireCompleteCoverage: true })` so every rig organ must be mapped to a cutout or declared cluster. The automated tests include valid and deliberately broken manifests. The CI workflow runs the bundle validator after export and before artifact publication; an invalid coordinate package cannot be published as a successful handoff.
 
 Each pose includes:
 - canonical seed, GDD, biological age, phenology stage and posture;
