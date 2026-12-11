@@ -40,6 +40,7 @@ export interface ArtManifestIssue {
     | "OCCLUSION_MISMATCH"
     | "POSTURE_MISMATCH"
     | "EMPTY_ORGAN_MAPPING"
+    | "MISSING_ORGAN_ASSET"
   path: string
   message: string
 }
@@ -51,6 +52,7 @@ export interface ArtManifestIssue {
 export function validateArtAssetManifest(
   manifest: ArtAssetManifest,
   pose: PlantRigPose,
+  options: { requireCompleteCoverage?: boolean } = {},
 ): ArtManifestIssue[] {
   const issues: ArtManifestIssue[] = []
   const issue = (code: ArtManifestIssue["code"], path: string, message: string) => {
@@ -134,6 +136,14 @@ export function validateArtAssetManifest(
       }
     }
   })
+
+  if (options.requireCompleteCoverage) {
+    for (const organ of pose.organs) {
+      if (!mappedOrgans.has(organ.organId)) {
+        issue("MISSING_ORGAN_ASSET", "assets", `Rig organ ${organ.organId} has no Figmake asset mapping.`)
+      }
+    }
+  }
 
   return issues
 }
