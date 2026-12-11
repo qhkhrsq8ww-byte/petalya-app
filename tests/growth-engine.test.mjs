@@ -90,3 +90,16 @@ test("seed emergence starts from zero and reaches a visible sprout deterministic
     assert.ok(states[day].stemHeight >= states[day - 1].stemHeight)
   }
 })
+
+
+test("seed-level development rate is deterministic and creates same-day individual phenology", () => {
+  const seeds = ["seed-a", "seed-b", "seed-c", "seed-d", "seed-e"]
+  const states = seeds.map((seed) => evaluateGrowth({ seed, ageDays: 56 }))
+  const replay = seeds.map((seed) => evaluateGrowth({ seed, ageDays: 56 }))
+  assert.deepEqual(states, replay)
+  assert.ok(states.every((state) => state.variation.devRate >= 0.92 && state.variation.devRate <= 1.08))
+  assert.ok(new Set(states.map((state) => state.variation.devRate)).size >= 3)
+  const flowerOpenness = states.map((state) => state.flowerOpen)
+  assert.ok(Math.max(...flowerOpenness) - Math.min(...flowerOpenness) > 0.25)
+  assert.ok(states.every((state) => Math.abs(state.biologicalAgeDays - state.ageDays * state.response.pace * state.variation.devRate) < 1e-9))
+})
