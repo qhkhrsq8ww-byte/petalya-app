@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Lang, Text } from './i18n'
-import { completedAt, DAY, FREE_SLOTS, HOUR, PORCH, hesitationLeft, lifespan, progressOf, visualStageOf, type Mode } from './lifecycle'
+import { completedAt, DAY, FREE_SLOTS, HOUR, PORCH, hesitationLeft, lifespan, normalizeMode, progressOf, visualStageOf, type Mode } from './lifecycle'
 import type { PostureId } from './postures'
 import type { SpeciesId } from './species'
 
@@ -232,9 +232,18 @@ function useStoreValue(scenario: Scenario) {
           Array.isArray(value.archives) &&
           Array.isArray(value.purchases)
         if (valid) {
+          const normalized = {
+            ...value,
+            draft: value.draft ? { ...value.draft, mode: value.draft.mode ? normalizeMode(value.draft.mode) : null } : value.draft,
+            plants: value.plants.map((plant) => ({ ...plant, mode: normalizeMode(plant.mode) })),
+            window: value.window.map((plant) => ({ ...plant, mode: normalizeMode(plant.mode) })),
+            porch: value.porch.map((invite) => ({ ...invite, mode: normalizeMode(invite.mode) })),
+            archives: value.archives.map((entry) => ({ ...entry, mode: normalizeMode(entry.mode) })),
+            giftRecords: value.giftRecords?.map((entry) => ({ ...entry, mode: normalizeMode(entry.mode) })),
+          }
           set((current) => ({
             ...current,
-            ...value,
+            ...normalized,
             tick: Date.now(),
             offset: 0,
             stack: [],
