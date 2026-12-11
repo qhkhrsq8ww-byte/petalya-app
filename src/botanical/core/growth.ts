@@ -17,7 +17,7 @@ export interface GrowthState {
   configVersion: string
   ageDays: number
   biologicalAgeDays: number
-  stage: LabStage
+  stage: string
   stemHeight: number
   emergence: number
   leafCount: number
@@ -65,10 +65,10 @@ function smoothstep(value: number): number {
   return t * t * (3 - 2 * t)
 }
 
-function stageAt(day: number, stages: readonly SpeciesStageDefinition[]): LabStage {
+function stageAt(day: number, stages: readonly SpeciesStageDefinition[]): string {
   const index = stages.findIndex((stage, i) => day >= stage.startDay && (day < stage.endDay || (i === stages.length - 1 && day <= stage.endDay)))
   const selected = index >= 0 ? stages[index] : stages[stages.length - 1]
-  return (selected?.id ?? "germination") as LabStage
+  return selected?.id ?? "germination"
 }
 
 function clamp01(value: number): number { return Math.max(0, Math.min(1, value)) }
@@ -113,7 +113,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     flowerHue: range(input.seed, "flower-hue", -4.5, 4.5),
   }
   const values = [ageDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.devRate, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
-  const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
+  const stateHash = `${species.id}:${species.version}:${values.map((value) => Number(value.toFixed(5))).join(":")}`
   return {
     speciesId: species.id,
     configVersion: species.version,
