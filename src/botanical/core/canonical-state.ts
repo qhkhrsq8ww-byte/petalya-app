@@ -22,8 +22,8 @@ export interface CanonicalPlantState {
   schemaVersion: 1
   speciesId: "helianthus-annuus"
   seed: string
-  fixtureId: "sunflower-lab-80d-demo-v1"
-  phenologyStatus: "demo-unvalidated"
+  fixtureId: "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1"
+  phenologyStatus: "regional-reference-not-universal"
   growth: GrowthState
   organs: CanonicalOrganModel
   visualRig: {
@@ -48,7 +48,7 @@ function hashCanonicalJson(value: string): string {
 /**
  * Evaluate biology and renderer-neutral visual channels once.
  * Renderers receive this immutable snapshot and must not recalculate growth.
- * The current sunflower phenology remains a lab-only, unvalidated demo fixture.
+ * The sunflower phenology uses a regional calendar reference; cultivar and local growing conditions remain variable.
  */
 export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPlantState {
   const growth = evaluateGrowth(input)
@@ -105,8 +105,8 @@ export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPla
     schemaVersion: 1 as const,
     speciesId: "helianthus-annuus" as const,
     seed: input.seed,
-    fixtureId: "sunflower-lab-80d-demo-v1" as const,
-    phenologyStatus: "demo-unvalidated" as const,
+    fixtureId: "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1" as const,
+    phenologyStatus: "regional-reference-not-universal" as const,
     growth,
     organs,
     visualRig: {
