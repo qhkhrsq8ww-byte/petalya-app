@@ -152,8 +152,8 @@ export function describePlantOrgans(growth: GrowthState, options: { includeDorma
   const discFlorets: DiscFloretOrgan[] = Array.from({ length: morphology.capitulum.discFlorets }, (_, index) => {
     const radial = Math.sqrt((index + 0.5) / morphology.capitulum.discFlorets)
     const angle = index * Math.PI * (3 - Math.sqrt(5))
-    const anthesis = flowerData ? clamp01((flowerData.anthesisProgress - (1 - radial) * 0.78) / 0.22) : 0
-    const seedFill = flowerData.seedFill * (0.72 + 0.28 * radial)
+    const anthesis = flower ? clamp01((flower.anthesisProgress - (1 - radial) * 0.78) / 0.22) : 0
+    const seedFill = (flower?.seedFill ?? 0) * (0.72 + 0.28 * radial)
     return {
       id: index,
       x: Math.cos(angle) * 0.158 * radial,
@@ -161,9 +161,9 @@ export function describePlantOrgans(growth: GrowthState, options: { includeDorma
       radial,
       angle,
       anthesis,
-      maturity: flowerData.discMaturity,
+      maturity: flower?.discMaturity ?? 0,
       seedFill,
-      visibility: flowerData.visibility * (0.015 + anthesis * 0.985),
+      visibility: (flower?.visibility ?? 0) * (0.015 + anthesis * 0.985),
       sizeVariation: 0.72 + 0.28 * Math.sin(index * 12.9898),
     }
   })
