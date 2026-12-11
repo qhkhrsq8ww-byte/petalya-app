@@ -88,5 +88,7 @@
     "The transform aligns the ground/base and main peduncle attachment; it is not permission to stretch or crop the original watercolor artwork.",
     "The current rig has no dedicated lateral branch or lateral flower-head organ, so the existing stage-06 artwork cannot be fully reconstructed from current organ IDs.",
     "The whole-plant posture PNGs are separate 1200x1404 canvases and require their own registration audit."
-  ]
+  ],
+  "sourceFile": "public/assets/f8f28.png",
+  "sourceSha256": "4a8e4678bf69a4e934c375756fdeaec850bb3e03f36aee4a0867de39003f8a0b"
 }
