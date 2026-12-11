@@ -50,7 +50,7 @@ export function createSunflowerLeafGeometry(input: {
   const widthDevelopment = 0.34 + 0.66 * smoothstep(input.unfold)
   const senescenceNarrowing = 1 - clamp01(input.senescence) * 0.12
   const maximumWidth = length * input.widthRatio * matureWidthFactor * widthDevelopment * senescenceNarrowing
-  const samples = Math.max(8, Math.min(32, Math.floor(input.samples ?? 16)))
+  const samples = Math.max(8, Math.min(32, Math.floor(input.samples ?? 24)))
   const stations: LeafOutlineStation[] = []
   const leftContour: RigVec2[] = []
   const rightContour: RigVec2[] = []
