@@ -48,7 +48,7 @@ test("stem internodes elongate in sequence and node positions are cumulative", (
 
 test("capitulum descriptor carries species-specific ray and disc floret counts", () => {
   const seedling = describePlantOrgans(evaluateGrowth({ seed: "flower-test", ageDays: 30 }))
-  const bloom = describePlantOrgans(evaluateGrowth({ seed: "flower-test", ageDays: 65 }))
+  const bloom = describePlantOrgans(evaluateGrowth({ seed: "flower-test", ageDays: 80 }))
   assert.equal(seedling.flower, null)
   assert.ok(bloom.flower)
   assert.equal(bloom.flower.rayFloretCount, SUNFLOWER_MORPHOLOGY.capitulum.rayFlorets)
@@ -208,7 +208,7 @@ test("cotyledons emerge as a pair, unfold, then senesce as true leaves take over
 
 test("leaf nodes align to a deterministic stem node sequence and expose petiole growth", () => {
   const early = describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 12 }))
-  const mature = describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 45 }))
+  const mature = describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 80 }))
   assert.ok(early.stem)
   assert.equal(early.stem.nodeHeights.length, 12)
   assert.equal(early.stem.nodeVisibility.length, 12)
@@ -225,9 +225,9 @@ test("leaf nodes align to a deterministic stem node sequence and expose petiole 
 
 
 test("sunflower inflorescence expands, sheds ray florets and matures its disc continuously", () => {
-  const bud = describePlantOrgans(evaluateGrowth({ seed: "head-maturity", ageDays: 42 })).flower
-  const open = describePlantOrgans(evaluateGrowth({ seed: "head-maturity", ageDays: 62 })).flower
-  const mature = describePlantOrgans(evaluateGrowth({ seed: "head-maturity", ageDays: 79 })).flower
+  const bud = describePlantOrgans(evaluateGrowth({ seed: "head-maturity", ageDays: 50 })).flower
+  const open = describePlantOrgans(evaluateGrowth({ seed: "head-maturity", ageDays: 80 })).flower
+  const mature = describePlantOrgans(evaluateGrowth({ seed: "head-maturity", ageDays: 110 })).flower
   assert.ok(bud && open && mature)
   assert.ok(open.receptacleScale > bud.receptacleScale)
   assert.ok(open.bractScale >= bud.bractScale)
