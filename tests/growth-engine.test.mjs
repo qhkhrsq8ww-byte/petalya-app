@@ -56,13 +56,15 @@ test("growth parameters remain finite and bounded across the whole lab timeline"
 })
 
 
-test("senescence begins after peak bloom and progresses monotonically", () => {
-  const states = Array.from({ length: 81 }, (_, ageDays) => evaluateGrowth({ seed: "senescence", ageDays }))
+test("senescence begins after peak bloom and progresses monotonically in biological time", () => {
+  const seed = "senescence"
+  const devRate = evaluateGrowth({ seed, ageDays: 1 }).variation.devRate
+  const states = Array.from({ length: 81 }, (_, biologicalDay) => evaluateGrowth({ seed, ageDays: biologicalDay / devRate }))
   assert.equal(states[75].senescence, 0)
   assert.equal(states[76].senescence, 0)
   assert.equal(states[80].senescence, 1)
   for (let day = 1; day <= 80; day += 1) {
-    assert.ok(states[day].senescence >= states[day - 1].senescence, `senescence regressed on day ${day}`)
+    assert.ok(states[day].senescence >= states[day - 1].senescence, `senescence regressed on biological day ${day}`)
   }
   assert.equal(states[80].stage, "fading")
   assert.equal(states[80].budScale, 1)
