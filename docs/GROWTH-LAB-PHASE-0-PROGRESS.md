@@ -302,3 +302,25 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 
 ### Validation
 - Automated validation is being re-run on the latest branch head. Earlier runs exposed TypeScript issues from broadening stage IDs and incomplete organ output wiring; those issues have been corrected in follow-up commits. Do not mark this slice complete until the latest Growth Lab CI and repository quality checks pass.
+
+
+## Progress update — 2026-12-11 (artifact inspection + organ registry seam)
+
+### Browser artifact inspection
+- Growth Lab CI run `48683029157` completed successfully and uploaded artifact `growth-lab-browser-renders-and-asset-audit` (`16472143686`).
+- The artifact contains five Growth Lab day captures, six rhythm-profile captures, six engine/art captures, six organ-rig captures, eight-stage botanical art references, and the audited Tevy / Grab3D GLBs plus inspection JSON.
+- Visual inspection confirmed that the Growth Lab's eight-stage and three-posture reference galleries are present. The rhythm-profile captures are distinct.
+- Inspection also found a capture defect: all six `growth-engine-day-*.png` files were byte-identical and showed the default day 55. `EngineDemo` did not read its `?day=N` query parameter even though the CI loop supplied it.
+- Added URL day hydration to `EngineDemo`, and added a CI SHA-256 uniqueness assertion for the six engine-day images so a repeated screenshot fails the workflow rather than silently passing.
+
+### Organ archetype registry seam
+- Added `OrganArchetypeRegistry` with duplicate-ID rejection, explicit unknown-archetype errors, and composition from the species' `organArchetypes` list.
+- Registered the four sunflower archetype IDs: `herbaceous-stem`, `alternate-leaves`, `taproot-system`, and `capitulum`.
+- The public `describePlantOrgans(growth, species)` now dispatches through this registry.
+- Important limitation: the first pass uses a lazily computed compatibility model behind four organ-family adapters. It preserves current sunflower geometry and computes that compatibility model once per evaluation, but the underlying organ algorithms are not yet extracted into fully independent builders. Do not claim the multi-species organ engine is complete.
+- Added tests for registry registration, duplicate IDs, unknown IDs, and dispatch. Existing organ continuity and deterministic tests remain in place.
+
+### Current validation
+- The latest code and workflow changes are committed on `work/engine-demos`; Growth Lab CI and Petalya quality checks are running for the latest branch head.
+- Do not call the screenshot correction or registry slice accepted until those latest runs complete successfully and the regenerated artifact confirms six distinct engine-day renders.
+- The next implementation step is to extract each organ-family algorithm from the compatibility builder into independent builders, then add a daisy species definition that reuses only the appropriate archetypes.
