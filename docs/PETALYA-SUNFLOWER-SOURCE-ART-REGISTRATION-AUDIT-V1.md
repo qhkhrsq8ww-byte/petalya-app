@@ -114,3 +114,16 @@ The next Figmake output must either provide independent organ cutouts or explici
 The watercolor 2D direction remains the production target. The whole-plant art must not be replaced by geometric proxies or 3D assets to accommodate the current rig.
 
 The calibration source is the frozen RGB master `public/assets/f8f28.png` (SHA-256 `4a8e4678bf69a4e934c375756fdeaec850bb3e03f36aee4a0867de39003f8a0b`), as recorded in `recovery/figma-make-export-2026-12-07/art/sunflower/review/original-assets.sha256`. The registration JSON pins this checksum so later cutout work can prove it used the unchanged master.
+
+
+## 6. Three-state source reference registration
+
+The three existing whole-plant posture references are now pinned in `assets-src/botanical/sunflower/SUN-005-watercolor-posture-reference-set-v1/registration.json`. All three files are 1200×1404 and are kept on their original common canvas:
+
+| State | File | Git blob SHA |
+|---|---|---|
+| Flourishing | `sunflower-06-flourishing.png` | `e6017fa1d5a8ac25efc1c942efdcf8460f83db97` |
+| Poised | `sunflower-06-poised.png` | `cbb9ab91b6dfde9b0dee6b09f35c25d77003a33b` |
+| Resting | `sunflower-06-resting.png` | `14cc21b865c2392f9f24833c7be0de95a536f633` |
+
+Their registration remains pending because exact anatomical landmarks must be measured from the original PNG pixels. The comparison screenshot is not a measurement source. The next calibration must preserve one shared baseline and use corresponding stem, leaf, primary-head, and lateral-branch landmarks across all three states.
