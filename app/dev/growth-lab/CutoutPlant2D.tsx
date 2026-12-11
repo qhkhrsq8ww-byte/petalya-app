@@ -18,10 +18,11 @@ function leafTransform(angle: number) {
  * Each leaf is a separate pivoted layer; wind motion is nested so it cannot overwrite
  * the authored attachment rotation or unfolding transform.
  */
-export default function CutoutPlant2D({ state, wind = 0.35, lineReveal = true }: {
+export default function CutoutPlant2D({ state, wind = 0.35, lineReveal = true, showRig = false }: {
   state: CanonicalPlantState
   wind?: number
   lineReveal?: boolean
+  showRig?: boolean
 }) {
   const { growth, organs, visualRig } = state
   const stem = visualRig.stem
@@ -197,6 +198,21 @@ export default function CutoutPlant2D({ state, wind = 0.35, lineReveal = true }:
             )}
           </g>
 
+          {showRig && (
+            <g data-layer="rig-debug" pointerEvents="none">
+              {stem?.nodeAnchors.map((anchor, index) => {
+                const x = 240 + anchor.x * 900
+                const y = 560 - anchor.y * 240
+                return <g key={"rig-node-" + index}><circle cx={x} cy={y} r="5" fill="#f5e7c7" stroke="#7b6544" strokeWidth="1.5" /><text x={x + 7} y={y - 6} fontSize="8" fill="#66563f">N{index + 1}</text></g>
+              })}
+              {visualRig.leaves.map(leaf => {
+                const x = 240 + leaf.anchor.x * 900
+                const y = 560 - leaf.anchor.y * 240
+                return <circle key={"rig-leaf-" + leaf.organId} cx={x} cy={y} r="3.5" fill="#d66d42" stroke="#fff7e8" strokeWidth="1" />
+              })}
+              {flowerAnchor && <circle cx={flowerX} cy={flowerY} r="7" fill="none" stroke="#b65b3f" strokeWidth="2" strokeDasharray="3 2" /> }
+            </g>
+          )}
           <g fill="#8b7b61" fontFamily="Georgia,serif" opacity=".75">
             <text x="24" y="34" fontSize="11" letterSpacing="2">HELIANTHUS ANNUUS</text>
             <text x="24" y="52" fontSize="9" letterSpacing="1.2">NATURAL PHENOLOGY STUDY</text>
