@@ -1,5 +1,5 @@
 import { evaluateGrowth, type GrowthInput, type GrowthState } from "./growth.ts"
-import { describePlantOrgans, type PlantOrganModel } from "./organs.ts"
+import { describePlantOrgans, type PlantOrganModel, type StemOrgan, type RootSystemOrgan, type FlowerOrgan } from "./organs.ts"
 import type { PlantEnvironment } from "./environment.ts"
 import { stemAnchorAt } from "./stem-anchors.ts"
 import { mapFlowerVisualChannels, mapLeafVisualChannels, type FlowerVisualChannels, type LeafVisualChannels } from "./visual-rig.ts"
@@ -16,14 +16,14 @@ export interface CanonicalLeafVisual {
   channels: LeafVisualChannels
 }
 
-export interface CanonicalPlantState {
+export type CanonicalOrganModel = Omit<PlantOrganModel, "stem" | "roots" | "flower"> & { stem: StemOrgan; roots: RootSystemOrgan; flower: FlowerOrgan }\n\nexport interface CanonicalPlantState {
   schemaVersion: 1
   speciesId: "helianthus-annuus"
   seed: string
   fixtureId: "sunflower-lab-80d-demo-v1"
   phenologyStatus: "demo-unvalidated"
   growth: GrowthState
-  organs: PlantOrganModel
+  organs: CanonicalOrganModel
   visualRig: {
     stem: { height: number; lean: number; segments: CanonicalStemSegmentVisual[]; nodeAnchors: Array<{ x: number; y: number; z: number }> } | null
     cotyledonAnchor: { x: number; y: number; z: number } | null
@@ -50,7 +50,7 @@ function hashCanonicalJson(value: string): string {
  */
 export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPlantState {
   const growth = evaluateGrowth(input)
-  const organs = describePlantOrgans(growth)
+  const organs = describePlantOrgans(growth, { includeDormant: true }) as CanonicalOrganModel
   const height = organs.stem?.height ?? (0.35 + growth.stemHeight * 1.35) * (0.2 + 0.8 * growth.emergence)
   const lean = organs.stem?.lean ?? growth.variation.stemLean
 
