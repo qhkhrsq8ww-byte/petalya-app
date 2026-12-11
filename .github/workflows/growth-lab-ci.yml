@@ -64,6 +64,8 @@ jobs:
         run: node scripts/inspect-tevy-sunflower.mjs
       - name: Download and inspect Grab3D four-stage sunflower GLB
         run: node scripts/inspect-grab3d-sunflower-stages.mjs
+      - name: Export sunflower rig coordinates for Figmake (all checkpoints × three postures)
+        run: node --experimental-strip-types scripts/botanical/export-sunflower-rig-fixtures.mjs petalya-figmake-reference-v1 artifacts/sunflower-rig-fixtures-v1.json
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
@@ -133,6 +135,7 @@ jobs:
           name: growth-lab-browser-renders-and-asset-audit
           path: |
             artifacts/helios/sunflower-leaf-optics.json
+            artifacts/sunflower-rig-fixtures-v1.json
             artifacts/growth-lab-watercolor-day-*.png
             artifacts/growth-lab-gdd-*.png
             artifacts/cutout-watercolor-day-*.png
