@@ -60,3 +60,23 @@ test("canonical anchors and normalized visual channels stay finite", () => {
     }
   }
 })
+
+test("organ identities and counts remain stable from seed to maturity while visibility changes", () => {
+  const days = [0, 2, 7, 20, 35, 54, 64, 80]
+  const snapshots = days.map((ageDays) => evaluateCanonicalPlant({
+    seed: "stable-organ-fixture",
+    ageDays,
+    environment: NEUTRAL_PLANT_ENVIRONMENT,
+  }))
+  for (const state of snapshots) {
+    assert.equal(state.organs.stem.internodes.length, 12)
+    assert.equal(state.organs.leaves.length, 12)
+    assert.equal(state.organs.cotyledons.length, 2)
+    assert.equal(state.organs.roots.laterals.length, 8)
+    assert.equal(state.organs.discFlorets.length, 420)
+    assert.deepEqual(state.organs.leaves.map((leaf) => leaf.id), Array.from({ length: 12 }, (_, index) => index))
+    assert.deepEqual(state.organs.discFlorets.map((floret) => floret.id), Array.from({ length: 420 }, (_, index) => index))
+  }
+  assert.equal(snapshots[0].organs.flower.visibility, 0)
+  assert.ok(snapshots.at(-1).organs.flower.visibility > 0)
+})
