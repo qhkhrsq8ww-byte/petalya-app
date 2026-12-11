@@ -68,13 +68,32 @@ export default function RigPoseLab() {
               })}
               {stemSegments.map(organ => organ.endCanvasPosition && <line key={organ.organId} x1={organ.canvasPosition.x} y1={organ.canvasPosition.y} x2={organ.endCanvasPosition.x} y2={organ.endCanvasPosition.y} stroke="#68764f" strokeWidth={Math.max(2, organ.channels.stemRadius * 840)} strokeLinecap="round"/>)}
               {pose.organs.filter(organ => organ.organType === 'cotyledon' || organ.organType === 'leaf').map(organ => {
-                const length = organ.organType === 'leaf' ? organ.scale.x * 210 : organ.scale.x * 420
-                const x2 = organ.canvasPosition.x + Math.cos(organ.canvasRotation) * length
-                const y2 = organ.canvasPosition.y + Math.sin(organ.canvasRotation) * length
-                const width = organ.organType === 'leaf' ? 8 + organ.scale.y * 8 : 7
+                const angle = organ.canvasRotation
+                const project = (point: { x: number; y: number }) => {
+                  const localX = point.x + (organ.geometry?.petioleLength ?? 0)
+                  const rotatedX = Math.cos(angle) * localX - Math.sin(angle) * point.y
+                  const rotatedY = Math.sin(angle) * localX + Math.cos(angle) * point.y
+                  return { x: organ.canvasPosition.x + rotatedX * 420, y: organ.canvasPosition.y - rotatedY * 420 }
+                }
+                const geometry = organ.geometry
+                const contour = geometry
+                  ? [...geometry.leftContour.map(project), ...[...geometry.rightContour].reverse().map(project)]
+                  : []
+                const outline = contour.length
+                  ? `M ${contour.map(point => `${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' L ')} Z`
+                  : ''
+                const centerline = geometry?.centerline.map(project) ?? []
+                const midrib = centerline.length
+                  ? `M ${centerline.map(point => `${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' L ')}`
+                  : ''
+                const petioleEnd = project({ x: 0, y: 0 })
+                const petioleStart = project({ x: -(geometry?.petioleLength ?? 0), y: 0 })
                 return <g key={organ.organId} opacity={organ.opacity}>
-                  <line x1={organ.canvasPosition.x} y1={organ.canvasPosition.y} x2={x2} y2={y2} stroke="#68764f" strokeWidth="3" strokeLinecap="round"/>
-                  <ellipse cx={(organ.canvasPosition.x + x2) / 2} cy={(organ.canvasPosition.y + y2) / 2} rx={length * .34} ry={width} fill="#91a078" stroke="#68764f" strokeWidth="1.5" transform={`rotate(${organ.canvasRotation * 180 / Math.PI} ${(organ.canvasPosition.x + x2) / 2} ${(organ.canvasPosition.y + y2) / 2})`}/>
+                  {geometry ? <>
+                    <path d={`M ${petioleStart.x} ${petioleStart.y} L ${petioleEnd.x} ${petioleEnd.y}`} stroke="#68764f" strokeWidth="5" strokeLinecap="round"/>
+                    <path d={outline} fill="#91a078" fillOpacity=".88" stroke="#526b49" strokeWidth="2" strokeLinejoin="round"/>
+                    <path d={midrib} fill="none" stroke="#d6d3a9" strokeWidth="2" strokeLinecap="round"/>
+                  </> : <circle cx={organ.canvasPosition.x} cy={organ.canvasPosition.y} r="4" fill="#91a078"/>}
                   {showIds && <text x={organ.canvasPosition.x + 5} y={organ.canvasPosition.y - 7} fontSize="13" fill="#3a3428">{organ.organId}</text>}
                 </g>
               })}
