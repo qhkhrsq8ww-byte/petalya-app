@@ -1,6 +1,7 @@
 import { evaluateGrowth, type GrowthInput, type GrowthState } from "./growth.ts"
 import { describePlantOrgans, type PlantOrganModel, type StemOrgan, type RootSystemOrgan, type FlowerOrgan } from "./organs.ts"
 import type { PlantEnvironment } from "./environment.ts"
+import { SUNFLOWER_NATURAL_REFERENCE } from "../species/sunflower.ts"
 import { stemAnchorAt } from "./stem-anchors.ts"
 import { mapFlowerVisualChannels, mapLeafVisualChannels, type FlowerVisualChannels, type LeafVisualChannels } from "./visual-rig.ts"
 
@@ -25,6 +26,7 @@ export interface CanonicalPlantState {
   fixtureId: "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1"
   phenologyStatus: "regional-reference-not-universal"
   growth: GrowthState
+  keyframe: { index: number; progress: number }
   organs: CanonicalOrganModel
   visualRig: {
     stem: { height: number; lean: number; segments: CanonicalStemSegmentVisual[]; nodeAnchors: Array<{ x: number; y: number; z: number }> } | null
@@ -52,6 +54,14 @@ function hashCanonicalJson(value: string): string {
  */
 export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPlantState {
   const growth = evaluateGrowth(input)
+  const keyframeStarts = SUNFLOWER_NATURAL_REFERENCE.keyframeDays
+  const keyframeIndex = keyframeStarts.reduce((selected, start, index) => growth.biologicalAgeDays >= start ? index : selected, 0)
+  const keyframeStart = keyframeStarts[keyframeIndex]
+  const keyframeEnd = keyframeStarts[keyframeIndex + 1] ?? SUNFLOWER_NATURAL_REFERENCE.totalReferenceDays
+  const keyframe = {
+    index: keyframeIndex,
+    progress: Math.max(0, Math.min(1, (growth.biologicalAgeDays - keyframeStart) / Math.max(1, keyframeEnd - keyframeStart))),
+  }
   const organs = describePlantOrgans(growth, { includeDormant: true }) as CanonicalOrganModel
   const height = organs.stem?.height ?? (0.35 + growth.stemHeight * 1.35) * (0.2 + 0.8 * growth.emergence)
   const lean = organs.stem?.lean ?? growth.variation.stemLean
@@ -108,6 +118,7 @@ export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPla
     fixtureId: "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1" as const,
     phenologyStatus: "regional-reference-not-universal" as const,
     growth,
+    keyframe,
     organs,
     visualRig: {
       stem: organs.stem ? { height: organs.stem.height, lean: organs.stem.lean, segments: stemSegments, nodeAnchors } : null,
