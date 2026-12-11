@@ -54,9 +54,12 @@ function hashCanonicalJson(value: string): string {
  */
 export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPlantState {
   const growth = evaluateGrowth(input)
-  const keyframeStarts = SUNFLOWER_NATURAL_REFERENCE.keyframeDays
-  const keyframeIndex = keyframeStarts.reduce((selected, start, index) => growth.biologicalAgeDays >= start ? index : selected, 0)
-  const keyframeStart = keyframeStarts[keyframeIndex]
+  const keyframeStarts: readonly number[] = SUNFLOWER_NATURAL_REFERENCE.keyframeDays
+  let keyframeIndex = 0
+  for (let index = 0; index < keyframeStarts.length; index += 1) {
+    if (growth.biologicalAgeDays >= keyframeStarts[index]) keyframeIndex = index
+  }
+  const keyframeStart = keyframeStarts[keyframeIndex] ?? 0
   const keyframeEnd = keyframeStarts[keyframeIndex + 1] ?? SUNFLOWER_NATURAL_REFERENCE.totalReferenceDays
   const keyframe = {
     index: keyframeIndex,
