@@ -231,19 +231,16 @@ function useStoreValue(scenario: Scenario) {
           Array.isArray(value.porch) &&
           Array.isArray(value.archives) &&
           Array.isArray(value.purchases)
-        if (valid) {
-          const normalized = {
-            ...value,
-            draft: value.draft ? { ...value.draft, mode: value.draft.mode ? normalizeMode(value.draft.mode) : null } : value.draft,
-            plants: value.plants.map((plant) => ({ ...plant, mode: normalizeMode(plant.mode) })),
-            window: value.window.map((plant) => ({ ...plant, mode: normalizeMode(plant.mode) })),
-            porch: value.porch.map((invite) => ({ ...invite, mode: normalizeMode(invite.mode) })),
-            archives: value.archives.map((entry) => ({ ...entry, mode: normalizeMode(entry.mode) })),
-            giftRecords: value.giftRecords?.map((entry) => ({ ...entry, mode: normalizeMode(entry.mode) })),
-          }
+        if (valid && value) {
           set((current) => ({
             ...current,
-            ...normalized,
+            ...value,
+            draft: value.draft ? { ...value.draft, mode: value.draft.mode ? normalizeMode(value.draft.mode) : null } : current.draft,
+            plants: (value.plants ?? current.plants).map((plant) => ({ ...plant, mode: normalizeMode(plant.mode) })),
+            window: (value.window ?? current.window).map((plant) => ({ ...plant, mode: normalizeMode(plant.mode) })),
+            porch: (value.porch ?? current.porch).map((invite) => ({ ...invite, mode: normalizeMode(invite.mode) })),
+            archives: (value.archives ?? current.archives).map((entry) => ({ ...entry, mode: normalizeMode(entry.mode) })),
+            giftRecords: (value.giftRecords ?? current.giftRecords).map((entry) => ({ ...entry, mode: normalizeMode(entry.mode) })),
             tick: Date.now(),
             offset: 0,
             stack: [],
