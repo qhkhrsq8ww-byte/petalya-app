@@ -96,3 +96,10 @@ test('dedicated sunflower posture artwork remains limited to Blooming stage 06',
   assert.match(block, /resting:\s*\{\s*5:/)
   assert.equal((source.match(/sunflower-06-(?:flourishing|poised|resting)\.png/g) ?? []).length, 3)
 })
+
+
+test('legacy stored lifecycle modes normalize to the single natural mode', () => {
+  assert.equal(normalizeMode('virtual'), 'natural')
+  assert.equal(normalizeMode('natural'), 'natural')
+  assert.equal(normalizeMode(undefined), 'natural')
+})
