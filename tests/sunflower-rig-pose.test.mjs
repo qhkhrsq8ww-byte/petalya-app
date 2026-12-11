@@ -139,7 +139,7 @@ test("three requested postures are visibly distinct while retaining the same bio
       const leaves = pose.organs.filter((organ) => organ.organType === "leaf")
       return leaves.reduce((sum, leaf) => sum + leaf.channels.droop, 0) / leaves.length
     }
-    assert.ok(leafDroopMean(resting) - leafDroopMean(flourishing) >= 0.12,
+    assert.ok(leafDroopMean(poses[2]) - leafDroopMean(poses[0]) >= 0.12,
       `expected posture to alter leaf presentation at GDD ${gdd}`)
     for (const pose of poses) {
       assert.equal(pose.thermalTimeGdd, state.growth.thermalTimeGdd)
