@@ -19,3 +19,14 @@ test("plant identity changes deterministic morphology but not clock age", () => 
   assert.equal(a.clock.ageDays, b.clock.ageDays)
   assert.notEqual(a.growth.variation.stemLean, b.growth.variation.stemLean)
 })
+
+
+test("canonical product plant evaluation defaults to the species virtual cycle", () => {
+  const plantedAt = "2026-01-01T00:00:00.000Z"
+  const virtual = evaluatePlantAt({ seed: "product-cycle", plantedAt, observedAt: "2026-01-18T12:00:00.000Z" })
+  const natural = evaluatePlantAt({ seed: "product-cycle", plantedAt, observedAt: "2026-01-18T12:00:00.000Z", timeScale: "natural-reference" })
+  assert.equal(virtual.clock.ageDays, 17)
+  assert.equal(virtual.growth.timeScale, "virtual-cycle")
+  assert.equal(natural.growth.timeScale, "natural-reference")
+  assert.notEqual(virtual.growth.biologicalAgeDays, natural.growth.biologicalAgeDays)
+})
