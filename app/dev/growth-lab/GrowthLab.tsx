@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { LAB_LIFECYCLE_DAYS } from '@/src/botanical/core/growth'
+import { NATURAL_REFERENCE_DAYS } from '@/src/botanical/core/growth'
 import { evaluateCanonicalPlant } from '@/src/botanical/core/canonical-state'
 import { mapHumanRhythmsToEnvironment } from '@/src/botanical/core/environment'
 
@@ -58,7 +58,7 @@ export default function GrowthLab() {
     const requestedStage = Number(params.get('stage'))
     if (Number.isFinite(requestedStage) && requestedStage >= 1 && requestedStage <= 4) setBenchmarkStage(Math.floor(requestedStage))
     if (Number.isFinite(requestedDay) && window.location.search.includes('day=')) {
-      setDay(Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, Math.floor(requestedDay))))
+      setDay(Math.max(0, Math.min(NATURAL_REFERENCE_DAYS, Math.floor(requestedDay))))
     }
   }, [])
   const environment = useMemo(() => mapHumanRhythmsToEnvironment({ movement, sleep, heartRateTrend }), [movement, sleep, heartRateTrend])
@@ -77,13 +77,13 @@ export default function GrowthLab() {
           </div>
           <aside className="space-y-6 rounded-3xl border border-[#c8bba5] bg-[#f6f0e5] p-6">
             <div className="flex gap-2 rounded-xl bg-[#e9dfcf] p-1 text-xs"><button type="button" onClick={() => setRenderer("procedural")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "procedural" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>程序化生长</button><button type="button" onClick={() => setRenderer("tevy")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "tevy" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>Tevy 整株</button><button type="button" onClick={() => setRenderer("grab3d")} className={`flex-1 rounded-lg px-3 py-2 ${renderer === "grab3d" ? "bg-white text-[#3a3428] shadow-sm" : "text-[#897b64]"}`}>四阶段模型</button></div>
-            <div><p className="text-xs tracking-widest text-[#897b64]">CURRENT STATE</p><p className="mt-2 text-2xl">{stageNames[plant.stage]}</p><p className="mt-1 text-sm text-[#897b64]">第 {day} / {LAB_LIFECYCLE_DAYS} 天</p></div>
+            <div><p className="text-xs tracking-widest text-[#897b64]">CURRENT STATE</p><p className="mt-2 text-2xl">{stageNames[plant.stage]}</p><p className="mt-1 text-sm text-[#897b64]">播种后第 {day} 天 · 区域参考约 {NATURAL_REFERENCE_DAYS} 天</p></div>
             {renderer === "grab3d" && <label className="block text-sm">模型阶段<select value={benchmarkStage} onChange={(event) => setBenchmarkStage(Number(event.target.value))} className="mt-2 w-full rounded-xl border border-[#c8bba5] bg-white/70 px-3 py-2"><option value={1}>阶段 1 · 子叶</option><option value={2}>阶段 2 · 幼苗</option><option value={3}>阶段 3 · 花苞</option><option value={4}>阶段 4 · 盛开</option></select></label>}
             {renderer === "procedural" && <label className="block text-sm">植物 Seed<input value={seed} onChange={(event) => setSeed(event.target.value)} className="mt-2 w-full rounded-xl border border-[#c8bba5] bg-white/70 px-3 py-2 outline-none focus:border-[#7d865f]" /></label>}
-            {renderer === "procedural" && <div className="space-y-4 rounded-xl border border-[#d8cdbb] p-3"><p className="text-xs tracking-widest text-[#897b64]">RHYTHM INPUT · NORMALIZED 0–1</p><RhythmSlider label="运动节律 · 光照" value={movement} onChange={setMovement}/><RhythmSlider label="睡眠节律 · 水分" value={sleep} onChange={setSleep}/><RhythmSlider label="心率趋势 · 温度节律" value={heartRateTrend} onChange={setHeartRateTrend}/><button type="button" onClick={() => { setMovement(0.5); setSleep(0.5); setHeartRateTrend(0.5) }} className="text-xs text-[#897b64] underline">恢复中性节律</button></div>}
-            {renderer === "procedural" && <div><div className="mb-2 flex justify-between text-sm"><label htmlFor="lab-day">时间轴</label><span>{day} d</span></div><input id="lab-day" type="range" min="0" max={LAB_LIFECYCLE_DAYS} value={day} onChange={(event) => setDay(Number(event.target.value))} className="w-full accent-[#7d865f]"/><div className="mt-1 flex justify-between text-xs text-[#978a74]"><span>播种</span><span>盛开</span><span>成熟</span></div></div>}
+            {renderer === "procedural" && <div className="space-y-4 rounded-xl border border-[#d8cdbb] p-3"><p className="text-xs tracking-widest text-[#897b64]">RHYTHM CUES · PRESENTATION ONLY</p><RhythmSlider label="运动节律 · 活力" value={movement} onChange={setMovement}/><RhythmSlider label="睡眠节律 · 照料节律" value={sleep} onChange={setSleep}/><RhythmSlider label="心率趋势 · 姿态节律" value={heartRateTrend} onChange={setHeartRateTrend}/><button type="button" onClick={() => { setMovement(0.5); setSleep(0.5); setHeartRateTrend(0.5) }} className="text-xs text-[#897b64] underline">恢复中性节律</button></div>}
+            {renderer === "procedural" && <div><div className="mb-2 flex justify-between text-sm"><label htmlFor="lab-day">时间轴</label><span>{day} d</span></div><input id="lab-day" type="range" min="0" max={NATURAL_REFERENCE_DAYS} value={day} onChange={(event) => setDay(Number(event.target.value))} className="w-full accent-[#7d865f]"/><div className="mt-1 flex justify-between text-xs text-[#978a74]"><span>播种</span><span>盛开</span><span>成熟</span></div></div>}
             {renderer === "procedural" && <div className="space-y-3 border-t border-[#d8cdbb] pt-5 text-sm">
-              <Metric label="茎秆长度参数" value={plant.stemHeight.toFixed(2)}/><Metric label="叶片数量" value={String(plant.leafCount)}/><Metric label="叶片展开" value={plant.leafUnfold.toFixed(2)}/><Metric label="花苞发育" value={plant.budScale.toFixed(2)}/><Metric label="花朵开放" value={plant.flowerOpen.toFixed(2)}/><Metric label="生长节奏" value={`${plant.response.pace.toFixed(2)}×`}/><Metric label="植物姿态" value={plant.posture}/><Metric label="花期长度参数" value={`${plant.response.floweringDurationDays.toFixed(1)} d`}/><Metric label="花色偏移" value={`${plant.response.flowerHueShift.toFixed(1)}°`}/>
+              <Metric label="茎秆长度参数" value={plant.stemHeight.toFixed(2)}/><Metric label="叶片数量" value={String(plant.leafCount)}/><Metric label="叶片展开" value={plant.leafUnfold.toFixed(2)}/><Metric label="花苞发育" value={plant.budScale.toFixed(2)}/><Metric label="花朵开放" value={plant.flowerOpen.toFixed(2)}/><Metric label="生长节奏" value={`${plant.response.pace.toFixed(2)}×`}/><Metric label="植物姿态" value={plant.posture}/><Metric label="参考开花阶段" value={`${plant.response.floweringDurationDays.toFixed(1)} d`}/><Metric label="花色偏移" value={`${plant.response.flowerHueShift.toFixed(1)}°`}/>
             </div>}
             <p className="break-all border-t border-[#d8cdbb] pt-4 text-[10px] leading-relaxed text-[#9a8b74]">{renderer === "procedural" ? `CANONICAL STATE HASH · ${canonicalState.stateHash}` : renderer === "tevy" ? "TEVY v1 · CC0 · single merged mesh · _WIND attribute" : `GRAB3D · CC0 · four independent stage meshes · stage ${benchmarkStage}/4`}</p>
           </aside>
@@ -106,7 +106,7 @@ export default function GrowthLab() {
             </figure>)}
           </div>
         </section>
-        <p className="mt-6 text-xs leading-6 text-[#897b64]">说明：Tevy 是单一合并网格的静态外观/风动基准；Grab3D 提供四个独立阶段的整株网格，可比较阶段轮廓但不是器官级连续生长模型。8 阶段美术图是既有视觉参照，不会被自动合成为程序化模型。当前程序化 3D 几何仍是验证场景，不是最终植物资产。80 天仅为实验配置，不改变 Garden 现行产品周期。</p>
+        <p className="mt-6 text-xs leading-6 text-[#897b64]">说明：Tevy 是单一合并网格的静态外观/风动基准；Grab3D 提供四个独立阶段的整株网格，可比较阶段轮廓但不是器官级连续生长模型。8 阶段美术图是既有视觉参照，不会被自动合成为程序化模型。当前程序化 3D 几何仍是验证场景，不是最终植物资产。当前使用北达科他地区日历参考（约 119 天），不是全球统一生育天数；人体节律只改变有限的外观活力与姿态，不改变自然发育时钟。</p>
       </div>
     </main>
   )
