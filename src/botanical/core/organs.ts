@@ -49,7 +49,8 @@ function smoothstep(value: number): number {
 }
 
 /** Deterministic, renderer-neutral Helianthus annuus organ descriptors. */
-export function describePlantOrgans(growth: GrowthState, options: { includeDormant?: boolean } = {}): PlantOrganModel {\n  const includeDormant = options.includeDormant ?? false
+export function describePlantOrgans(growth: GrowthState, options: { includeDormant?: boolean } = {}): PlantOrganModel {
+  const includeDormant = options.includeDormant ?? false
   const targetStemHeight = (morphology.stem.baseHeight + growth.stemHeight * morphology.stem.growthHeight)
     * (0.2 + 0.8 * growth.emergence) * growth.variation.internodeScale
   // Each internode has its own elongation window. Lower internodes start first;
