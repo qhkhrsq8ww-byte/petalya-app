@@ -12,6 +12,9 @@ export interface PlantRigOrganPose {
   organType: RigOrganType
   attachmentId: string
   parentNodeId?: string
+  endAnchorId?: string
+  endPosition?: RigVec3
+  endCanvasPosition?: RigVec2
   attachment: RigVec3
   position: RigVec3
   /** Radians, counter-clockwise in plant-local Y-up space. */
@@ -138,6 +141,9 @@ export function evaluatePlantRigPose(
       organType: "stem-segment",
       attachmentId: index === 0 ? "plant.base" : `stem.node.${String(index).padStart(2, "0")}`,
       attachment: start,
+      endAnchorId: `stem.node.${String(index + 1).padStart(2, "0")}`,
+      endPosition: end,
+      endCanvasPosition: canvasPoint(end),
       position: start,
       rotation: Math.atan2(dy, dx) + Math.PI / 2,
       scale: { x: stemRadius / SUNFLOWER_MORPHOLOGY.stem.basalRadius, y: segmentLength },
