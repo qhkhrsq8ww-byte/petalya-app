@@ -113,13 +113,13 @@ function Leaves({ organs, height }: { organs: LeafOrgan[]; height: number }) {
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
     return geometry
   }, [])
-  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, y: height * organ.heightRatio, length: organ.length, widthRatio: organ.widthRatio, petioleLength: organ.petioleLength, visibility: organ.visibility, unfold: organ.unfold, droop: organ.droop, senescence: organ.senescence }))
+  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, y: height * organ.heightRatio, length: organ.length, widthRatio: organ.widthRatio, petioleLength: organ.petioleLength, visibility: organ.visibility, unfold: organ.unfold, droop: organ.droop, senescence: organ.senescence, bladeCurvature: organ.bladeCurvature, rotationOffset: organ.rotationOffset }))
 
   return <group>
     {leaves.map((leaf) => {
       const unfoldingWidth = 0.28 + leaf.unfold * 0.72
       const unfoldingCurl = (1 - leaf.unfold) * 0.42
-      return <group key={leaf.key} position={[0, leaf.y, 0]} rotation={[unfoldingCurl, leaf.angle, -Math.PI / 2 + leaf.droop + unfoldingCurl * 0.35]} scale={[leaf.length * leaf.visibility, leaf.length * leaf.widthRatio * leaf.visibility * unfoldingWidth, leaf.length * leaf.visibility]}>
+      return <group key={leaf.key} position={[0, leaf.y, 0]} rotation={[unfoldingCurl + leaf.bladeCurvature * 0.12, leaf.angle, -Math.PI / 2 + leaf.droop + unfoldingCurl * 0.35 + leaf.rotationOffset * Math.PI / 180]} scale={[leaf.length * leaf.visibility, leaf.length * leaf.widthRatio * leaf.visibility * unfoldingWidth, leaf.length * leaf.visibility]}>
 
       <mesh position={[0, (leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001)) * 0.5, 0]} castShadow>
         <cylinderGeometry args={[0.009, 0.014, leaf.petioleLength / Math.max(leaf.length * leaf.widthRatio, 0.001), 7]} />
