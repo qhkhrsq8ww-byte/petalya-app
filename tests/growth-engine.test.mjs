@@ -84,7 +84,9 @@ test("vegetative growth is monotonic and flowering opens progressively", () => {
 
 
 test("seed emergence starts from zero and reaches a visible sprout deterministically", () => {
-  const states = Array.from({ length: 9 }, (_, ageDays) => evaluateGrowth({ seed: "emergence", ageDays }))
+  const seed = "emergence"
+  const devRate = evaluateGrowth({ seed, ageDays: 1 }).variation.devRate
+  const states = Array.from({ length: 9 }, (_, biologicalDay) => evaluateGrowth({ seed, ageDays: biologicalDay / devRate }))
   assert.equal(states[0].emergence, 0)
   assert.equal(states[1].emergence, 0)
   assert.equal(states[5].emergence, 1)
