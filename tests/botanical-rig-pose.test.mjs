@@ -1,0 +1,71 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { evaluateCanonicalPlant } from "../src/botanical/core/canonical-state.ts"
+import { NEUTRAL_PLANT_ENVIRONMENT } from "../src/botanical/core/environment.ts"
+import { evaluatePlantRigPose } from "../src/botanical/core/rig-pose.ts"
+
+const input = { seed: "rig-contract-seed", ageDays: 80, environment: NEUTRAL_PLANT_ENVIRONMENT }
+
+test("rig pose exports stable IDs, shared stem attachments and canvas coordinates", () => {
+  const state = evaluateCanonicalPlant(input)
+  const pose = evaluatePlantRigPose(state)
+  const ids = pose.organs.map((organ) => organ.organId)
+  assert.equal(new Set(ids).size, ids.length)
+  assert.equal(pose.organs.filter((organ) => organ.organType === "stem-segment").length, 12)
+  assert.equal(pose.organs.filter((organ) => organ.organType === "leaf").length, 12)
+  assert.equal(pose.organs.filter((organ) => organ.organType === "disc-floret").length, 420)
+  assert.ok(pose.organs.every((organ) => Number.isFinite(organ.canvasPosition.x) && Number.isFinite(organ.canvasPosition.y)))
+  const leaf = pose.organs.find((organ) => organ.organId === "leaf.00")
+  assert.equal(leaf.attachmentId, "stem.node.01")
+  assert.ok(Math.abs(leaf.canvasPosition.x - (512 + leaf.position.x * 420)) < 1e-9)
+  assert.ok(Math.abs(leaf.canvasPosition.y - (900 - leaf.position.y * 420)) < 1e-9)
+})
+
+test("three postures can be evaluated at the same age without changing biological progress", () => {
+  const state = evaluateCanonicalPlant(input)
+  const flourishing = evaluatePlantRigPose(state, "flourishing")
+  const poised = evaluatePlantRigPose(state, "poised")
+  const resting = evaluatePlantRigPose(state, "resting")
+  for (const pose of [flourishing, poised, resting]) {
+    assert.equal(pose.ageDays, state.growth.ageDays)
+    assert.equal(pose.thermalTimeGdd, state.growth.thermalTimeGdd)
+    assert.equal(pose.phenologyStage, state.growth.stage)
+    assert.deepEqual(pose.organs.map((organ) => organ.organId), poised.organs.map((organ) => organ.organId))
+  }
+  assert.notEqual(flourishing.poseHash, poised.poseHash)
+  assert.notEqual(resting.poseHash, poised.poseHash)
+  assert.ok(resting.organs.find((organ) => organ.organId === "leaf.00").channels.droop >
+    flourishing.organs.find((organ) => organ.organId === "leaf.00").channels.droop)
+})
+
+test("same seed, GDD and posture replay the exact same rig pose", () => {
+  const state = evaluateCanonicalPlant(input)
+  const first = evaluatePlantRigPose(state, "resting")
+  const second = evaluatePlantRigPose(evaluateCanonicalPlant(input), "resting")
+  assert.deepEqual(first, second)
+  assert.equal(first.poseHash, second.poseHash)
+})
+
+test("rig pose remains finite and stable at botanical checkpoints and fractional GDD samples", () => {
+  const samples = [0, 206, 347, 487, 627, 767, 908, 1048, 1188, 1328, 1469, 1609, 1749, 1889, 2030, 2170, 2310]
+  for (const thermalTimeGdd of samples) {
+    const state = evaluateCanonicalPlant({ seed: "gdd-sweep", ageDays: 0, thermalTimeGdd, environment: NEUTRAL_PLANT_ENVIRONMENT })
+    const pose = evaluatePlantRigPose(state, "poised")
+    for (const organ of pose.organs) {
+      assert.ok([organ.position.x, organ.position.y, organ.position.z, organ.rotation, organ.scale.x, organ.scale.y, organ.opacity, organ.depth].every(Number.isFinite), `non-finite ${organ.organId} at GDD ${thermalTimeGdd}`)
+      assert.ok(organ.opacity >= 0 && organ.opacity <= 1)
+    }
+  }
+  const before = evaluatePlantRigPose(evaluateCanonicalPlant({ seed: "gdd-sweep", ageDays: 0, thermalTimeGdd: 1468, environment: NEUTRAL_PLANT_ENVIRONMENT }))
+  const after = evaluatePlantRigPose(evaluateCanonicalPlant({ seed: "gdd-sweep", ageDays: 0, thermalTimeGdd: 1469, environment: NEUTRAL_PLANT_ENVIRONMENT }))
+  const leafBefore = before.organs.find((organ) => organ.organId === "leaf.03")
+  const leafAfter = after.organs.find((organ) => organ.organId === "leaf.03")
+  assert.ok(Math.abs(leafAfter.position.x - leafBefore.position.x) < 0.02)
+  assert.ok(Math.abs(leafAfter.position.y - leafBefore.position.y) < 0.02)
+})
+
+test("occlusion order is deterministic and every declared organ appears exactly once", () => {
+  const pose = evaluatePlantRigPose(evaluateCanonicalPlant(input))
+  assert.deepEqual(pose.occlusionOrder, pose.organs.map((organ) => organ.organId))
+  assert.equal(new Set(pose.occlusionOrder).size, pose.occlusionOrder.length)
+})
