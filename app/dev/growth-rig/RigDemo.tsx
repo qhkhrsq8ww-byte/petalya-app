@@ -230,15 +230,16 @@ export default function RigDemo() {
                   {/* ray florets (petals) */}
                   {openness >= 0.08 && (
                     <g fill="none" stroke={INK} strokeWidth={0.9}>
-                      {Array.from({ length: rayN }).map((_, i) => {
-                        const a = (i * 360) / rayN
-                        const rad = (a * Math.PI) / 180
-                        const r0 = discR * 0.82
-                        const pLen = discR * (0.5 + 0.95 * openness)
-                        const pw = discR * 0.16
-                        const petal = `M ${-pw / 2} 0 C ${-pw / 2} ${-pLen * 0.42}, ${-pw * 0.12} ${-pLen}, 0 ${-pLen} C ${pw * 0.12} ${-pLen}, ${pw / 2} ${-pLen * 0.42}, ${pw / 2} 0 Z`
+                      {flower.rayFlorets.map((floret) => {
+                        const a = (floret.angle * 180) / Math.PI
+                        const rad = floret.angle
+                        const r0 = discR * (0.78 + (1 - floret.lengthScale) * 0.12)
+                        const pLen = discR * (0.5 + 0.95 * floret.openness) * floret.lengthScale
+                        const pw = discR * 0.16 * floret.widthScale
+                        const bend = floret.curvature
+                        const petal = `M ${-pw / 2} 0 C ${-pw * (0.5 + bend)} ${-pLen * 0.38}, ${-pw * bend} ${-pLen * 0.82}, 0 ${-pLen} C ${pw * bend} ${-pLen * 0.82}, ${pw * (0.5 + bend)} ${-pLen * 0.38}, ${pw / 2} 0 Z`
                         return (
-                          <g key={i} transform={`translate(${Math.cos(rad) * r0},${Math.sin(rad) * r0}) rotate(${a})`}>
+                          <g key={floret.id} transform={`translate(${Math.cos(rad) * r0},${Math.sin(rad) * r0}) rotate(${a})`} opacity={floret.visibility}>
                             <path d={petal} stroke={INK} strokeWidth={0.8} fill="none" />
                           </g>
                         )
