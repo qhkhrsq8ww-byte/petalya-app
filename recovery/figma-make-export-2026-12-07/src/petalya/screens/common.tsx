@@ -256,16 +256,16 @@ export const HEALTH_TYPES: { id: 'activity' | 'sleep' | 'heart'; name: Text; hin
   { id: 'heart', name: { zh: '心率 · 身体状态', en: 'Heart rate · Body state' }, hint: { zh: '结合静息心率等数据，观察身体状态的变化。', en: 'Observe changes in your body using resting heart rate and related data.' } },
 ]
 
-export const modeName = (m: Mode): Text => (m === 'virtual' ? { zh: '虚拟模式', en: 'Virtual' } : { zh: '自然模式', en: 'Natural' })
+export const modeName = (_m: Mode): Text => ({ zh: '自然参考', en: 'Natural reference' })
 
-/** Two modes, described in the species' own terms. Days appear only where confirmed. */
+/** One natural-reference lifecycle. */
 export function ModeChoice({ species, value, onChange }: { species: Species; value: Mode | null; onChange: (m: Mode) => void }) {
   const { t, zh } = useT()
   const days = value ? daysText(species, value) : null
   return (
     <div role="radiogroup" aria-label={t('生长模式', 'Growth mode')}>
       <div className="flex items-baseline gap-7">
-        {(['virtual', 'natural'] as Mode[]).map((k) => (
+        {(['natural'] as Mode[]).map((k) => (
           <button
             key={k}
             type="button"
@@ -278,11 +278,11 @@ export function ModeChoice({ species, value, onChange }: { species: Species; val
           >
             {zh ? (
               <>
-                {k === 'virtual' ? '虚拟' : '自然'}
+                自然
                 <span className="text-[13px] tracking-[0.1em]">模式</span>
               </>
             ) : (
-              <span className="font-latin italic">{k === 'virtual' ? 'Virtual' : 'Natural'}</span>
+              <span className="font-latin italic">Natural</span>
             )}
           </button>
         ))}
