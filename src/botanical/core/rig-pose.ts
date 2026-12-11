@@ -125,7 +125,7 @@ export function evaluatePlantRigPose(
     // three requested postures. Add a smooth, height-weighted presentation bend
     // so posture reads at normal display size without translating the plant base.
     const normalizedHeight = clamp(ratio)
-    const postureBend = postureDelta * 0.02 * Math.pow(normalizedHeight, 1.55)
+    const postureBend = postureDelta * 0.03 * Math.pow(normalizedHeight, 1.55)
     return { x: anchor.x + postureBend, y: anchor.y, z: anchor.z }
   }
   const anchorRecord = (anchorId: string, position: RigVec3) => ({ anchorId, position, canvasPosition: canvasPoint(position) })
@@ -249,9 +249,9 @@ export function evaluatePlantRigPose(
     const depthAxis = Math.cos(leaf.angle)
     const ratio = leaf.heightRatio
     const attachment = anchorAtRatio(ratio, depthAxis * 0.025 + leaf.node * 0.0002)
-    const droop = clamp(leaf.droop + Math.max(0, -postureDelta) * 0.055 - Math.max(0, postureDelta) * 0.035, 0, 0.8)
+    const droop = clamp(leaf.droop + Math.max(0, -postureDelta) * 0.10 - Math.max(0, postureDelta) * 0.06, 0, 0.8)
     const spread = 0.28 + (1 - Math.abs(side)) * 0.36
-    const rotation = side >= 0 ? spread - droop * 0.58 : Math.PI - spread + droop * 0.58
+    const rotation = side >= 0 ? spread - droop * 0.9 : Math.PI - spread + droop * 0.9
     const nodeId = `stem.node.${String(leaf.node).padStart(2, "0")}`
     anchors.push(anchorRecord(`leaf.${String(leaf.id).padStart(2, "0")}.attachment`, attachment))
     organs.push(makePose({
@@ -274,7 +274,7 @@ export function evaluatePlantRigPose(
         petioleLength: leaf.petioleLength,
         widthRatio: leaf.widthRatio,
         droop,
-        turgor: clamp(leaf.turgor + postureDelta * 0.045),
+        turgor: clamp(leaf.turgor + postureDelta * 0.08),
         senescence: leaf.senescence,
         phyllotaxisAngle: leaf.angle,
         projectedSide: side,
@@ -288,8 +288,8 @@ export function evaluatePlantRigPose(
   anchors.push(anchorRecord("flower.head.peduncle", flowerAnchor))
   if (flower) {
     const headScale = flower.scale * (0.15 + 0.85 * flower.budScale) * (1 + flower.openness * 0.18)
-    const headDroop = clamp(flower.headDroop + Math.max(0, -postureDelta) * 0.045 - Math.max(0, postureDelta) * 0.025)
-    const headPosition = { ...flowerAnchor, x: flowerAnchor.x + headDroop * 0.025, y: flowerAnchor.y + headScale * 0.12 }
+    const headDroop = clamp(flower.headDroop + Math.max(0, -postureDelta) * 0.09 - Math.max(0, postureDelta) * 0.05)
+    const headPosition = { ...flowerAnchor, x: flowerAnchor.x + headDroop * 0.04, y: flowerAnchor.y + headScale * 0.12 }
     anchors.push(anchorRecord("flower.head.center", headPosition))
     organs.push(makePose({
       organId: "flower.head",
@@ -297,7 +297,7 @@ export function evaluatePlantRigPose(
       attachmentId: "flower.head.peduncle",
       attachment: flowerAnchor,
       position: flowerAnchor,
-      rotation: -headDroop * 0.42,
+      rotation: -headDroop * 0.7,
       scale: { x: headScale, y: headScale },
       opacity: flower.visibility,
       depth: 40,
