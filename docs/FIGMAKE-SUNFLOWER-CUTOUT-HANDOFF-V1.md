@@ -95,3 +95,23 @@ node --experimental-strip-types scripts/botanical/export-sunflower-rig-fixtures.
 ```
 
 This produces every reference checkpoint and every between-checkpoint midpoint × all three postures as a machine-readable JSON handoff. The CI workflow also publishes this file as the `sunflower-rig-fixtures-v1` artifact.
+
+
+## Source-art canvas registration clarification (2026-12-11)
+
+The 1024×1024 dimensions above describe the **engine rig canvas**, not a requirement to resize every original illustration to 1024×1024 before cutting.
+
+The existing approved stage-06 watercolor master is documented on a 960×1280 source canvas. Preserve that source canvas and its pixel coordinates for all cutouts. Apply one measured, uniform source-to-rig similarity transform to the full composition; do not independently stretch X/Y, recenter individual layers, or resize cutouts independently.
+
+The current provisional stage-06 registration (base + main peduncle fit) is stored at:
+`assets-src/botanical/sunflower/SUN-004-watercolor-stage-06-registration-v1/registration.json`
+
+Its current fit is scale 0.6541924212, rotation -0.0386835394 rad, translation (183.1382213, 82.5908590) px. The upper-stem landmark check residual is 8.17 px. These values are a calibration hypothesis based on approximate landmarks; Figmake must remeasure them from source pixels before approval.
+
+For each cutout, record both:
+- `sourceBounds` and `cropOrigin` in the untouched source-art canvas;
+- the global source-to-rig registration transform and measured pivot in cutout-local pixels.
+
+The three 1200×1404 whole-plant posture references are a separate artwork family and require a separate registration. Do not reuse the stage-06 960×1280 transform.
+
+See `docs/PETALYA-SUNFLOWER-SOURCE-ART-REGISTRATION-AUDIT-V1.md` for the current topology gap: the illustrated lateral branch and secondary flower head are not yet represented by dedicated engine organs.
