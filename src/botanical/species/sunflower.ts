@@ -37,6 +37,15 @@ export const SUNFLOWER_SPECIES = {
     naturalReferenceDays: 85,
     cycleEndRule: "seed",
   },
+  phenology: {
+    emergenceStartDay: 1, emergenceDurationDays: 4,
+    vegetativeStartDay: 3, vegetativeDurationDays: 38,
+    budStartDay: 29, budDurationDays: 27,
+    bloomStartDay: 54, bloomDurationDays: 12,
+    fadeStartDay: 77, fadeDurationDays: 5,
+    senescenceStartOffsetDays: 1, senescenceDurationDays: 4,
+    leafCountStartDay: 9, leafCountBase: 2, leafCountMax: 12,
+  },
   stages: [
     { id: "germination", startDay: 0, endDay: 7 },
     { id: "seedling", startDay: 7, endDay: 26 },
