@@ -112,3 +112,5 @@ The next Figmake output must either provide independent organ cutouts or explici
 **Three posture reference registration: pending.**
 
 The watercolor 2D direction remains the production target. The whole-plant art must not be replaced by geometric proxies or 3D assets to accommodate the current rig.
+
+The calibration source is the frozen RGB master `public/assets/f8f28.png` (SHA-256 `4a8e4678bf69a4e934c375756fdeaec850bb3e03f36aee4a0867de39003f8a0b`), as recorded in `recovery/figma-make-export-2026-12-07/art/sunflower/review/original-assets.sha256`. The registration JSON pins this checksum so later cutout work can prove it used the unchanged master.
