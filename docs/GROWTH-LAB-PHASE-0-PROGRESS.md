@@ -22,7 +22,7 @@
 ## Explicit limits
 
 - The current preview is a temporary SVG diagnostic, not the approved 3D renderer or final botanical artwork.
-- The 80-day lifecycle is a lab-only fixture based on the technical proposal. It does not replace the Garden's 35-day virtual / 85-day natural-reference product baseline.
+- The Growth Engine now uses one natural-reference lifecycle: accumulated GDD is preferred, with a 119-day North Dakota regional calendar fallback. The 35-day virtual mode has been removed.
 - No external asset has been downloaded or committed in this slice.
 - No Garden, existing plant artwork, account, storage, or health-data behavior is changed.
 
@@ -38,7 +38,7 @@
 The first implementation slice is now committed on this branch:
 
 - `app/dev/growth-lab/page.tsx` and `GrowthLab.tsx`: isolated interactive day scrubber, seed input, stage and parameter diagnostics.
-- `src/botanical/core/growth.ts`: pure evaluator, lab-only 80-day fixture, deterministic FNV-style seed hash and Mulberry32 parameter streams.
+- `src/botanical/core/growth.ts`: pure GDD-driven evaluator with a regional calendar fallback, deterministic FNV-style seed hash and Mulberry32 parameter streams.
 - `tests/growth-engine.test.mjs`: repeatability, seed variation, age bounds, stage and PRNG tests.
 - The test file is placed under the existing `tests/*.test.mjs` glob.
 
@@ -223,7 +223,7 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 ### Four core boundaries
 
 1. **Growth Clock** — maps an immutable `plantedAt` instant and an explicit `observedAt` instant to a whole-day age. It has no timer, no hidden wall-clock read, and reconstructs the correct age after the app has been offline.
-2. **Deterministic Growth Engine** — `evaluateGrowth({ seed, ageDays })` remains a pure, replayable species/lifecycle evaluator. The 80-day sunflower curve remains a lab fixture only.
+2. **Deterministic Growth Engine** — `evaluateGrowth({ seed, ageDays })` remains a pure, replayable species/lifecycle evaluator. The NDSU GDD thresholds drive phenology; the 119-day calendar curve is an explicit regional fallback.
 3. **Botanical Model Generator** — the current procedural sunflower geometry is the first generator prototype. Tevy is retained only as a merged whole-plant appearance/material/wind benchmark; it cannot provide independently growing organs.
 4. **Three.js Renderer** — R3F consumes generated geometry/state and adds presentation-only wind. Render-time motion must never mutate canonical growth state.
 
