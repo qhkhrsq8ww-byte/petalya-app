@@ -345,12 +345,12 @@ function useStoreValue(scenario: Scenario) {
           }
         }),
       /** Remove a windowsill plant immediately when sharing is revoked or its life completes. */
-      releaseWindows: (ids: string[]) =>
+      releaseWindows: (ids: string[], silent = false) =>
         patch((p) => ({
           window: p.window.filter((w) => !ids.includes(w.id)),
           windowIndex: 0,
           stack: p.stack.filter((r) => !(r.name === 'windowPlant' && ids.includes(r.id))),
-          toast: toastOf('这株植物已结束窗台展示', 'This plant is no longer shown on your windowsill'),
+          toast: silent ? null : toastOf('这株植物已结束窗台展示', 'This plant is no longer shown on your windowsill'),
         })),
 
       /* ——— gifting: ownership moves only after the recipient accepts ——— */

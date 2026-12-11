@@ -7,6 +7,8 @@ import { SPECIES } from './species'
 import { capacityOf, hasRoom, nowOf, postureOf, usedOf, useStore, type Mode, type Route, type Sheet } from './store'
 import { Row, SheetFrame, TabBar, Toggle } from './ui'
 import { HEALTH_TYPES, HealthPromises, ModeChoice, StagePicture, StageThumb, VerticalTitle } from './screens/common'
+import { GrowthLab } from './screens/GrowthLab'
+import { LayerLab } from './screens/LayerLab'
 import { Lab } from './screens/Lab'
 import { Onboarding } from './screens/Onboarding'
 import { ArchiveList, ArchiveView, PlantDetail, PlantsList, Sit, WindowPlantView } from './screens/Plants'
@@ -58,16 +60,18 @@ function RouteView({ route }: { route: Route }) {
 function useLifeEvents() {
   const { s, a } = useStore()
   const now = nowOf(s)
+  const firstRun = useRef(true)
   useEffect(() => {
     if (!s.onboarded) return
     const ended = s.window.filter((w) => !!w.revokedAt || now >= completedAt(w)).map((w) => w.id)
-    if (ended.length) a.releaseWindows(ended)
+    if (ended.length) a.releaseWindows(ended, firstRun.current)
     a.expireGiftInvites()
     if (s.moment) return
     const done = s.plants.find((p) => !p.giftPending && isComplete(p, now))
     if (done) return a.patch({ moment: { kind: 'complete', id: done.id }, sheet: null })
     const rooted = s.plants.find((p) => !p.giftPending && !p.rootedSeen && hesitationLeft(p, now) <= 0)
     if (rooted) a.patch({ moment: { kind: 'rooted', id: rooted.id }, sheet: null })
+    firstRun.current = false
   }, [now, s.onboarded, s.window, s.plants, s.moment, a])
 }
 
@@ -78,6 +82,10 @@ export function Petalya() {
   const top = s.stack[s.stack.length - 1]
   /** Internal artwork review route; never exposed in product navigation. */
   const review = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('review')
+  /** Internal growth/posture calibration route. */
+  const growth = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('growth')
+  /** Internal layered-posture route. */
+  const layers = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('layers')
   useLifeEvents()
 
   useEffect(() => {
@@ -93,7 +101,11 @@ export function Petalya() {
   return (
     <DaylightContext.Provider value={daylight}>
       <div lang={lang === 'zh' ? 'zh-CN' : 'en'} className="relative h-full w-full overflow-hidden bg-paper font-serif text-ink [container-type:size]">
-        {review ? (
+        {layers ? (
+          <LayerLab />
+        ) : growth ? (
+          <GrowthLab />
+        ) : review ? (
           <Lab />
         ) : !s.onboarded ? (
           <Onboarding />
@@ -205,7 +217,7 @@ function Toast() {
   }, [key, a])
   if (!s.toast) return null
   return (
-    <div role="status" className="pointer-events-none absolute inset-x-0 bottom-[max(132px,15.5cqh)] z-50 flex justify-center px-10">
+    <div role="status" className="pointer-events-none absolute inset-x-0 bottom-[max(180px,21cqh)] z-50 flex justify-center px-10">
       <p key={key} className="rounded-full bg-paper/90 px-5 py-2.5 text-center text-[12.5px] font-light tracking-[0.12em] text-ink shadow-[0_8px_24px_-12px_rgba(74,52,36,.35)] backdrop-blur [:lang(en)_&]:tracking-[0.02em]" style={{ animation: 'pt-whisper 3.8s ease forwards' }}>
         {t(s.toast.text)}
       </p>

@@ -78,7 +78,7 @@ test('onboarding uses the approved Petalya brand and product language', async ()
     '接入健康数据',
     '可用于映照的健康数据',
     '花时如何判断',
-    'Demo 数据说明',
+    '演示数据说明',
     '当前版本为交互演示，使用模拟健康数据展示植物变化',
     '使用模拟数据继续',
     '暂不连接',

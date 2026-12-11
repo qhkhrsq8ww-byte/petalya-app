@@ -262,6 +262,7 @@ export function PlantStage({
   label,
   arrive = true,
   look,
+  plantClass = '',
   children,
 }: {
   art: Art
@@ -275,6 +276,8 @@ export function PlantStage({
   label?: string
   arrive?: boolean
   look?: Look
+  /** Extra classes on the plant layer (e.g. request-scoped scaling on narrow screens). */
+  plantClass?: string
   children?: ReactNode
 }) {
   const p = postureById(posture)
@@ -283,7 +286,7 @@ export function PlantStage({
   return (
     <div className="absolute inset-0 overflow-hidden">
       <Wall daylight={daylight} position="22% 30%" breath={still ? undefined : { duration: p.breath, high: p.glow * 0.45 }} />
-      <div className={`absolute inset-0 ${arrive ? 'pt-arrive' : ''}`}>
+      <div className={`absolute inset-0 ${arrive ? 'pt-arrive' : ''} ${plantClass}`}>
         <Plant
           art={art}
           daylight={daylight}

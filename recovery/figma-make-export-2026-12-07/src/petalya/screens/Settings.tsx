@@ -18,7 +18,7 @@ export function Health() {
     <PaperGround>
       <PageHead
         title={t('健康数据连接（演示）', 'Health data connection (demo)')}
-        sub={h.connected && h.since ? t(`演示链接 · 自${formatDate(h.since, lang)}起`, `Demo link · since ${formatDate(h.since, lang)}`) : t('演示状态：尚未链接，植物继续自然生长。', 'Demo status: not linked — your plants continue to grow naturally.')}
+        sub={h.connected && h.since ? t(`演示链接 · 自 ${formatDate(h.since, lang)} 起`, `Demo link · since ${formatDate(h.since, lang)}`) : t('演示状态：尚未链接，植物继续自然生长。', 'Demo status: not linked — your plants continue to grow naturally.')}
       />
       <Section title={t('可选择的数据项目（演示）', 'Data access choices (demo)')} className="mt-8">
         {HEALTH_TYPES.map((x) => (
@@ -158,12 +158,12 @@ export function Settings() {
         <Row label={t('生命档案', 'Life archive')} hint={t('永久保留，不占种植位', 'Kept forever, uses no place')} value={String(s.archives.length)} onClick={() => a.push({ name: 'archives' })} />
       </Section>
       <Section title={t('窗台与分享', 'Window & sharing')} className="mt-9">
-        <Row label={t('分享管理', 'Sharing settings')} hint={t('我分享的植物 · 我观看的植物', 'Plants I share · plants I watch')} onClick={() => a.push({ name: 'sharing' })} />
+        <Row label={t('赠花与窗台', 'Gifts & windowsills')} hint={t('我分享的植物 · 我观看的植物', 'Plants I share · plants I watch')} onClick={() => a.push({ name: 'sharing' })} />
         <Row label={t('收到的邀请', 'Received invitations')} value={waiting ? String(waiting) : ''} onClick={() => a.push({ name: 'porch' })} />
-        <Row label={t('观看者能看到什么', 'What viewers can see')} onClick={() => a.push({ name: 'privacy' })} />
+        <Row label={t('隐私与可见范围', 'Privacy & visibility')} onClick={() => a.push({ name: 'privacy' })} />
       </Section>
       <Section title={t('健康', 'Health')} className="mt-9">
-        <Row label={t('健康数据连接（演示）', 'Health data connection (demo)')} value={s.health.connected ? t('演示已连接', 'Demo connected') : t('未连接', 'Not connected')} onClick={() => a.push({ name: 'health' })} />
+        <Row label={t('健康数据连接（演示）', 'Health data connection (demo)')} value={s.health.connected ? t('已连接', 'Connected') : t('未连接', 'Not connected')} onClick={() => a.push({ name: 'health' })} />
       </Section>
       <Section title={t('通用', 'General')} className="mt-9">
         <Row label={t('提醒', 'Notifications')} onClick={() => a.push({ name: 'notifications' })} />
@@ -243,12 +243,12 @@ export function Rules() {
     { h: t('窗台分享', 'Windowsill sharing'), b: t('接受赠花后，收花人可以单独决定是否让赠送者在窗台看见这株植物。接受赠花不等于同意分享；分享可以之后开启，也可以随时关闭。', 'After accepting a gift, the recipient separately decides whether the giver may see the plant on their windowsill. Accepting a gift does not mean agreeing to share; sharing can be enabled later or turned off at any time.') },
     { h: t('隐私', 'Privacy'), b: t('窗台只展示植物图片、生长阶段、植物姿态和最近更新时间，不展示步数、睡眠、心率等原始健康数据，也不展示健康报告或评分。', 'The windowsill shows only the plant image, lifecycle stage, posture and last updated time. It never shows raw health data such as steps, sleep or heart rate, nor health reports or scores.') },
     { h: t('生命档案', 'Life records'), b: t('赠送者只保留赠出那一刻的静态记录；收花人从接受时开始记录植物完整的一生。植物自然完成生命周期后，进入收花人的生命档案，赠送者窗台上的实时展示同时结束。', 'The giver keeps a still record of the moment it was gifted. The recipient records the plant’s full life from acceptance onward. When its lifecycle completes, it enters the recipient’s life archive and its live windowsill display ends.') },
-    { h: t('二次转赠', 'Passing it on again'), b: t('V1 暂不支持二次转赠。一株植物同一时刻只属于一个人。', 'V1 does not support gifting a gifted plant onward. A plant belongs to one person at a time.') },
+    { h: t('二次转赠', 'Passing it on again'), b: t('V1.1 暂不支持二次转赠。一株植物同一时刻只属于一个人。', 'V1.1 does not support gifting a gifted plant onward. A plant belongs to one person at a time.') },
     { h: t('健康数据', 'Health data'), b: t('健康数据只在本人授权后用于映照自己的植物姿态。赠花和窗台分享都不会转移或公开原始健康数据。', 'With permission, health data is used only to shape your own plant’s posture. Gifting and windowsill sharing never transfer or reveal raw health data.') },
   ]
   return (
     <PaperGround>
-      <PageHead title={t('生长约定', 'How Petalya grows')} sub={t('V1.0 · 赠花与窗台', 'V1.0 · Gifts & windowsills')} />
+      <PageHead title={t('生长约定', 'How Petalya grows')} sub={t('V1.1 · 生长与种植位', 'V1.1 · Growth & places')} />
       <ol className="mt-8 space-y-7 px-8 pb-[max(40px,5cqh)]">
         {rules.map((r, i) => (
           <li key={i} className="flex gap-5">

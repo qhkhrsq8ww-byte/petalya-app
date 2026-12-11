@@ -10,6 +10,8 @@ const LANG_STORAGE_KEY = 'petalya.demo.language.v1'
 function App() {
   const [lang, setLang] = useState<Lang>('zh')
   const [langHydrated, setLangHydrated] = useState(false)
+  /** Time-dependent demo state cannot be server-rendered; mount it on the client only. */
+  const [mounted, setMounted] = useState(false)
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(LANG_STORAGE_KEY)
@@ -31,6 +33,12 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
   }, [lang])
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+  if (!mounted) return <main className="h-[100dvh] w-full" style={{ background: '#e8ddcc' }} />
+
   return (
     <LangContext.Provider value={lang}>
       <StoreProvider scenario="new" lang={lang} setLang={setLang}>

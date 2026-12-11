@@ -39,18 +39,24 @@ function Brand() {
   const { t } = useT()
   const d = useLight()
   return (
-    <PlantStage art={SPECIES.sunflower.art} daylight={d} posture="poised" mist={52}>
+    <PlantStage
+      art={SPECIES.sunflower.art}
+      daylight={d}
+      posture="poised"
+      mist={52}
+      plantClass="@max-[560px]:origin-[50%_100%] @max-[560px]:translate-x-[7cqh] @max-[560px]:translate-y-[6cqh] @max-[560px]:scale-[0.72]"
+    >
       <LangSwitch className="pt-arrive-late absolute right-[22px] top-[max(52px,6.2cqh)]" />
       <div className="pt-arrive-late absolute left-8 top-[max(96px,11.5cqh)]">
         <p className="mb-3 text-[11px] font-light tracking-[0.24em] text-ink-faint">{t('认识花时', 'About Petalya')}</p>
         <p className="font-latin text-[42px] italic leading-none tracking-[0.01em] text-ink">{t('花时 · Petalya', 'Petalya')}</p>
         <p className="mt-4 text-[13px] font-light tracking-[0.32em] text-ink-soft [:lang(en)_&]:tracking-[0.06em]">
-          万物有时
+          {t('万物有时', 'All things in their season')}
         </p>
         <p className="mt-2 font-latin text-[11px] italic tracking-[0.12em] text-ink-faint">
           Your Life. Your Bloom.
         </p>
-        <p className="mt-5 max-w-[270px] text-[12px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft">
+        <p className="mt-5 max-w-[270px] text-[12px] font-light leading-[1.9] tracking-[0.04em] text-ink-soft @max-[560px]:max-w-[58cqw]">
           {t('选一株喜欢的植物，让它陪你经历自己的生长。接入健康数据后，植物会以不同姿态映照你近期的身心状态。无需浇水、施肥或打卡，偶尔来看看它就好。', 'Choose a plant you love and let it accompany your days. If you connect health data, its posture will reflect patterns in your recent well-being. No watering, feeding or check-ins — simply visit from time to time.')}
         </p>
       </div>
@@ -206,7 +212,7 @@ function Link() {
           {t('不以单日波动判断状态，也不为健康打分。', 'A single day never determines your state, and no health score is given.')}
         </p>
       </Section>
-      <Section title={t('Demo 数据说明', 'Demo data')} className="mt-6">
+      <Section title={t('演示数据说明', 'Demo data')} className="mt-6">
         <p className="text-[11.5px] font-light leading-[1.85] tracking-[0.04em] text-umber">
           {t('当前版本为交互演示，使用模拟健康数据展示植物变化；不会连接 Apple 健康，也不会读取真实健康记录。', 'This interactive demo uses simulated health data to show how the plant may change. It does not connect to Apple Health or read real health records.')}
         </p>

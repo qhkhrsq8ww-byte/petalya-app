@@ -1,5 +1,5 @@
 import { formatDate, useT } from '../i18n'
-import { FREE_SLOTS, leftText, PORCH, SLOT_PRICE, stageOf } from '../lifecycle'
+import { FREE_SLOTS, HOUR, leftText, PORCH, SLOT_PRICE, stageOf } from '../lifecycle'
 import { InkButton } from '../Scene'
 import { StageThumb } from './common'
 import { SPECIES } from '../species'
@@ -16,6 +16,8 @@ function InviteCard({ inv }: { inv: Invite }) {
   const left = inv.arrivedAt + PORCH - now
   const expired = left <= 0
   const name = t(inv.owner.name)
+  const nameGap = /[A-Za-z]/.test(name) ? ' ' : ''
+  const hoursLeft = Math.max(0, Math.ceil(left / HOUR))
   // a still preview of the plant as it was when sent — no breath, no sway
   const stage = stageOf(inv, inv.arrivedAt)
 
@@ -44,10 +46,10 @@ function InviteCard({ inv }: { inv: Invite }) {
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t('收到的赠花', 'Gift invitation')}</p>
           <p className="mt-1.5 text-[15px] font-light leading-snug tracking-[0.12em] text-ink [:lang(en)_&]:tracking-[0.01em]">
-            {t(`${name}送给你一株${sp.name.zh}`, `${name} sent you a ${sp.name.en.toLowerCase()}`)}
+            {t(`${name}${nameGap}送给你一株${sp.name.zh}`, `${name} sent you a ${sp.name.en.toLowerCase()}`)}
           </p>
           <p className="mt-1.5 text-[11px] font-light tracking-[0.08em] text-ink-soft">
-            <span className="text-umber">{t(sp.stages[stage].name)}</span> · {t(`送达于${formatDate(inv.arrivedAt, 'zh')}`, `Arrived ${formatDate(inv.arrivedAt, 'en')}`)}
+            <span className="text-umber">{t(sp.stages[stage].name)}</span> · {t(`${formatDate(inv.arrivedAt, 'zh')} 送达`, `Arrived ${formatDate(inv.arrivedAt, 'en')}`)}
           </p>
         </div>
       </div>
@@ -58,7 +60,7 @@ function InviteCard({ inv }: { inv: Invite }) {
         <span className="relative h-px flex-1 bg-ink/10">
           <span className="absolute inset-y-0 left-0 bg-umber/50" style={{ width: `${(left / PORCH) * 100}%` }} />
         </span>
-        <span className="shrink-0 text-[10.5px] font-light tracking-[0.12em] text-ink-faint">{t(`还剩 ${leftText(left).zh}`, `${leftText(left).en} left`)}</span>
+        <span className="shrink-0 text-[10.5px] font-light tracking-[0.12em] text-ink-faint">{t(hoursLeft > 36 ? `还剩 ${Math.floor(hoursLeft / 24)} 天 ${hoursLeft % 24} 小时` : `还剩 ${leftText(left).zh}`, hoursLeft > 36 ? `${Math.floor(hoursLeft / 24)} days ${hoursLeft % 24} h left` : `${leftText(left).en} left`)}</span>
       </div>
       <div className="mt-3 flex items-end justify-between">
         <InkButton className="!text-[13.5px]" onClick={() => a.welcome(inv.id)}>
@@ -114,16 +116,16 @@ export function Slots() {
   const boughtCount = bought.length
   return (
     <PaperGround>
-      <PageHead title={t('种植位', 'Planting places')} sub={t(`${usedOf(s)} / ${cap} 已有植物 · 仅计算花园植物`, `${usedOf(s)} / ${cap} in use · garden plants only`)} />
+      <PageHead title={t('种植位', 'Planting places')} sub={t(`已有植物 ${usedOf(s)} / ${cap} · 仅计算花园植物`, `Plants ${usedOf(s)} / ${cap} · garden plants only`)} />
       <Section className="mt-8">
         <ol className="grid grid-cols-3 gap-3">
           {slots.map(({ i, who, free }) => (
             <li key={i} className={`relative flex aspect-[3/4] flex-col justify-between rounded-[3px] p-3 ${who ? 'bg-ivory/80 shadow-[0_10px_24px_-18px_rgba(74,52,36,.5)]' : 'border border-dashed border-ink/20'}`}>
               <span className="text-[10px] font-light tracking-[0.2em] text-ink-faint">{lang === 'zh' ? `第${'一二三四五六七八九十'[i] ?? i + 1}位` : `No. ${i + 1}`}</span>
               {who ? (
-                <span className={`text-[11.5px] font-light leading-snug tracking-[0.06em] ${who.kind === 'mine' ? 'text-umber' : 'text-ink-soft'}`}>{who.label}</span>
+                <span className={`whitespace-nowrap text-[10.5px] font-light leading-snug tracking-[0.04em] ${who.kind === 'mine' ? 'text-umber' : 'text-ink-soft'}`}>{who.label}</span>
               ) : (
-                <span className="text-[11.5px] font-light tracking-[0.1em] text-ink-faint">{t('空着', 'Free')}</span>
+                <span className="text-[11.5px] font-light tracking-[0.1em] text-ink-faint">{t(free ? '空着' : '待种植', free ? 'Free' : 'Owned · empty')}</span>
               )}
               <span className="text-[9.5px] font-light tracking-[0.16em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{free ? t('永久免费', 'Free forever') : i < FREE_SLOTS + boughtCount ? t('已购 · 永久', 'Owned forever') : t('赠花所得 · 永久', 'Gifted · forever')}</span>
             </li>
@@ -143,7 +145,7 @@ export function Slots() {
         </ul>
       </Section>
       <div className="flex items-end justify-between px-8 pt-8">
-        <InkButton onClick={() => a.sheet({ kind: 'buySelf' })}>{t('为自己添一个', 'Add one for me')}</InkButton>
+        <InkButton onClick={() => a.sheet({ kind: 'buySelf' })}>{t('为自己添一个种植位', 'Add a planting place')}</InkButton>
 
       </div>
       <Section title={t('记录', 'History')} className="mt-10 pb-[max(40px,5cqh)]">
