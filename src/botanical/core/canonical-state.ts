@@ -54,16 +54,16 @@ function hashCanonicalJson(value: string): string {
  */
 export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPlantState {
   const growth = evaluateGrowth(input)
-  const keyframeStarts: readonly number[] = SUNFLOWER_NATURAL_REFERENCE.keyframeDays
+  const keyframeStarts: readonly number[] = SUNFLOWER_NATURAL_REFERENCE.keyframeGdd
   let keyframeIndex = 0
   for (let index = 0; index < keyframeStarts.length; index += 1) {
-    if (growth.biologicalAgeDays >= keyframeStarts[index]) keyframeIndex = index
+    if (growth.thermalTimeGdd >= keyframeStarts[index]) keyframeIndex = index
   }
   const keyframeStart = keyframeStarts[keyframeIndex] ?? 0
-  const keyframeEnd = keyframeStarts[keyframeIndex + 1] ?? SUNFLOWER_NATURAL_REFERENCE.totalReferenceDays
+  const keyframeEnd = keyframeStarts[keyframeIndex + 1] ?? SUNFLOWER_NATURAL_REFERENCE.referenceGdd.R9
   const keyframe = {
     index: keyframeIndex,
-    progress: Math.max(0, Math.min(1, (growth.biologicalAgeDays - keyframeStart) / Math.max(1, keyframeEnd - keyframeStart))),
+    progress: Math.max(0, Math.min(1, (growth.thermalTimeGdd - keyframeStart) / Math.max(1, keyframeEnd - keyframeStart))),
   }
   const organs = describePlantOrgans(growth, { includeDormant: true }) as CanonicalOrganModel
   const height = organs.stem?.height ?? (0.35 + growth.stemHeight * 1.35) * (0.2 + 0.8 * growth.emergence)
