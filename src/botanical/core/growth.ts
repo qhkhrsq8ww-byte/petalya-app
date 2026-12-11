@@ -83,7 +83,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const timeScale = input.timeScale ?? "lab-fixture"
   const configuredCycleDays = timeScale === "virtual-cycle" ? species.lifecycle.virtualCycleDays : timeScale === "natural-reference" ? species.lifecycle.naturalReferenceDays : species.lifecycle.labFixtureDays
   const cycleDays = configuredCycleDays ?? species.lifecycle.labFixtureDays
-  const ageDays = Math.max(0, Math.min(cycleDays, requestedAge))
+  const ageDays = Math.max(0, timeScale === "lab-fixture" ? Math.min(cycleDays, requestedAge) : requestedAge)
   const curveAgeDays = ageDays / cycleDays * species.lifecycle.labFixtureDays
   const environment = input.environment ?? NEUTRAL_PLANT_ENVIRONMENT
   const light = clamp01(environment.light)
