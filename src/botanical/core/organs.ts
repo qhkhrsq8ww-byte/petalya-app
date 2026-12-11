@@ -69,8 +69,10 @@ export function describePlantOrgans(growth: GrowthState, options: { includeDorma
     nodeVisibility: Array.from({ length: morphology.leaf.count }, (_, index) => smoothstep((growth.biologicalAgeDays - morphology.leaf.firstNodeAge - index * morphology.leaf.nodeIntervalDays) / morphology.leaf.unfoldDays)),
   }
 
+  const stem = includeDormant || growth.emergence >= 0.04 ? stemData : null
+
   const rootProgress = smoothstep((growth.biologicalAgeDays - 0.4) / 2.6)
-  const roots: RootSystemOrgan = {
+  const rootsData: RootSystemOrgan = {
     taproot: { id: 0, length: 0.04 + 0.62 * smoothstep((growth.biologicalAgeDays - 1) / 22), angle: 0, radius: 0.012, visibility: rootProgress },
     laterals: Array.from({ length: 8 }, (_, index) => {
       const emergenceDay = 3 + index * 2.35
@@ -82,8 +84,9 @@ export function describePlantOrgans(growth: GrowthState, options: { includeDorma
         radius: 0.006 + 0.003 * (1 - index / 8),
         visibility,
       }
-    }),
+    }).filter((root) => includeDormant || root.visibility > 0.001),
   }
+  const roots = includeDormant || rootProgress > 0.001 ? rootsData : null
 
   const cotyledonProgress = smoothstep((growth.biologicalAgeDays - 2.2) / 2.8)
   const cotyledonFade = 1 - smoothstep((growth.biologicalAgeDays - 14) / 8)
@@ -95,8 +98,9 @@ export function describePlantOrgans(growth: GrowthState, options: { includeDorma
     visibility: cotyledonProgress * cotyledonFade,
     senescence: 1 - cotyledonFade,
   }))
+  const cotyledons = includeDormant ? cotyledonData : stem ? cotyledonData.filter((cotyledon) => cotyledon.visibility > 0.001) : []
 
-  const leaves = Array.from({ length: morphology.leaf.count }, (_, index) => {
+  const leafData = Array.from({ length: morphology.leaf.count }, (_, index) => {
     const node = index + 1
     const emergenceDay = morphology.leaf.firstNodeAge + index * morphology.leaf.nodeIntervalDays
     const visibility = smoothstep((growth.biologicalAgeDays - emergenceDay) / morphology.leaf.unfoldDays)
@@ -120,6 +124,7 @@ export function describePlantOrgans(growth: GrowthState, options: { includeDorma
       visibility, unfold, senescence: clamp01(growth.senescence * (1.2 - nodeRatio * 0.45)),
     }
   })
+  const leaves = includeDormant ? leafData : stem ? leafData.filter((leaf) => leaf.visibility > 0.001) : []
 
   const budVisibility = smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 7)
   const flowerData = {
@@ -142,7 +147,9 @@ export function describePlantOrgans(growth: GrowthState, options: { includeDorma
     seedFill: smoothstep((growth.biologicalAgeDays - 64) / 14),
     headDroop: clamp01(growth.senescence * 0.72 + Math.max(0, -growth.response.rhythmScore + 0.35) * 0.06),
   }
-  const flower = includeDormant || budVisibility > 0.001 ? flowerData : null\n\n  const discFlorets: DiscFloretOrgan[] = Array.from({ length: morphology.capitulum.discFlorets }, (_, index) => {
+  const flower = includeDormant || budVisibility > 0.001 ? flowerData : null
+
+  const discFlorets: DiscFloretOrgan[] = Array.from({ length: morphology.capitulum.discFlorets }, (_, index) => {
     const radial = Math.sqrt((index + 0.5) / morphology.capitulum.discFlorets)
     const angle = index * Math.PI * (3 - Math.sqrt(5))
     const anthesis = flowerData ? clamp01((flowerData.anthesisProgress - (1 - radial) * 0.78) / 0.22) : 0
