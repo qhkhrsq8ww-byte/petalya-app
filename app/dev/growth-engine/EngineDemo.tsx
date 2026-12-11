@@ -182,6 +182,15 @@ export default function EngineDemo() {
   const [artStyle, setArtStyle] = useState<'figma' | 'vintage'>('figma')
   const [playing, setPlaying] = useState(false)
 
+  // The CI render matrix addresses this page with ?day=N. Hydrate the
+  // requested day before capturing so every artifact represents its filename.
+  useEffect(() => {
+    const requestedDay = Number(new URLSearchParams(window.location.search).get('day'))
+    if (window.location.search.includes('day=') && Number.isFinite(requestedDay)) {
+      setDay(Math.max(0, Math.min(MAX_DAY, Math.floor(requestedDay))))
+    }
+  }, [])
+
   useEffect(() => {
     if (!playing) return
     const id = window.setInterval(() => setDay((d) => (d >= MAX_DAY ? 0 : d + 1)), 650)
