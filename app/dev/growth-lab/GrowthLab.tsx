@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { NATURAL_REFERENCE_DAYS } from '@/src/botanical/core/growth'
+import { NATURAL_REFERENCE_DAYS, NATURAL_REFERENCE_GDD } from '@/src/botanical/core/growth'
 import { evaluateCanonicalPlant } from '@/src/botanical/core/canonical-state'
 import { mapHumanRhythmsToEnvironment } from '@/src/botanical/core/environment'
 import WatercolorPlant2D from './WatercolorPlant2D'
@@ -39,6 +39,7 @@ const stageNames = {
 
 export default function GrowthLab() {
   const [day, setDay] = useState(0)
+  const [thermalTimeGdd, setThermalTimeGdd] = useState<number | null>(null)
   const [seed, setSeed] = useState('petalya-sunflower-01')
   const [movement, setMovement] = useState(0.5)
   const [sleep, setSleep] = useState(0.5)
@@ -48,6 +49,7 @@ export default function GrowthLab() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const requestedDay = Number(params.get('day'))
+    const requestedGdd = Number(params.get('gdd'))
     if (params.get('renderer') === 'watercolor') setRenderer('watercolor')
     if (params.get('renderer') === 'procedural') setRenderer('procedural')
     if (params.get('renderer') === 'tevy') setRenderer('tevy')
@@ -60,12 +62,13 @@ export default function GrowthLab() {
     if (requestedHeartRateTrend !== null && Number.isFinite(Number(requestedHeartRateTrend))) setHeartRateTrend(Math.max(0, Math.min(1, Number(requestedHeartRateTrend))))
     const requestedStage = Number(params.get('stage'))
     if (Number.isFinite(requestedStage) && requestedStage >= 1 && requestedStage <= 4) setBenchmarkStage(Math.floor(requestedStage))
+    if (Number.isFinite(requestedGdd) && window.location.search.includes('gdd=')) setThermalTimeGdd(Math.max(0, Math.min(NATURAL_REFERENCE_GDD, requestedGdd)))
     if (Number.isFinite(requestedDay) && window.location.search.includes('day=')) {
       setDay(Math.max(0, Math.min(NATURAL_REFERENCE_DAYS, Math.floor(requestedDay))))
     }
   }, [])
   const environment = useMemo(() => mapHumanRhythmsToEnvironment({ movement, sleep, heartRateTrend }), [movement, sleep, heartRateTrend])
-  const canonicalState = useMemo(() => evaluateCanonicalPlant({ ageDays: day, seed, environment }), [day, seed, environment])
+  const canonicalState = useMemo(() => evaluateCanonicalPlant({ ageDays: day, seed, environment, ...(thermalTimeGdd === null ? {} : { thermalTimeGdd }) }), [day, seed, environment, thermalTimeGdd])
   const plant = canonicalState.growth
   const isPlantRenderer = renderer === 'watercolor' || renderer === 'procedural'
   return (
@@ -85,9 +88,9 @@ export default function GrowthLab() {
             {renderer === "grab3d" && <label className="block text-sm">模型阶段<select value={benchmarkStage} onChange={(event) => setBenchmarkStage(Number(event.target.value))} className="mt-2 w-full rounded-xl border border-[#c8bba5] bg-white/70 px-3 py-2"><option value={1}>阶段 1 · 子叶</option><option value={2}>阶段 2 · 幼苗</option><option value={3}>阶段 3 · 花苞</option><option value={4}>阶段 4 · 盛开</option></select></label>}
             {isPlantRenderer && <label className="block text-sm">植物 Seed<input value={seed} onChange={(event) => setSeed(event.target.value)} className="mt-2 w-full rounded-xl border border-[#c8bba5] bg-white/70 px-3 py-2 outline-none focus:border-[#7d865f]" /></label>}
             {isPlantRenderer && <div className="space-y-4 rounded-xl border border-[#d8cdbb] p-3"><p className="text-xs tracking-widest text-[#897b64]">RHYTHM CUES · PRESENTATION ONLY</p><RhythmSlider label="运动节律 · 活力" value={movement} onChange={setMovement}/><RhythmSlider label="睡眠节律 · 照料节律" value={sleep} onChange={setSleep}/><RhythmSlider label="心率趋势 · 姿态节律" value={heartRateTrend} onChange={setHeartRateTrend}/><button type="button" onClick={() => { setMovement(0.5); setSleep(0.5); setHeartRateTrend(0.5) }} className="text-xs text-[#897b64] underline">恢复中性节律</button></div>}
-            {isPlantRenderer && <div><div className="mb-2 flex justify-between text-sm"><label htmlFor="lab-day">时间轴</label><span>{day} d</span></div><input id="lab-day" type="range" min="0" max={NATURAL_REFERENCE_DAYS} value={day} onChange={(event) => setDay(Number(event.target.value))} className="w-full accent-[#7d865f]"/><div className="mt-1 flex justify-between text-xs text-[#978a74]"><span>播种</span><span>盛开</span><span>成熟</span></div></div>}
+            {isPlantRenderer && <div><div className="mb-2 flex justify-between text-sm"><label htmlFor="lab-day">时间轴</label><span>{day} d</span></div><input id="lab-day" type="range" min="0" max={NATURAL_REFERENCE_DAYS} value={day} onChange={(event) => { setThermalTimeGdd(null); setDay(Number(event.target.value)) }} className="w-full accent-[#7d865f]"/><div className="mt-1 flex justify-between text-xs text-[#978a74]"><span>播种</span><span>盛开</span><span>成熟</span></div></div>}
             {isPlantRenderer && <div className="space-y-3 border-t border-[#d8cdbb] pt-5 text-sm">
-              <Metric label="茎秆长度参数" value={plant.stemHeight.toFixed(2)}/><Metric label="叶片数量" value={String(plant.leafCount)}/><Metric label="叶片展开" value={plant.leafUnfold.toFixed(2)}/><Metric label="花苞发育" value={plant.budScale.toFixed(2)}/><Metric label="花朵开放" value={plant.flowerOpen.toFixed(2)}/><Metric label="积温 GDD" value={plant.thermalTimeGdd.toFixed(0)}/><Metric label="时间基准" value={plant.timeBasis === "gdd" ? "实际积温" : "区域日历参考"}/><Metric label="生长节奏" value={`${plant.response.pace.toFixed(2)}×`}/><Metric label="植物姿态" value={plant.posture}/><Metric label="参考开花阶段" value={`${plant.response.floweringDurationDays.toFixed(1)} d`}/><Metric label="花色偏移" value={`${plant.response.flowerHueShift.toFixed(1)}°`}/>
+              <div className="rounded-xl border border-[#d8cdbb] p-3"><div className="mb-2 flex justify-between text-xs text-[#82745e]"><label htmlFor="lab-gdd">积温输入 · GDD</label><span className="font-mono">{Math.round(plant.thermalTimeGdd)}</span></div><input id="lab-gdd" type="range" min="0" max={NATURAL_REFERENCE_GDD} step="1" value={thermalTimeGdd ?? plant.thermalTimeGdd} onChange={(event) => setThermalTimeGdd(Number(event.target.value))} className="w-full accent-[#7d865f]"/><button type="button" onClick={() => setThermalTimeGdd(null)} className="mt-2 text-xs text-[#897b64] underline">恢复区域日历参考</button></div><Metric label="茎秆长度参数" value={plant.stemHeight.toFixed(2)}/><Metric label="叶片数量" value={String(plant.leafCount)}/><Metric label="叶片展开" value={plant.leafUnfold.toFixed(2)}/><Metric label="花苞发育" value={plant.budScale.toFixed(2)}/><Metric label="花朵开放" value={plant.flowerOpen.toFixed(2)}/><Metric label="积温 GDD" value={plant.thermalTimeGdd.toFixed(0)}/><Metric label="时间基准" value={plant.timeBasis === "gdd" ? "实际积温" : "区域日历参考"}/><Metric label="生长节奏" value={`${plant.response.pace.toFixed(2)}×`}/><Metric label="植物姿态" value={plant.posture}/><Metric label="参考开花阶段" value={`${plant.response.floweringDurationDays.toFixed(1)} d`}/><Metric label="花色偏移" value={`${plant.response.flowerHueShift.toFixed(1)}°`}/>
             </div>}
             <p className="break-all border-t border-[#d8cdbb] pt-4 text-[10px] leading-relaxed text-[#9a8b74]">{isPlantRenderer ? `CANONICAL STATE HASH · ${canonicalState.stateHash}` : renderer === "tevy" ? "TEVY v1 · CC0 · single merged mesh · _WIND attribute" : `GRAB3D · CC0 · four independent stage meshes · stage ${benchmarkStage}/4`}</p>
           </aside>
