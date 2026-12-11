@@ -4,8 +4,11 @@ on:
   push:
     branches:
       - docs/petalya-botanical-engine-v1.1
+      - work/engine-demos
     paths:
       - 'app/dev/growth-lab/**'
+      - 'app/dev/growth-engine/**'
+      - 'app/dev/growth-rig/**'
       - 'src/botanical/**'
       - 'tests/**'
       - 'scripts/**'
@@ -16,6 +19,7 @@ on:
     branches:
       - main
       - docs/petalya-botanical-engine-v1.1
+      - work/engine-demos
     paths:
       - 'app/dev/growth-lab/**'
       - 'src/botanical/**'
@@ -104,6 +108,14 @@ jobs:
             pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=$day" "artifacts/growth-lab-day-$day.png"
             test -s "artifacts/growth-lab-day-$day.png"
           done
+          for day in 12 35 55 60 72 80; do
+            echo "Rendering organ rig day $day"
+            pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 2500 --full-page "http://127.0.0.1:3000/dev/growth-rig?day=$day" "artifacts/growth-rig-day-$day.png"
+            test -s "artifacts/growth-rig-day-$day.png"
+            echo "Rendering engine/art comparison day $day"
+            pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 2500 --full-page "http://127.0.0.1:3000/dev/growth-engine?day=$day" "artifacts/growth-engine-day-$day.png"
+            test -s "artifacts/growth-engine-day-$day.png"
+          done
           for profile in "neutral:0.5:0.5:0.5" "low:0.15:0.15:0.15" "high:0.85:0.85:0.85" "movement-low:0.15:0.5:0.5" "sleep-low:0.5:0.15:0.5" "heart-rate-low:0.5:0.5:0.15"; do
             IFS=: read -r name movement sleep heartRateTrend <<< "$profile"
             echo "Rendering rhythm profile $name at day 60"
@@ -124,6 +136,8 @@ jobs:
           path: |
             artifacts/helios/sunflower-leaf-optics.json
             artifacts/growth-lab-day-*.png
+            artifacts/growth-rig-day-*.png
+            artifacts/growth-engine-day-*.png
             artifacts/growth-lab-rhythm-*.png
             artifacts/growth-lab-tevy-day-*.png
             artifacts/growth-lab-grab3d-stage-*.png
