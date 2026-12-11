@@ -118,4 +118,7 @@ test("virtual and natural-reference cycles map onto the same canonical species c
   const virtualEnd = evaluateGrowth({ seed: "cycle-map", ageDays: 35, timeScale: "virtual-cycle" })
   const naturalEnd = evaluateGrowth({ seed: "cycle-map", ageDays: 85, timeScale: "natural-reference" })
   assert.equal(virtualEnd.biologicalAgeDays, naturalEnd.biologicalAgeDays)
+  const afterBaseline = evaluateGrowth({ seed: "cycle-map", ageDays: 40, timeScale: "virtual-cycle" })
+  assert.equal(afterBaseline.biologicalAgeDays, 80)
+  assert.equal(afterBaseline.stage, "fading")
 })
