@@ -1,4 +1,4 @@
-import type { GrowthState } from "./growth.ts"
+import { hashSeed, mulberry32, type GrowthState } from "./growth.ts"
 import { SUNFLOWER_MORPHOLOGY as morphology } from "../species/sunflower.ts"
 
 export interface StemOrgan { height: number; lean: number; emergence: number; internodes: number[]; nodeHeights: number[]; nodeVisibility: number[] }
@@ -18,6 +18,25 @@ export interface LeafOrgan {
 export interface CotyledonOrgan { id: number; angle: number; length: number; widthRatio: number; visibility: number; senescence: number }
 export interface RootAxisOrgan { id: number; length: number; angle: number; radius: number; visibility: number }
 export interface RootSystemOrgan { taproot: RootAxisOrgan; laterals: RootAxisOrgan[] }
+export interface RayFloretOrgan {
+  id: number
+  angle: number
+  lengthScale: number
+  widthScale: number
+  curvature: number
+  openness: number
+  hueShift: number
+  saturationScale: number
+  visibility: number
+}
+export interface DiscFloretOrgan {
+  id: number
+  angle: number
+  radiusRatio: number
+  sizeScale: number
+  maturity: number
+  visibility: number
+}
 export interface FlowerOrgan {
   visibility: number
   budScale: number
@@ -27,7 +46,9 @@ export interface FlowerOrgan {
   heightRatio: number
   rayFloretCount: number
   rayFloretScale: number
+  rayFlorets: RayFloretOrgan[]
   discFloretCount: number
+  discFlorets: DiscFloretOrgan[]
   colorHue: number
   colorSaturation: number
   receptacleScale: number
@@ -44,6 +65,13 @@ function clamp01(value: number): number { return Math.max(0, Math.min(1, value))
 function smoothstep(value: number): number {
   const t = clamp01(value)
   return t * t * (3 - 2 * t)
+}
+
+// Per-organ variation is keyed only by the stable plant seed phase + organ ID.
+// It therefore stays attached to the same leaf/floret as age and rhythm change.
+function instanceRandom(growth: GrowthState, channel: string, index: number): number {
+  const key = `${growth.variation.phyllotaxisPhase.toFixed(6)}:${channel}:${index}`
+  return mulberry32(hashSeed(key))()
 }
 
 /** Deterministic, renderer-neutral Helianthus annuus organ descriptors. */
@@ -118,6 +146,37 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
   }).filter((leaf) => leaf.visibility > 0.001) : []
 
   const budVisibility = smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 7)
+  const rayFloretAbscission = smoothstep((growth.senescence - 0.18) / 0.62)
+  const rayFlorets: RayFloretOrgan[] = Array.from({ length: morphology.capitulum.rayFlorets }, (_, id) => {
+    const r0 = instanceRandom(growth, "ray-length", id)
+    const r1 = instanceRandom(growth, "ray-width", id)
+    const r2 = instanceRandom(growth, "ray-curve", id)
+    const r3 = instanceRandom(growth, "ray-angle", id)
+    const angle = (id / morphology.capitulum.rayFlorets) * Math.PI * 2 + (r3 - 0.5) * 0.045
+    return {
+      id, angle,
+      lengthScale: 0.88 + r0 * 0.24,
+      widthScale: 0.84 + r1 * 0.32,
+      curvature: 0.12 + r2 * 0.34,
+      openness: growth.flowerOpen * (0.94 + instanceRandom(growth, "ray-open", id) * 0.06),
+      hueShift: (instanceRandom(growth, "ray-hue", id) - 0.5) * 5,
+      saturationScale: 0.92 + instanceRandom(growth, "ray-saturation", id) * 0.16,
+      visibility: budVisibility * (1 - rayFloretAbscission),
+    }
+  })
+  const discFlorets: DiscFloretOrgan[] = Array.from({ length: morphology.capitulum.discFlorets }, (_, id) => {
+    const r = instanceRandom(growth, "disc-size", id)
+    const phase = instanceRandom(growth, "disc-phase", id)
+    const onset = 65 + phase * 4
+    return {
+      id,
+      angle: id * 2.399963229728653 + (phase - 0.5) * 0.025,
+      radiusRatio: Math.sqrt((id + 0.5) / morphology.capitulum.discFlorets),
+      sizeScale: 0.82 + r * 0.36,
+      maturity: smoothstep((growth.biologicalAgeDays - onset) / (8 + phase * 2)),
+      visibility: budVisibility,
+    }
+  })
   const flower = budVisibility <= 0.001 ? null : {
     visibility: budVisibility,
     budScale: growth.budScale,
@@ -132,7 +191,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     discFloretCount: morphology.capitulum.discFlorets,
     receptacleScale: 0.62 + 0.38 * smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 24),
     bractScale: 0.72 + 0.28 * smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 16),
-    rayFloretAbscission: smoothstep((growth.senescence - 0.18) / 0.62),
+    rayFloretAbscission,
     discMaturity: smoothstep((growth.biologicalAgeDays - 67) / 11),
     anthesisProgress: smoothstep((growth.biologicalAgeDays - 54) / 14),
     seedFill: smoothstep((growth.biologicalAgeDays - 64) / 14),
