@@ -32,8 +32,9 @@ test('plant posture contract contains exactly the three frozen states', () => {
   assert.equal(DEFAULT_POSTURE, 'poised')
 })
 
-test('35/85 day reference cycles are scoped to sunflower', () => {
-  assert.deepEqual(SUNFLOWER_CYCLES, { virtual: 35, naturalReference: 85 })
+test('sunflower has one natural-reference lifecycle and no virtual mode', () => {
+  assert.deepEqual(SUNFLOWER_CYCLES, { naturalReference: 119 })
+  assert.equal(CYCLE_DAYS, 119)
 })
 
 test('six logical lifecycle states remain distinct from eight visual milestones', () => {
@@ -51,14 +52,12 @@ test('eight visual milestones map to the six V2.3 logical states', () => {
   ])
 })
 
-test('logical lifecycle projection follows the mapped visual milestone in both modes', () => {
-  for (const mode of ['virtual', 'natural']) {
-    for (let i = 0; i < SUNFLOWER_VISUAL_STAGE_TO_LOGICAL.length; i += 1) {
-      const progress = VISUAL_STAGE_BOUNDS[mode][i] + 0.0001
-      const now = progress * CYCLE_DAYS[mode] * DAY
-      assert.equal(visualStageOf({ sownAt: 0, mode }, now), i)
-      assert.equal(logicalStageOf({ sownAt: 0, mode }, now), SUNFLOWER_VISUAL_STAGE_TO_LOGICAL[i])
-    }
+test('logical lifecycle projection follows the single natural-reference timeline', () => {
+  for (let i = 0; i < SUNFLOWER_VISUAL_STAGE_TO_LOGICAL.length; i += 1) {
+    const progress = VISUAL_STAGE_BOUNDS[i] + 0.0001
+    const now = progress * CYCLE_DAYS * DAY
+    assert.equal(visualStageOf({ sownAt: 0 }, now), i)
+    assert.equal(logicalStageOf({ sownAt: 0 }, now), SUNFLOWER_VISUAL_STAGE_TO_LOGICAL[i])
   }
 })
 
