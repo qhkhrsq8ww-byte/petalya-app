@@ -5,16 +5,20 @@ import type { PlantPosture } from "../../../lib/product-contract.ts"
 import { SUNFLOWER_SPECIES } from "../species/sunflower.ts"
 import type { SpeciesDefinition, SpeciesStageDefinition } from "../species/definition.ts"
 
+export type GrowthTimeScale = "lab-fixture" | "virtual-cycle" | "natural-reference"
+
 export interface GrowthInput {
   seed: string
   ageDays: number
   environment?: PlantEnvironment
   species?: SpeciesDefinition
+  timeScale?: GrowthTimeScale
 }
 
 export interface GrowthState {
   speciesId: string
   configVersion: string
+  timeScale: GrowthTimeScale
   ageDays: number
   biologicalAgeDays: number
   stage: string
@@ -76,7 +80,11 @@ function clamp01(value: number): number { return Math.max(0, Math.min(1, value))
 export function evaluateGrowth(input: GrowthInput): GrowthState {
   const requestedAge = Number.isFinite(input.ageDays) ? input.ageDays : 0
   const species = input.species ?? SUNFLOWER_SPECIES
-  const ageDays = Math.max(0, Math.min(species.lifecycle.labFixtureDays, requestedAge))
+  const timeScale = input.timeScale ?? "lab-fixture"
+  const configuredCycleDays = timeScale === "virtual-cycle" ? species.lifecycle.virtualCycleDays : timeScale === "natural-reference" ? species.lifecycle.naturalReferenceDays : species.lifecycle.labFixtureDays
+  const cycleDays = configuredCycleDays ?? species.lifecycle.labFixtureDays
+  const ageDays = Math.max(0, Math.min(cycleDays, requestedAge))
+  const curveAgeDays = ageDays / cycleDays * species.lifecycle.labFixtureDays
   const environment = input.environment ?? NEUTRAL_PLANT_ENVIRONMENT
   const light = clamp01(environment.light)
   const water = clamp01(environment.water)
@@ -95,7 +103,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const postureLean = (0.5 - rhythmScore) * 3
   const fadingStart = species.phenology.fadeStartDay + (floweringDurationDays - 20)
   const devRate = range(input.seed, "dev-rate", 0.92, 1.08)
-  const biologicalAge = Math.min(species.lifecycle.labFixtureDays, ageDays * pace * devRate)
+  const biologicalAge = Math.min(species.lifecycle.labFixtureDays, curveAgeDays * pace * devRate)
   const emergence = smoothstep((biologicalAge - species.phenology.emergenceStartDay) / species.phenology.emergenceDurationDays)
   const vegetative = smoothstep((biologicalAge - species.phenology.vegetativeStartDay) / species.phenology.vegetativeDurationDays)
   const bud = smoothstep((biologicalAge - species.phenology.budStartDay) / species.phenology.budDurationDays)
@@ -112,11 +120,12 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     rayFloretScale: range(input.seed, "ray-floret-scale", 0.94, 1.06),
     flowerHue: range(input.seed, "flower-hue", -4.5, 4.5),
   }
-  const values = [ageDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.devRate, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
+  const values = [ageDays, curveAgeDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.devRate, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
   const stateHash = `${species.id}:${species.version}:${values.map((value) => Number(value.toFixed(5))).join(":")}`
   return {
     speciesId: species.id,
     configVersion: species.version,
+    timeScale,
     ageDays,
     biologicalAgeDays: biologicalAge,
     stage: stageAt(biologicalAge, species.stages),
