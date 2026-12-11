@@ -2,14 +2,19 @@ export type LabStage = "germination" | "seedling" | "budding" | "blooming" | "fa
 
 import { NEUTRAL_PLANT_ENVIRONMENT, type PlantEnvironment } from "./environment.ts"
 import type { PlantPosture } from "../../../lib/product-contract.ts"
+import { SUNFLOWER_SPECIES } from "../species/sunflower.ts"
+import type { SpeciesDefinition, SpeciesStageDefinition } from "../species/definition.ts"
 
 export interface GrowthInput {
   seed: string
   ageDays: number
   environment?: PlantEnvironment
+  species?: SpeciesDefinition
 }
 
 export interface GrowthState {
+  speciesId: string
+  configVersion: string
   ageDays: number
   biologicalAgeDays: number
   stage: LabStage
@@ -28,7 +33,7 @@ export interface GrowthState {
 }
 
 // This 80-day profile is an isolated Growth Lab test fixture, not the approved Garden clock.
-export const LAB_LIFECYCLE_DAYS = 80
+export const LAB_LIFECYCLE_DAYS = SUNFLOWER_SPECIES.lifecycle.labFixtureDays
 
 export function hashSeed(seed: string): number {
   let hash = 2166136261
@@ -60,19 +65,18 @@ function smoothstep(value: number): number {
   return t * t * (3 - 2 * t)
 }
 
-function stageAt(day: number, fadingStart: number): LabStage {
-  if (day < 7) return "germination"
-  if (day < 26) return "seedling"
-  if (day < 56) return "budding"
-  if (day < fadingStart) return "blooming"
-  return "fading"
+function stageAt(day: number, stages: readonly SpeciesStageDefinition[]): LabStage {
+  const index = stages.findIndex((stage, i) => day >= stage.startDay && (day < stage.endDay || (i === stages.length - 1 && day <= stage.endDay)))
+  const selected = index >= 0 ? stages[index] : stages[stages.length - 1]
+  return (selected?.id ?? "germination") as LabStage
 }
 
 function clamp01(value: number): number { return Math.max(0, Math.min(1, value)) }
 
 export function evaluateGrowth(input: GrowthInput): GrowthState {
   const requestedAge = Number.isFinite(input.ageDays) ? input.ageDays : 0
-  const ageDays = Math.max(0, Math.min(LAB_LIFECYCLE_DAYS, requestedAge))
+  const species = input.species ?? SUNFLOWER_SPECIES
+  const ageDays = Math.max(0, Math.min(species.lifecycle.labFixtureDays, requestedAge))
   const environment = input.environment ?? NEUTRAL_PLANT_ENVIRONMENT
   const light = clamp01(environment.light)
   const water = clamp01(environment.water)
@@ -90,7 +94,8 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const floweringDurationDays = 20 + (light - 0.5) * 1 + (water - 0.5) * 2.5 + (temperature - 0.5) * 1.5
   const postureLean = (0.5 - rhythmScore) * 3
   const fadingStart = 77 + (floweringDurationDays - 20)
-  const devRate = range(input.seed, "dev-rate", 0.92, 1.08)\n  const biologicalAge = Math.min(LAB_LIFECYCLE_DAYS, ageDays * pace * devRate)
+  const devRate = range(input.seed, "dev-rate", 0.92, 1.08)
+  const biologicalAge = Math.min(species.lifecycle.labFixtureDays, ageDays * pace * devRate)
   const emergence = smoothstep((biologicalAge - 1) / 4)
   const vegetative = smoothstep((biologicalAge - 3) / 38)
   const bud = smoothstep((biologicalAge - 29) / 27)
@@ -110,9 +115,11 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const values = [ageDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.devRate, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
+    speciesId: species.id,
+    configVersion: species.version,
     ageDays,
     biologicalAgeDays: biologicalAge,
-    stage: stageAt(biologicalAge, fadingStart - 1),
+    stage: stageAt(biologicalAge, species.stages),
     stemHeight: (0.12 + vegetative * 0.78) * emergence,
     emergence,
     leafCount: biologicalAge < 9 ? 0 : Math.min(12, 2 + Math.floor(vegetative * 10)),
