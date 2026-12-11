@@ -315,3 +315,44 @@ test("sunflower leaf-level curvature and rotation are stable per individual and 
   assert.ok(first.every((leaf) => leaf.rotationOffset >= -2.5 && leaf.rotationOffset <= 2.5))
   assert.notDeepEqual(first.map((leaf) => [leaf.bladeCurvature, leaf.rotationOffset]), other.map((leaf) => [leaf.bladeCurvature, leaf.rotationOffset]))
 })
+
+
+test("full sunflower lifecycle keeps organ identities and geometry valid at quarter-day samples", () => {
+  const seed = "sunflower-full-cycle"
+  const expectedLeafIds = Array.from({ length: SUNFLOWER_MORPHOLOGY.leaf.count }, (_, id) => id)
+  const expectedRayIds = Array.from({ length: SUNFLOWER_MORPHOLOGY.capitulum.rayFlorets }, (_, id) => id)
+  const expectedDiscIds = Array.from({ length: SUNFLOWER_MORPHOLOGY.capitulum.discFlorets }, (_, id) => id)
+  let sawRoots = false
+  let sawCotyledons = false
+  let sawTrueLeaves = false
+  let sawFlower = false
+  let sawSeedFill = false
+  for (let age = 0; age <= SUNFLOWER_SPECIES.lifecycle.labFixtureDays; age += 0.25) {
+    const model = describePlantOrgans(evaluateGrowth({ seed, ageDays: age }))
+    sawRoots ||= Boolean(model.roots)
+    sawCotyledons ||= model.cotyledons.length === 2
+    sawTrueLeaves ||= model.leaves.length > 0
+    if (model.flower) {
+      sawFlower = true
+      sawSeedFill ||= model.flower.seedFill > 0.01
+      assert.deepEqual(model.flower.rayFlorets.map((item) => item.id), expectedRayIds)
+      assert.deepEqual(model.flower.discFlorets.map((item) => item.id), expectedDiscIds)
+      for (const item of [...model.flower.rayFlorets, ...model.flower.discFlorets]) {
+        for (const value of Object.values(item)) {
+          if (typeof value === "number") assert.ok(Number.isFinite(value), `invalid floret at day ${age}`)
+        }
+      }
+      assert.ok(model.flower.openness >= 0 && model.flower.openness <= 1)
+      assert.ok(model.flower.seedFill >= 0 && model.flower.seedFill <= 1)
+      assert.ok(model.flower.rayFloretAbscission >= 0 && model.flower.rayFloretAbscission <= 1)
+    }
+    assert.ok(model.leaves.length <= expectedLeafIds.length)
+    assert.ok(model.leaves.every((leaf) => expectedLeafIds.includes(leaf.id)))
+    assert.ok(model.leaves.every((leaf) => leaf.visibility >= 0 && leaf.visibility <= 1))
+  }
+  assert.ok(sawRoots, "root system should emerge")
+  assert.ok(sawCotyledons, "cotyledons should emerge")
+  assert.ok(sawTrueLeaves, "true leaves should emerge")
+  assert.ok(sawFlower, "capitulum should develop")
+  assert.ok(sawSeedFill, "disc florets should enter seed fill")
+})
