@@ -42,6 +42,7 @@ export interface SpeciesDefinition<Morphology = unknown> {
     cycleEndRule: CycleEndRule
   }
   stages: readonly SpeciesStageDefinition[]
+  phenology: SpeciesPhenologyDefinition
   /** Stable identifiers resolved by the organ-archetype registry. */
   organArchetypes: readonly string[]
   morphology: Morphology
