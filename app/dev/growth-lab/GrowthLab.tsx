@@ -76,7 +76,7 @@ export default function GrowthLab() {
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#b9aa91] pb-5">
           <div><p className="text-xs uppercase tracking-[.28em] text-[#82745e]">Petalya / Research</p><h1 className="mt-2 font-serif text-3xl">Growth Lab</h1><p className="mt-1 text-sm text-[#82745e]">向日葵物种器官生长实验 · Phase 0C</p></div>
-          <span className="rounded-full border border-[#b9aa91] px-3 py-1 text-xs text-[#82745e]">独立实验 · 不写入 Garden</span>
+          <div className="flex flex-wrap items-center gap-2"><a href="/dev/growth-lab/cutout" className="rounded-full border border-[#7d865f] px-3 py-1 text-xs text-[#68764f] hover:bg-[#e4eadb]">打开 Cut-out 动画实验 →</a><span className="rounded-full border border-[#b9aa91] px-3 py-1 text-xs text-[#82745e]">独立实验 · 不写入 Garden</span></div>
         </header>
         <section className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex min-h-[440px] items-center justify-center overflow-hidden rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_45%,#f8f3e8_0%,#e4dac8_72%)] p-2 shadow-inner">
