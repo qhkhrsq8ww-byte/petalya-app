@@ -150,3 +150,13 @@ test("cotyledons and lateral roots have individual attachment anchors", () => {
   })
   assert.ok(new Set(lateralStarts.map((point) => point.y)).size > 1)
 })
+
+test("organ IDs are unique and occlusion order covers every exported organ exactly once", () => {
+  for (const gdd of CHECKPOINTS) {
+    const { pose } = poseAt(gdd, "poised")
+    const ids = pose.organs.map((organ) => organ.organId)
+    assert.equal(new Set(ids).size, ids.length)
+    assert.equal(pose.occlusionOrder.length, ids.length)
+    assert.deepEqual([...pose.occlusionOrder].sort(), [...ids].sort())
+  }
+})
