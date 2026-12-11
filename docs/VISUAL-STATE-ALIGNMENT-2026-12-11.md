@@ -94,6 +94,13 @@ Automated assertions:
 
 Do not call the visual alignment fixed merely because typecheck/build pass. It is fixed only when the golden-frame timeline has no attachment drift, no bud-to-bloom discontinuity, no unexplained organ-scale coupling, and the rendered silhouette/color progression agrees with the stage reference set.
 
+## Natural phenology and watercolor adapter update
+
+- `evaluateGrowth` accepts `thermalTimeGdd`; NDSU's published VE–R9 thresholds at base 44°F / 6.7°C drive stage and continuous development curves.
+- When GDD is not supplied, calendar age is interpolated through the same regional reference table and explicitly labelled `regional-calendar-fallback`.
+- The canonical snapshot exposes a keyframe index/progress derived from GDD landmarks. The watercolor adapter consumes this selection and swaps the eight authored full-plant poses; it does not infer biological stages.
+- The current 2D adapter is intentionally pose replacement only. Per-organ cut-out layers, line/vein path reveals and local mesh deformation remain the next visual implementation step.
+
 ## Guardrails
 
 - Do not merge this research work into Garden.
