@@ -347,7 +347,7 @@ export function evaluatePlantRigPose(
       organs.push(makePose({
         organId: `flower.disc.${String(floret.id).padStart(3, "0")}`,
         organType: "disc-floret",
-        attachmentId: "flower.head",
+        attachmentId: "flower.head.center",
         attachment: headPosition,
         position,
         rotation: floret.angle,
