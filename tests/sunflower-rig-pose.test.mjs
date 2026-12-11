@@ -132,3 +132,21 @@ test("three requested postures produce distinct stem poses while retaining the s
     assert.equal(pose.phenologyStage, state.growth.stage)
   }
 })
+
+test("cotyledons and lateral roots have individual attachment anchors", () => {
+  const { pose } = poseAt(487, "poised")
+  const anchors = new Map(pose.anchors.map((anchor) => [anchor.anchorId, anchor.position]))
+  const cotyledons = pose.organs.filter((organ) => organ.organType === "cotyledon")
+  assert.equal(cotyledons.length, 2)
+  assert.notEqual(cotyledons[0].attachmentId, cotyledons[1].attachmentId)
+  for (const organ of cotyledons) assert.ok(anchors.has(organ.attachmentId))
+
+  const laterals = pose.organs.filter((organ) => organ.organId.startsWith("root.lateral."))
+  assert.ok(laterals.length > 1)
+  const lateralStarts = laterals.map((organ) => {
+    assert.equal(organ.parentNodeId, "root.tap")
+    assert.ok(anchors.has(organ.attachmentId))
+    return anchors.get(organ.attachmentId)
+  })
+  assert.ok(new Set(lateralStarts.map((point) => point.y)).size > 1)
+})
