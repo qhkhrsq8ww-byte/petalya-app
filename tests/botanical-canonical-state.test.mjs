@@ -10,7 +10,7 @@ test("canonical plant snapshot is deterministic and identifies the natural regio
   assert.deepEqual(first, second)
   assert.equal(first.schemaVersion, 1)
   assert.equal(first.speciesId, "helianthus-annuus")
-  assert.equal(first.fixtureId, "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1")
+  assert.equal(first.referenceProfileId, "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1")
   assert.equal(first.phenologyStatus, "regional-reference-not-universal")
   assert.equal(first.stateHash, second.stateHash)
 })
