@@ -8,6 +8,8 @@ export interface CanonicalPlantInput extends GrowthInput {
   speciesId?: "helianthus-annuus"
 }
 
+export interface CanonicalStemSegmentVisual { index: number; length: number; startY: number; endY: number; startX: number; endX: number }
+
 export interface CanonicalLeafVisual {
   organId: number
   anchor: { x: number; y: number; z: number }
@@ -22,7 +24,8 @@ export interface CanonicalPlantState {
   growth: GrowthState
   organs: PlantOrganModel
   visualRig: {
-    stem: { height: number; lean: number } | null
+    stem: { height: number; lean: number; segments: CanonicalStemSegmentVisual[]; nodeAnchors: Array<{ x: number; y: number; z: number }> } | null
+    cotyledonAnchor: { x: number; y: number; z: number } | null
     leaves: CanonicalLeafVisual[]
     flower: FlowerVisualChannels | null
     flowerAnchor: { x: number; y: number; z: number } | null
@@ -49,6 +52,25 @@ export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPla
   const organs = describePlantOrgans(growth)
   const height = organs.stem?.height ?? (0.35 + growth.stemHeight * 1.35) * (0.2 + 0.8 * growth.emergence)
   const lean = organs.stem?.lean ?? growth.variation.stemLean
+
+  let accumulatedStemHeight = 0
+  const stemSegments: CanonicalStemSegmentVisual[] = organs.stem
+    ? organs.stem.internodes.map((length, index) => {
+        const startY = accumulatedStemHeight
+        accumulatedStemHeight += length
+        const endY = accumulatedStemHeight
+        const startRatio = startY / Math.max(height, 0.001)
+        const endRatio = endY / Math.max(height, 0.001)
+        return {
+          index, length, startY, endY,
+          startX: stemAnchorAt(height, lean, startRatio).x,
+          endX: stemAnchorAt(height, lean, endRatio).x,
+        }
+      })
+    : []
+  const nodeAnchors = organs.stem
+    ? organs.stem.nodeHeights.map((nodeHeight) => stemAnchorAt(height, lean, nodeHeight / Math.max(height, 0.001)))
+    : []
 
   const leaves: CanonicalLeafVisual[] = organs.leaves.map((organ) => ({
     organId: organ.id,
@@ -84,7 +106,8 @@ export function evaluateCanonicalPlant(input: CanonicalPlantInput): CanonicalPla
     growth,
     organs,
     visualRig: {
-      stem: organs.stem ? { height: organs.stem.height, lean: organs.stem.lean } : null,
+      stem: organs.stem ? { height: organs.stem.height, lean: organs.stem.lean, segments: stemSegments, nodeAnchors } : null,
+      cotyledonAnchor: organs.stem ? stemAnchorAt(height, lean, 0.13) : null,
       leaves,
       flower,
       flowerAnchor: organs.flower ? stemAnchorAt(height, lean, 1) : null,
