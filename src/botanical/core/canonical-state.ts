@@ -16,7 +16,9 @@ export interface CanonicalLeafVisual {
   channels: LeafVisualChannels
 }
 
-export type CanonicalOrganModel = Omit<PlantOrganModel, "stem" | "roots" | "flower"> & { stem: StemOrgan; roots: RootSystemOrgan; flower: FlowerOrgan }\n\nexport interface CanonicalPlantState {
+export type CanonicalOrganModel = Omit<PlantOrganModel, "stem" | "roots" | "flower"> & { stem: StemOrgan; roots: RootSystemOrgan; flower: FlowerOrgan }
+
+export interface CanonicalPlantState {
   schemaVersion: 1
   speciesId: "helianthus-annuus"
   seed: string
