@@ -58,10 +58,22 @@ test("three postures can be evaluated at the same age without changing biologica
     assert.equal(pose.phenologyStage, state.growth.stage)
     assert.deepEqual(pose.organs.map((organ) => organ.organId), poised.organs.map((organ) => organ.organId))
   }
+  assert.equal(flourishing.stateHash, poised.stateHash)
+  assert.equal(resting.stateHash, poised.stateHash)
   assert.notEqual(flourishing.poseHash, poised.poseHash)
   assert.notEqual(resting.poseHash, poised.poseHash)
-  assert.ok(resting.organs.find((organ) => organ.organId === "leaf.00").channels.droop >
-    flourishing.organs.find((organ) => organ.organId === "leaf.00").channels.droop)
+
+  const stemTop = (pose) => pose.anchors.find((anchor) => anchor.anchorId === "stem.node.12").canvasPosition
+  assert.ok(Math.abs(stemTop(flourishing).x - stemTop(resting).x) >= 45,
+    "flourishing and resting must produce a clearly visible whole-stem bend")
+  const flourishingLeaf = flourishing.organs.find((organ) => organ.organId === "leaf.00")
+  const restingLeaf = resting.organs.find((organ) => organ.organId === "leaf.00")
+  assert.ok(restingLeaf.channels.droop - flourishingLeaf.channels.droop >= 0.25,
+    "leaf droop must differ enough to read at normal display size")
+  assert.ok(restingLeaf.geometry.maximumWidth < flourishingLeaf.geometry.maximumWidth,
+    "resting posture should visibly relax leaf width")
+  assert.ok(Math.abs(restingLeaf.rotation - flourishingLeaf.rotation) >= 0.2,
+    "leaf orientation must visibly change between postures")
 })
 
 test("same seed, GDD and posture replay the exact same rig pose", () => {
