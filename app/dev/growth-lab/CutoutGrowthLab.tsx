@@ -27,6 +27,7 @@ export default function CutoutGrowthLab() {
   const [seed, setSeed] = useState('petalya-cutout-study')
   const [wind, setWind] = useState(0.35)
   const [lineReveal, setLineReveal] = useState(true)
+  const [showRig, setShowRig] = useState(false)
   const state = useMemo(() => evaluateCanonicalPlant({
     seed,
     ageDays: day,
@@ -49,7 +50,7 @@ export default function CutoutGrowthLab() {
         <section className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px]">
           <div className="overflow-hidden rounded-[28px] border border-[#c8bba5] bg-[#e5dac8] p-2 shadow-inner">
             <div className="mx-auto h-[min(76vh,760px)] min-h-[540px] max-w-[570px]">
-              <CutoutPlant2D state={state} wind={wind} lineReveal={lineReveal} />
+              <CutoutPlant2D state={state} wind={wind} lineReveal={lineReveal} showRig={showRig} />
             </div>
           </div>
 
@@ -83,12 +84,14 @@ export default function CutoutGrowthLab() {
               <label className="block text-sm">Seed<input value={seed} onChange={event => setSeed(event.target.value)} className="mt-2 w-full rounded-xl border border-[#c8bba5] bg-white/70 px-3 py-2 font-mono text-xs outline-none focus:border-[#7d865f]" /></label>
               <label className="block text-sm"><span className="flex justify-between"><span>叶片局部风动</span><span className="font-mono">{wind.toFixed(2)}</span></span><input type="range" min="0" max="1" step=".01" value={wind} onChange={event => setWind(Number(event.target.value))} className="mt-2 w-full accent-[#7d865f]" /></label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={lineReveal} onChange={event => setLineReveal(event.target.checked)} />线稿沿路径显现</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={showRig} onChange={event => setShowRig(event.target.checked)} />显示器官锚点 / Pivot</label>
             </div>
 
             <div className="border-t border-[#d8cdbb] pt-4 text-xs leading-5 text-[#897b64]">
               <p>同一份 canonical state 驱动器官数量、位置、展开度与花头状态。SVG 只负责绘制，不计算植物生长。</p>
               <p className="mt-2 break-all font-mono text-[10px]">STATE · {state.stateHash}</p>
               <p className="mt-2">当前为矢量水彩质感验证稿，不是最终手绘原画；叶片摆动是低幅度演示，尚未替换成正式分层美术资产。</p>
+              <p className="mt-2">器官图层：茎秆 1 · 子叶 {state.organs.cotyledons.length} · 真叶 {state.organs.leaves.length} · 花盘小花 {state.organs.discFlorets.length}。开启锚点显示可检查节点与花头 pivot。</p>
             </div>
           </aside>
         </section>
