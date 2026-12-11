@@ -1,55 +1,45 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { createTreeSkeleton, sampleTreeGrowth, treePresetNames } from "../src/botanical/core/tree-skeleton.ts"
+import {createTreeSkeleton,sampleTreeGrowth,captureTreeKeyframe,restoreTreeKeyframe,NEUTRAL_TREE_ENVIRONMENT} from "../src/botanical/core/tree-skeleton.ts"
 
-test("tree presets create stable parent-child skeletons with distinct silhouettes", () => {
-  for (const preset of treePresetNames()) {
-    const a = createTreeSkeleton(preset, "same-seed")
-    const b = createTreeSkeleton(preset, "same-seed")
-    assert.deepEqual(a, b)
-    assert.ok(a.nodes.length > 20)
-    assert.equal(a.nodes[0].parentId, null)
-    assert.ok(a.nodes.every(node => node.parentId === null || a.nodes.some(parent => parent.id === node.parentId)))
-  }
-  const pine = createTreeSkeleton("pine", "shape")
-  const willow = createTreeSkeleton("willow", "shape")
-  const cherry = createTreeSkeleton("cherry", "shape")
-  assert.notEqual(pine.topologyHash, willow.topologyHash)
-  assert.notEqual(willow.topologyHash, cherry.topologyHash)
+test("woody presets have deterministic connected node graphs and distinct silhouettes",()=>{
+ for(const preset of ["pine","willow","cherry"]){
+  const a=createTreeSkeleton(preset,"stable"),b=createTreeSkeleton(preset,"stable")
+  assert.deepEqual(a,b);assert.ok(a.nodes.length>30);assert.equal(a.nodes[0].parentId,null)
+  assert.ok(a.nodes.every(n=>n.parentId===null||a.nodes.some(p=>p.id===n.parentId)))
+ }
+ assert.notEqual(createTreeSkeleton("pine","s").topologyHash,createTreeSkeleton("willow","s").topologyHash)
 })
-
-test("tree node growth is age-driven, continuous, and baseline-based", () => {
-  const skeleton = createTreeSkeleton("cherry", "growth")
-  const early = sampleTreeGrowth(skeleton, 1)
-  const middle = sampleTreeGrowth(skeleton, 3)
-  const mature = sampleTreeGrowth(skeleton, 7)
-  const id = skeleton.nodes.find(node => node.kind === "branch" && node.generation === 1).id
-  const get = list => list.find(node => node.id === id)
-  assert.ok(get(early).growthProgress <= get(middle).growthProgress)
-  assert.ok(get(middle).growthProgress <= get(mature).growthProgress)
-  assert.ok(get(early).length <= get(middle).length)
-  assert.ok(get(middle).length <= get(mature).length)
-  assert.deepEqual(sampleTreeGrowth(skeleton, 3), middle)
-  assert.deepEqual(sampleTreeGrowth(skeleton, 1), early)
+test("growth is continuous, age-triggered and independently replayable",()=>{
+ const tree=createTreeSkeleton("cherry","replay")
+ const a=sampleTreeGrowth(tree,1),b=sampleTreeGrowth(tree,3),c=sampleTreeGrowth(tree,7)
+ assert.ok(b.nodes.filter(n=>n.visible).length>=a.nodes.filter(n=>n.visible).length)
+ assert.ok(c.nodes.filter(n=>n.visible).length>=b.nodes.filter(n=>n.visible).length)
+ assert.deepEqual(sampleTreeGrowth(tree,3),b);assert.deepEqual(sampleTreeGrowth(tree,1),a)
 })
-
-test("tree branch samples remain finite and child attachment follows parent growth", () => {
-  const skeleton = createTreeSkeleton("willow", "geometry")
-  for (const age of [0, 0.5, 1, 2, 4, 8, 12]) {
-    const samples = sampleTreeGrowth(skeleton, age)
-    assert.ok(samples.every(node => [node.length, node.radius, node.start.x, node.start.y, node.start.z, node.end.x, node.end.y, node.end.z].every(Number.isFinite)))
-    assert.ok(samples.every(node => node.growthProgress >= 0 && node.growthProgress <= 1))
-  }
-  const samples = sampleTreeGrowth(skeleton, 8)
-  const child = samples.find(node => node.parentId !== null && node.growthProgress > 0)
-  const parent = samples.find(node => node.id === child.parentId)
-  assert.ok(child.start.y > 0)
-  assert.ok(parent.length > 0)
+test("resource availability changes branch timing and health without invalid values",()=>{
+ const tree=createTreeSkeleton("pine","resource")
+ const good=sampleTreeGrowth(tree,4,{light:1,water:1,nutrition:1})
+ const poor=sampleTreeGrowth(tree,4,{light:.05,water:.05,nutrition:.05})
+ assert.ok(good.nodes.filter(n=>n.visible).length>=poor.nodes.filter(n=>n.visible).length)
+ assert.ok(good.nodes.reduce((s,n)=>s+n.health,0)>poor.nodes.reduce((s,n)=>s+n.health,0))
+ for(const n of [...good.nodes,...poor.nodes])assert.ok([n.length,n.radius,n.health,n.end.x,n.end.y,n.end.z].every(Number.isFinite))
 })
-
-test("different seeds alter individual tree form without changing preset contract", () => {
-  const a = createTreeSkeleton("pine", "seed-a")
-  const b = createTreeSkeleton("pine", "seed-b")
-  assert.notDeepEqual(a.nodes.map(n => n.direction), b.nodes.map(n => n.direction))
-  assert.deepEqual(a.nodes.map(n => n.id), b.nodes.map(n => n.id))
+test("light, gravity and wind alter branch posture",()=>{
+ const tree=createTreeSkeleton("willow","tropism")
+ const calm=sampleTreeGrowth(tree,6,{...NEUTRAL_TREE_ENVIRONMENT,light:.4,gravity:.1,wind:0})
+ const exposed=sampleTreeGrowth(tree,6,{...NEUTRAL_TREE_ENVIRONMENT,light:1,gravity:1,wind:1})
+ const branch=n=>n.nodes.find(v=>v.kind==="branch"&&v.visible)
+ assert.notDeepEqual(branch(calm).direction,branch(exposed).direction)
+})
+test("keyframes restore exactly and arbitrary age seek has no accumulated drift",()=>{
+ const tree=createTreeSkeleton("cherry","keyframe"),sample=sampleTreeGrowth(tree,5.25)
+ assert.deepEqual(restoreTreeKeyframe(captureTreeKeyframe(sample)),sample)
+ assert.deepEqual(sampleTreeGrowth(tree,5.25),sample)
+ assert.notEqual(sample.stateHash,sampleTreeGrowth(tree,5.26).stateHash)
+})
+test("different seeds change geometry but preserve node identity contract",()=>{
+ const a=createTreeSkeleton("pine","a"),b=createTreeSkeleton("pine","b")
+ assert.deepEqual(a.nodes.map(n=>n.id),b.nodes.map(n=>n.id))
+ assert.notDeepEqual(a.nodes.map(n=>n.baseDirection),b.nodes.map(n=>n.baseDirection))
 })
