@@ -56,18 +56,19 @@ All rig coordinates are plant-local and renderer-neutral.
 - +X: right.
 - +Y: up.
 - +Z: toward the viewer.
-- Coordinates are normalized to canvas units: 1.0 = 1024 px.
-- Ground origin in source-art registration: (0.5, 0.88) in normalized top-left image coordinates. The actual painted plant bounds may occupy less than the canvas.
-- Engine rig-space uses Y-up. Image-space export converts to Y-down only at the asset/render boundary.
+- Engine rig-space uses plant-local model units with Y-up; do not call these units normalized pixels.
+- The reference output canvas is 1024 × 1024 px, with ground origin at (512, 900) px and 420 px per plant-local unit.
+- Conversion: `canvasX = 512 + x × 420`; `canvasY = 900 − y × 420`. Image-space rotation is the negative of the Y-up rig rotation.
 - Angles are radians, positive counter-clockwise in rig-space.
-- Scale is dimensionless relative to the source artwork's 1024-unit canvas.
-- Every organ has a stable `organId`, an attachment point, an asset-local pivot, a local transform, a visibility value, a depth key and an optional deformation channel set.
+- Scale is dimensionless except where a channel explicitly reports a physical model-unit measurement.
+- The engine supplies semantic pivot roles and exact attachment anchors. Figmake measures the exact pixel pivot inside each cut asset; the engine cannot know that pixel until the artwork is cut.
+- Every organ has a stable `organId`, exact attachment anchor, optional botanical parent node, semantic pivot role, local transform, visibility, depth key and deformation channels.
 
 Do not mix pixel coordinates, normalized image coordinates and rig-space coordinates in the same field. Every export must declare its coordinate space and units.
 
 ## 4. Required rig pose schema
 
-The engine must expose a serializable structure equivalent to:
+The engine exports a serializable pose. Its current implementation is in `src/botanical/core/rig-pose.ts`; the shape below is the semantic contract (field names may evolve only with a schema-version change):
 
 ```ts
 type Vec2 = { x: number; y: number };
@@ -78,15 +79,18 @@ type OrganPose = {
   organType:
     | "root" | "stem-segment" | "cotyledon" | "leaf"
     | "flower-head" | "bract" | "ray-floret" | "disc";
-  attachment: Vec3;       // world-in-plant coordinates
-  pivot: Vec2;            // pivot in the cut asset's own pixel/normalized bounds
-  position: Vec3;         // final rig-space placement
+  attachmentId: string;   // exact anchor ID used by the renderer
+  parentNodeId?: string;  // botanical parent, e.g. stem.node.01
+  attachment: Vec3;       // plant-local model units, Y-up
+  position: Vec3;         // asset pivot placement in plant-local model units
+  pivotRole: string;      // semantic role; Figmake supplies exact asset-local pixel pivot
   rotation: number;       // radians
   scaleX: number;
   scaleY: number;
   opacity: number;        // 0..1
   depth: number;          // larger means closer to viewer
-  bounds: { x: number; y: number; width: number; height: number };
+  canvasPosition: Vec2;  // exact 1024×1024 output pixel coordinate
+  canvasRotation: number;
   channels: Record<string, number>;
 };
 
@@ -98,8 +102,9 @@ type PlantRigPose = {
   thermalTimeGdd: number;
   phenologyStage: string;
   posture: "flourishing" | "poised" | "resting";
-  coordinateSpace: "plant-local-normalized-y-up";
-  canvas: { width: 1024; height: 1024; origin: Vec2 };
+  coordinateSpace: "plant-local-y-up";
+  canvas: { width: 1024; height: 1024; origin: Vec2; pixelsPerUnit: 420 };
+  anchors: Array<{ anchorId: string; position: Vec3; canvasPosition: Vec2 }>;
   organs: OrganPose[];
   occlusionOrder: string[];
   stateHash: string;
@@ -249,22 +254,20 @@ Acceptance tolerances for the first calibration pass:
 - No visible connection gap at petiole / stem or flower / stem at 100% zoom.
 - No uncommanded position jump greater than 1 px between adjacent scrub samples at a sufficiently fine GDD step, excluding deliberate emergence / abscission transitions.
 
-## 11. Known gaps to implement in the engine
+## 11. Implemented in the current research branch
 
 The existing prototype has useful foundations: deterministic seed variation, internode descriptors, phyllotaxis, stable leaf IDs, stem anchors, flower descriptors and canonical state hashing.
 
-It is not yet a production-ready cut-out rig. The next engine work is:
+The first deterministic rig-pose exporter and Figmake handoff have been added. Remaining work before production acceptance:
 
-1. Replace the current simplified stem anchor mapping with a shared centerline / internode joint solution used by both stem segments and attached organs.
-2. Export exact start / end anchors for every internode and node, not only a simplified linear centerline.
-3. Add explicit leaf local orientation, pivot, local bounds and depth / occlusion metadata.
-4. Add explicit flower-head pivot and stem terminal attachment; do not assume the flower pivot is the same as its visible center.
-5. Add root / cotyledon pose anchors and stable depth metadata.
-6. Add a `PlantRigPose` export separate from the biological `PlantOrganModel`.
-7. Add a fixture exporter for all checkpoints × all three postures, plus arbitrary interpolated GDD samples.
-8. Add visual regression fixtures / overlay diagnostics for Figmake assets.
-9. Keep biology, posture response and renderer-only wind motion as separate layers of state.
-10. Mark current cut-out demo as failed spatial-registration validation until the asset manifest + rig pose contract passes.
+1. Calibrate the 420 px / model-unit canvas projection against the selected approved source artwork and baseline.
+2. Validate the current projected leaf-angle convention against the real two-dimensional illustration; 3D phyllotaxis is not automatically identical to a 2D painted pose.
+3. Add per-species art-profile bounds / pivot calibration after Figmake returns measured asset manifests.
+4. Add visual regression overlays using the actual transparent cut assets.
+5. Validate flower ray-floret layout against the selected illustration; current radial pose descriptors are a rig placeholder until source-art registration.
+6. Add renderer integration tests for transform-origin handling, crop offsets and paint-under patches.
+7. Keep biology, posture response and renderer-only wind motion as separate layers of state.
+8. Keep the cut-out demo marked as failed spatial-registration validation until the real asset manifest + composite QA passes.
 
 ## 12. Non-goals
 
