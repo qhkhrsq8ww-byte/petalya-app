@@ -11,6 +11,7 @@ export interface LeafOrgan {
   petioleLength: number
   widthRatio: number
   droop: number
+  turgor: number
   visibility: number
   unfold: number
   senescence: number
@@ -112,6 +113,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
       length,
       petioleLength: length * (0.19 + unfold * 0.07),
       widthRatio: (0.42 + 0.08 * growth.variation.leafShape) * (0.9 + unfold * 0.1) * (0.92 + growth.response.leafVigor * 0.08),
+      turgor: growth.response.leafTurgor,
       droop: clamp01((morphology.leaf.matureDroop + nodeRatio * 0.18 + (1 - growth.response.leafTurgor) * 0.28 + (0.5 - growth.response.rhythmScore) * 0.12 + growth.senescence * (0.22 + nodeRatio * 0.18)) / 0.8) * 0.8,
       visibility, unfold, senescence: clamp01(growth.senescence * (1.2 - nodeRatio * 0.45)),
     }
