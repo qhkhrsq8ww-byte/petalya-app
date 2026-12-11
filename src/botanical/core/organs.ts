@@ -1,5 +1,6 @@
 import { hashSeed, mulberry32, type GrowthState } from "./growth.ts"
-import { SUNFLOWER_MORPHOLOGY as morphology } from "../species/sunflower.ts"
+import { SUNFLOWER_SPECIES } from "../species/sunflower.ts"
+import type { SpeciesDefinition } from "../species/definition.ts"
 
 export interface StemOrgan { height: number; lean: number; emergence: number; internodes: number[]; nodeHeights: number[]; nodeVisibility: number[] }
 export interface LeafOrgan {
@@ -79,7 +80,8 @@ function instanceRandom(growth: GrowthState, channel: string, index: number): nu
 }
 
 /** Deterministic, renderer-neutral Helianthus annuus organ descriptors. */
-export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
+export function describePlantOrgans(growth: GrowthState, species: SpeciesDefinition<typeof SUNFLOWER_SPECIES.morphology> = SUNFLOWER_SPECIES): PlantOrganModel {
+  const morphology = species.morphology
   const targetStemHeight = (morphology.stem.baseHeight + growth.stemHeight * morphology.stem.growthHeight)
     * (0.2 + 0.8 * growth.emergence) * growth.variation.internodeScale
   // Each internode has its own elongation window. Lower internodes start first;
