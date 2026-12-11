@@ -164,7 +164,7 @@ export function evaluatePlantRigPose(
     }))
   })
 
-  // Root descriptors share the ground origin and keep stable IDs.
+  // Taproot laterals branch from explicit points along the taproot, not all from the crown.
   if (state.organs.roots) {
     const rootOrigin = { x: 0, y: 0, z: -0.02 }
     const tap = state.organs.roots.taproot
@@ -182,36 +182,50 @@ export function evaluatePlantRigPose(
       occlusionGroup: "roots",
       channels: { visibility: tap.visibility, length: tap.length },
     }))
-    state.organs.roots.laterals.forEach((root) => {
+    state.organs.roots.laterals.forEach((root, index) => {
+      const branchProgress = 0.18 + 0.72 * ((index + 1) / (state.organs.roots?.laterals.length ?? 1))
+      const attachment = { x: 0, y: -tap.length * branchProgress, z: -0.018 + index * 0.0001 }
+      const organId = `root.lateral.${String(root.id - 1).padStart(2, "0")}`
+      const anchorId = `${organId}.attachment`
+      anchors.push(anchorRecord(anchorId, attachment))
       organs.push(makePose({
-        organId: `root.lateral.${String(root.id - 1).padStart(2, "0")}`,
+        organId,
         organType: "root",
-        attachmentId: "plant.base",
-        attachment: rootOrigin,
-        position: rootOrigin,
+        attachmentId: anchorId,
+        parentNodeId: "root.tap",
+        attachment,
+        position: attachment,
         rotation: Math.atan2(-Math.abs(Math.sin(root.angle)), Math.cos(root.angle)),
         scale: { x: root.radius, y: root.length },
         opacity: root.visibility,
-        depth: 1.1,
+        depth: 1.1 + index * 0.001,
         pivotRole: "root-crown",
         occlusionGroup: "roots",
-        channels: { visibility: root.visibility, length: root.length },
+        channels: { visibility: root.visibility, length: root.length, branchProgress },
       }))
     })
   }
 
-  // Cotyledons attach to the basal stem zone; their own phyllotaxis phase is stable per seed.
+  // The two cotyledons share a biological collar but have distinct cutout attachment anchors.
   const cotyledonAnchor = anchorAtRatio(0.13)
   anchors.push(anchorRecord("stem.cotyledon-collar", cotyledonAnchor))
   state.organs.cotyledons.forEach((cotyledon) => {
     const lateral = Math.sin(cotyledon.angle)
     const depthAxis = Math.cos(cotyledon.angle)
     const rotation = lateral >= 0 ? 0.48 : Math.PI - 0.48
-    const attachment = { ...cotyledonAnchor, z: depthAxis * 0.018 }
+    const attachment = {
+      x: cotyledonAnchor.x + (lateral >= 0 ? 1 : -1) * 0.012,
+      y: cotyledonAnchor.y,
+      z: depthAxis * 0.018,
+    }
+    const organId = `cotyledon.${String(cotyledon.id).padStart(2, "0")}`
+    const anchorId = `${organId}.attachment`
+    anchors.push(anchorRecord(anchorId, attachment))
     organs.push(makePose({
-      organId: `cotyledon.${String(cotyledon.id).padStart(2, "0")}`,
+      organId,
       organType: "cotyledon",
-      attachmentId: "stem.cotyledon-collar",
+      attachmentId: anchorId,
+      parentNodeId: "stem.cotyledon-collar",
       attachment,
       position: attachment,
       rotation,
