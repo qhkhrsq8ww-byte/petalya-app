@@ -12,9 +12,9 @@ test("organ model is deterministic for a fixed seed and fractional age", () => {
 })
 
 test("sunflower leaf primordia unfold continuously rather than popping in as a full leaf", () => {
-  const before = describePlantOrgans(evaluateGrowth({ seed: "leaf-test", ageDays: 12.1 }))
-  const during = describePlantOrgans(evaluateGrowth({ seed: "leaf-test", ageDays: 14.1 }))
-  const after = describePlantOrgans(evaluateGrowth({ seed: "leaf-test", ageDays: 17.1 }))
+  const before = describePlantOrgans(evaluateGrowth({ seed: "leaf-test", ageDays: 21.1 }))
+  const during = describePlantOrgans(evaluateGrowth({ seed: "leaf-test", ageDays: 24.1 }))
+  const after = describePlantOrgans(evaluateGrowth({ seed: "leaf-test", ageDays: 29.1 }))
   const first = (model) => model.leaves.find((leaf) => leaf.id === 0)
   assert.ok(first(before))
   assert.ok(first(during).visibility > first(before).visibility)
@@ -32,9 +32,9 @@ test("sunflower phyllotaxis follows golden-angle divergence with stable seed pha
 })
 
 test("stem internodes elongate in sequence and node positions are cumulative", () => {
-  const early = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 12 }))
-  const middle = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 28 }))
-  const mature = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 50 }))
+  const early = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 24 }))
+  const middle = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 42 }))
+  const mature = describePlantOrgans(evaluateGrowth({ seed: "stem-test", ageDays: 80 }))
   assert.equal(mature.stem.internodes.length, SUNFLOWER_MORPHOLOGY.stem.internodeCount)
   assert.ok(early.stem.internodes[0] > 0)
   assert.ok(early.stem.internodes[8] < middle.stem.internodes[8])
@@ -47,7 +47,7 @@ test("stem internodes elongate in sequence and node positions are cumulative", (
 })
 
 test("capitulum descriptor carries species-specific ray and disc floret counts", () => {
-  const seedling = describePlantOrgans(evaluateGrowth({ seed: "flower-test", ageDays: 15 }))
+  const seedling = describePlantOrgans(evaluateGrowth({ seed: "flower-test", ageDays: 30 }))
   const bloom = describePlantOrgans(evaluateGrowth({ seed: "flower-test", ageDays: 65 }))
   assert.equal(seedling.flower, null)
   assert.ok(bloom.flower)
@@ -66,7 +66,7 @@ test("phenotype variation is stable per seed and differs between seeds", () => {
 })
 
 test("all organ parameters remain finite and bounded over representative ages", () => {
-  for (const age of [0, 4.5, 12, 28.75, 45, 65, 79.5, 80]) {
+  for (const age of [0, 4.5, 12, 28.75, 45, 65, 104, 119]) {
     const model = describePlantOrgans(evaluateGrowth({ seed: "finite-test", ageDays: age }))
     for (const leaf of model.leaves) {
       for (const value of [leaf.angle, leaf.heightRatio, leaf.length, leaf.widthRatio, leaf.droop, leaf.visibility]) {
@@ -85,15 +85,15 @@ test("environment cues are deterministic, bounded, and neutral by default", asyn
   assert.deepEqual(mapHumanRhythmsToEnvironment({ movement: 8, sleep: -2, heartRateTrend: Number.NaN }), { light: 1, water: 0, temperature: 0.5 })
 })
 
-test("environment rhythm trends affect pace, posture, leaf phenotype, flower color and flowering duration", () => {
+test("environment rhythm trends affect appearance without changing the natural phenology clock", () => {
   const env = mapHumanRhythmsToEnvironment({ movement: 0.2, sleep: 0.9, heartRateTrend: 0.5 })
   const lowLight = evaluateGrowth({ seed: "same-genotype", ageDays: 60, environment: env })
   const repeat = evaluateGrowth({ seed: "same-genotype", ageDays: 60, environment: env })
   const neutral = evaluateGrowth({ seed: "same-genotype", ageDays: 60 })
   assert.deepEqual(lowLight, repeat)
   assert.notEqual(lowLight.stateHash, neutral.stateHash)
-  assert.notEqual(lowLight.response.pace, neutral.response.pace)
-  assert.notEqual(lowLight.biologicalAgeDays, neutral.biologicalAgeDays)
+  assert.equal(lowLight.response.pace, neutral.response.pace)
+  assert.equal(lowLight.biologicalAgeDays, neutral.biologicalAgeDays)
   assert.equal(lowLight.posture, "poised")
   const a = describePlantOrgans(lowLight)
   const b = describePlantOrgans(neutral)
@@ -103,11 +103,11 @@ test("environment rhythm trends affect pace, posture, leaf phenotype, flower col
   assert.notEqual(a.flower?.scale, b.flower?.scale)
   assert.notEqual(a.flower?.colorHue, b.flower?.colorHue)
   assert.notEqual(a.flower?.colorSaturation, b.flower?.colorSaturation)
-  assert.notEqual(lowLight.response.floweringDurationDays, neutral.response.floweringDurationDays)
+  assert.equal(lowLight.response.floweringDurationDays, neutral.response.floweringDurationDays)
 })
 
 
-test("each rhythm dimension contributes to pace and bounded plant phenotype", () => {
+test("each rhythm dimension contributes to bounded appearance, not phenology timing", () => {
   const neutral = evaluateGrowth({ seed: "rhythm-axis", ageDays: 65 })
   const base = describePlantOrgans(neutral)
   for (const input of [
@@ -118,10 +118,10 @@ test("each rhythm dimension contributes to pace and bounded plant phenotype", ()
     const environment = mapHumanRhythmsToEnvironment(input)
     const state = evaluateGrowth({ seed: "rhythm-axis", ageDays: 65, environment })
     const organs = describePlantOrgans(state)
-    assert.notEqual(state.response.pace, neutral.response.pace)
+    assert.equal(state.response.pace, neutral.response.pace)
     assert.notEqual(organs.leaves[0].length, base.leaves[0].length)
     assert.notEqual(organs.flower?.colorHue, base.flower?.colorHue)
-    assert.notEqual(state.response.floweringDurationDays, neutral.response.floweringDurationDays)
+    assert.equal(state.response.floweringDurationDays, neutral.response.floweringDurationDays)
   }
 })
 
@@ -135,7 +135,7 @@ test("rhythm responses are continuous around the neutral point", () => {
   const paceStep = Math.abs(samples[2].response.pace - samples[0].response.pace)
   const leanStep = Math.abs(samples[2].response.postureLean - samples[0].response.postureLean)
   const hueStep = Math.abs(samples[2].response.flowerHueShift - samples[0].response.flowerHueShift)
-  assert.ok(paceStep < 0.001)
+  assert.equal(paceStep, 0)
   assert.ok(leanStep < 0.01)
   assert.ok(hueStep < 0.02)
 })
@@ -143,17 +143,17 @@ test("rhythm responses are continuous around the neutral point", () => {
 test("extreme rhythm profiles keep all organ and phenotype values finite and bounded", () => {
   for (const level of [0, 1]) {
     const environment = mapHumanRhythmsToEnvironment({ movement: level, sleep: level, heartRateTrend: level })
-    for (const age of [0, 8, 20, 35, 55, 65, 75, 80]) {
+    for (const age of [0, 8, 20, 35, 55, 65, 84, 119]) {
       const state = evaluateGrowth({ seed: "extreme-rhythm", ageDays: age, environment })
       const organs = describePlantOrgans(state)
-      assert.ok(state.response.pace >= 0.92 && state.response.pace <= 1.08)
-      assert.ok(state.response.postureLean >= -1.5 && state.response.postureLean <= 1.5)
+      assert.ok(state.response.pace === 1)
+      assert.ok(state.response.postureLean >= -1 && state.response.postureLean <= 1)
       assert.ok(state.flowerOpen >= 0 && state.flowerOpen <= 1)
-      assert.ok(state.response.leafVigor >= 0.82 && state.response.leafVigor <= 1.18)
-      assert.ok(state.response.leafTurgor >= 0.82 && state.response.leafTurgor <= 1.18)
-      assert.ok(state.response.bloomPotential >= 0.82 && state.response.bloomPotential <= 1.18)
+      assert.ok(state.response.leafVigor >= 0.9 && state.response.leafVigor <= 1.1)
+      assert.ok(state.response.leafTurgor >= 0.9 && state.response.leafTurgor <= 1.1)
+      assert.ok(state.response.bloomPotential >= 0.94 && state.response.bloomPotential <= 1.06)
       assert.ok(state.response.flowerSaturation >= 0 && state.response.flowerSaturation <= 1)
-      assert.ok(state.response.floweringDurationDays >= 17.5 && state.response.floweringDurationDays <= 22.5)
+      assert.ok(state.response.floweringDurationDays === 13)
       for (const leaf of organs.leaves) {
         for (const value of [leaf.length, leaf.widthRatio, leaf.droop, leaf.visibility]) assert.ok(Number.isFinite(value))
         assert.ok(leaf.droop >= 0 && leaf.droop <= 0.8)
@@ -171,7 +171,7 @@ test("lifecycle stage order never reverses under extreme rhythm profiles", () =>
   for (const level of [0, 1]) {
     const environment = mapHumanRhythmsToEnvironment({ movement: level, sleep: level, heartRateTrend: level })
     let last = 0
-    for (let age = 0; age <= 80; age += 0.25) {
+    for (let age = 0; age <= 119; age += 0.25) {
       const stage = evaluateGrowth({ seed: "stage-order", ageDays: age, environment }).stage
       const index = order.indexOf(stage)
       assert.ok(index >= last, `stage reversed at day ${age} for rhythm ${level}`)
