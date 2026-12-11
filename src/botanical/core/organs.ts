@@ -80,7 +80,7 @@ function instanceRandom(growth: GrowthState, channel: string, index: number): nu
 }
 
 /** Deterministic, renderer-neutral Helianthus annuus organ descriptors. */
-export function describePlantOrgans(growth: GrowthState, species: SpeciesDefinition<typeof SUNFLOWER_SPECIES.morphology> = SUNFLOWER_SPECIES): PlantOrganModel {
+function describeSunflowerCompatibilityModel(growth: GrowthState, species: SpeciesDefinition = SUNFLOWER_SPECIES): PlantOrganModel {
   const morphology = species.morphology
   const targetStemHeight = (morphology.stem.baseHeight + growth.stemHeight * morphology.stem.growthHeight)
     * (0.2 + 0.8 * growth.emergence) * growth.variation.internodeScale
@@ -211,4 +211,75 @@ export function describePlantOrgans(growth: GrowthState, species: SpeciesDefinit
     headDroop: clamp01(growth.senescence * 0.72 + Math.max(0, -growth.response.rhythmScore + 0.35) * 0.06),
   }
   return { stem, roots, cotyledons, leaves, flower }
+}
+
+
+/**
+ * Organ archetype composition layer.
+ *
+ * The first migration keeps the proven sunflower organ math behind a shared
+ * compatibility adapter. Species now select organ builders by stable IDs;
+ * each builder owns one organ family in the returned model. The adapter is
+ * intentionally isolated so each family can be extracted without changing
+ * the public API or destabilizing existing render output.
+ */
+export interface OrganArchetypeContext {
+  growth: GrowthState
+  species: SpeciesDefinition
+  /** Lazily computes the legacy sunflower-compatible descriptor once. */
+  compatibilityModel: () => PlantOrganModel
+}
+
+export type OrganArchetypeBuilder = (context: OrganArchetypeContext) => Partial<PlantOrganModel>
+
+export class OrganArchetypeRegistry {
+  private readonly builders = new Map<string, OrganArchetypeBuilder>()
+
+  register(id: string, builder: OrganArchetypeBuilder): this {
+    if (!id.trim()) throw new Error("Organ archetype ID must not be empty")
+    if (this.builders.has(id)) throw new Error(`Organ archetype already registered: ${id}`)
+    this.builders.set(id, builder)
+    return this
+  }
+
+  has(id: string): boolean {
+    return this.builders.has(id)
+  }
+
+  build(species: SpeciesDefinition, context: OrganArchetypeContext): PlantOrganModel {
+    const result: PlantOrganModel = { stem: null, roots: null, cotyledons: [], leaves: [], flower: null }
+    for (const id of species.organArchetypes) {
+      const builder = this.builders.get(id)
+      if (!builder) throw new Error(`Unknown organ archetype "${id}" for species "${species.id}"`)
+      Object.assign(result, builder(context))
+    }
+    return result
+  }
+}
+
+/** Registry entries are deliberately small organ-family adapters in phase 1. */
+export const ORGAN_ARCHETYPE_REGISTRY = new OrganArchetypeRegistry()
+  .register("herbaceous-stem", (context) => ({ stem: context.compatibilityModel().stem }))
+  .register("alternate-leaves", (context) => {
+    const model = context.compatibilityModel()
+    return { leaves: model.leaves, cotyledons: model.cotyledons }
+  })
+  .register("taproot-system", (context) => ({ roots: context.compatibilityModel().roots }))
+  .register("capitulum", (context) => ({ flower: context.compatibilityModel().flower }))
+
+/**
+ * Describe organs by the archetypes declared by the species definition.
+ * Compatibility geometry is computed at most once per evaluation.
+ */
+export function describePlantOrgans(growth: GrowthState, species: SpeciesDefinition = SUNFLOWER_SPECIES): PlantOrganModel {
+  let cached: PlantOrganModel | undefined
+  const context: OrganArchetypeContext = {
+    growth,
+    species,
+    compatibilityModel: () => {
+      if (!cached) cached = describeSunflowerCompatibilityModel(growth, species)
+      return cached
+    },
+  }
+  return ORGAN_ARCHETYPE_REGISTRY.build(species, context)
 }
