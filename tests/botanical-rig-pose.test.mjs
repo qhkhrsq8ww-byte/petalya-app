@@ -14,6 +14,8 @@ test("rig pose exports stable IDs, shared stem attachments and canvas coordinate
   assert.equal(pose.organs.filter((organ) => organ.organType === "stem-segment").length, 12)
   assert.equal(pose.organs.filter((organ) => organ.organType === "leaf").length, 12)
   assert.equal(pose.organs.filter((organ) => organ.organType === "disc-floret").length, 420)
+  const taproot = pose.organs.find((organ) => organ.organId === "root.tap")
+  assert.ok(Math.abs(taproot.rotation + Math.PI / 2) < 1e-12, "taproot must grow downward from the crown")
   assert.ok(pose.organs.every((organ) => Number.isFinite(organ.canvasPosition.x) && Number.isFinite(organ.canvasPosition.y)))
   assert.ok(pose.anchors.every((anchor) => Number.isFinite(anchor.canvasPosition.x) && Number.isFinite(anchor.canvasPosition.y)))
   const firstStem = pose.organs.find((organ) => organ.organId === "stem.segment.00")
