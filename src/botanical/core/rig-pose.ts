@@ -35,6 +35,7 @@ export interface PlantRigPose {
   speciesId: "helianthus-annuus"
   seed: string
   ageDays: number
+  biologicalAgeDays: number
   thermalTimeGdd: number
   phenologyStage: string
   posture: PlantPosture
@@ -354,6 +355,7 @@ export function evaluatePlantRigPose(
     speciesId: "helianthus-annuus" as const,
     seed: state.seed,
     ageDays: state.growth.ageDays,
+    biologicalAgeDays: state.growth.biologicalAgeDays,
     thermalTimeGdd: state.growth.thermalTimeGdd,
     phenologyStage: state.growth.stage,
     posture,
