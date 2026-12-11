@@ -98,3 +98,17 @@ Next work:
 5. Obtain real watercolor source-art pivots and overlap masks from Figmake before validating cutout alignment or animation.
 
 The watercolor 2D master-art direction remains unchanged. Do not replace it with 3D assets or use this proxy as final artwork.
+
+
+## Browser-render and existing-art audit
+
+The successful Growth Lab CI browser-render artifact for input commit `94566df31f229dd53756a06680f973c015576ada` was also inspected. It contains production Chromium captures for representative GDD values, the existing eight-stage sunflower art references, and the three posture reference cards.
+
+Observations:
+- The existing watercolor reference set communicates a coherent eight-stage progression from emergence through maturity. This is the correct art direction and remains the visual benchmark.
+- The existing three-card posture reference (flourishing / poised / resting) is visibly differentiated at whole-plant level: leaf spread and droop, stem presentation, and overall vitality shift while the sunflower remains the same developmental subject.
+- Those cards are a useful visual target, but the screenshot alone does not prove that the current rig renderer is reconstructing those states from shared cutouts and measured pivots. Treat them as reference artwork, not as proof of the rig's final animation.
+- The Growth Lab rig-pose page confirms the coordinate contract is exposed in-app (1024×1024, plant-local Y-up to canvas Y-down, 420 px/unit), and exposes per-organ IDs, anchors, and channels for inspection.
+- The app screenshot is not a substitute for the six-checkpoint proxy review; both are required because one validates the existing artwork target and the other diagnoses engine coordinate behavior.
+
+The remaining blocker is the bridge between them: reconstruct the existing watercolor art from shared organ cutouts using the exported transforms and measured pivots, then compare it directly against the untouched master artwork at the same six checkpoints and all three postures.
