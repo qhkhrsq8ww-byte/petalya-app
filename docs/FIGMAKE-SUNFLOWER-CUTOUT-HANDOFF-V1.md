@@ -34,7 +34,7 @@ Do not rescale or recenter individual layers. Keep the original 1024×1024 regis
 | `flower.disc.000..419` | `flower.disc.000.png` … `flower.disc.419.png` or a documented disc cluster |
 | `root.tap`, `root.lateral.00..07` | matching root asset IDs |
 
-The engine pose JSON is authoritative for `attachmentId`, optional `parentNodeId`, attachment, position, rotation, scale, opacity, depth, channels and occlusion group. Leaf `attachmentId` points to its exact petiole-base anchor (for example `leaf.00.attachment`); `parentNodeId` records its botanical stem node (for example `stem.node.01`). The asset manifest is authoritative for pixel-level `assetPivot`, source bounds, crop offset, file path and paint-under links. Anchors include both plant-local and canvas-pixel coordinates.
+The engine pose JSON is authoritative for `attachmentId`, optional `parentNodeId`, optional `endAnchorId` / `endPosition` for internodes, attachment, position, rotation, scale, opacity, depth, channels and occlusion group. Every stem segment exports both its start pivot and exact end joint; consecutive segments must meet at the same node coordinate. Leaf `attachmentId` points to its exact petiole-base anchor (for example `leaf.00.attachment`); `parentNodeId` records its botanical stem node (for example `stem.node.01`). The asset manifest is authoritative for pixel-level `assetPivot`, source bounds, crop offset, file path and paint-under links. Anchors include both plant-local and canvas-pixel coordinates.
 
 ## Asset manifest schema
 
@@ -94,4 +94,4 @@ Run:
 node --experimental-strip-types scripts/botanical/export-sunflower-rig-fixtures.mjs petalya-figmake-reference-v1 artifacts/sunflower-rig-fixtures-v1.json
 ```
 
-This produces all reference checkpoints × all three postures as a machine-readable JSON handoff.
+This produces every reference checkpoint and every between-checkpoint midpoint × all three postures as a machine-readable JSON handoff. The CI workflow also publishes this file as the `sunflower-rig-fixtures-v1` artifact.
