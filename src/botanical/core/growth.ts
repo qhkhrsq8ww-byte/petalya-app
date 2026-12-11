@@ -23,7 +23,7 @@ export interface GrowthState {
   environment: PlantEnvironment
   posture: PlantPosture
   response: { pace: number; rhythmScore: number; leafVigor: number; leafTurgor: number; bloomPotential: number; flowerHueShift: number; flowerSaturation: number; floweringDurationDays: number; postureLean: number }
-  variation: { stemLean: number; leafSpread: number; bloomScale: number; phyllotaxisPhase: number; internodeScale: number; leafShape: number; rayFloretScale: number; flowerHue: number }
+  variation: { devRate: number; stemLean: number; leafSpread: number; bloomScale: number; phyllotaxisPhase: number; internodeScale: number; leafShape: number; rayFloretScale: number; flowerHue: number }
   stateHash: string
 }
 
@@ -90,7 +90,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
   const floweringDurationDays = 20 + (light - 0.5) * 1 + (water - 0.5) * 2.5 + (temperature - 0.5) * 1.5
   const postureLean = (0.5 - rhythmScore) * 3
   const fadingStart = 77 + (floweringDurationDays - 20)
-  const biologicalAge = Math.min(LAB_LIFECYCLE_DAYS, ageDays * pace)
+  const devRate = range(input.seed, "dev-rate", 0.92, 1.08)\n  const biologicalAge = Math.min(LAB_LIFECYCLE_DAYS, ageDays * pace * devRate)
   const emergence = smoothstep((biologicalAge - 1) / 4)
   const vegetative = smoothstep((biologicalAge - 3) / 38)
   const bud = smoothstep((biologicalAge - 29) / 27)
@@ -107,7 +107,7 @@ export function evaluateGrowth(input: GrowthInput): GrowthState {
     rayFloretScale: range(input.seed, "ray-floret-scale", 0.94, 1.06),
     flowerHue: range(input.seed, "flower-hue", -4.5, 4.5),
   }
-  const values = [ageDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
+  const values = [ageDays, biologicalAge, emergence, vegetative, bud, bloom, fading, light, water, temperature, pace, rhythmScore, leafVigor, leafTurgor, bloomPotential, flowerHueShift, flowerSaturation, floweringDurationDays, postureLean, variation.devRate, variation.stemLean, variation.leafSpread, variation.bloomScale, variation.phyllotaxisPhase, variation.internodeScale, variation.leafShape, variation.rayFloretScale, variation.flowerHue]
   const stateHash = values.map((value) => Number(value.toFixed(5))).join(":")
   return {
     ageDays,
