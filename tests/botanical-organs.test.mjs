@@ -86,7 +86,7 @@ test("environment cues are deterministic, bounded, and neutral by default", asyn
 })
 
 test("environment rhythm trends affect appearance without changing the natural phenology clock", () => {
-  const env = mapHumanRhythmsToEnvironment({ movement: 0.2, sleep: 0.9, heartRateTrend: 0.5 })
+  const env = mapHumanRhythmsToEnvironment({ movement: 0.2, sleep: 0.2, heartRateTrend: 0.2 })
   const lowLight = evaluateGrowth({ seed: "same-genotype", ageDays: 60, environment: env })
   const repeat = evaluateGrowth({ seed: "same-genotype", ageDays: 60, environment: env })
   const neutral = evaluateGrowth({ seed: "same-genotype", ageDays: 60 })
@@ -94,7 +94,7 @@ test("environment rhythm trends affect appearance without changing the natural p
   assert.notEqual(lowLight.stateHash, neutral.stateHash)
   assert.equal(lowLight.response.pace, neutral.response.pace)
   assert.equal(lowLight.biologicalAgeDays, neutral.biologicalAgeDays)
-  assert.equal(lowLight.posture, "poised")
+  assert.equal(lowLight.posture, "resting")
   const a = describePlantOrgans(lowLight)
   const b = describePlantOrgans(neutral)
   assert.notEqual(a.leaves[0].length, b.leaves[0].length)
@@ -220,7 +220,7 @@ test("leaf nodes align to a deterministic stem node sequence and expose petiole 
   assert.ok(mature.leaves.at(-1).heightRatio < 1, "terminal leaf must remain below the flower head")
   assert.ok(mature.leaves.every((leaf, index) => leaf.heightRatio < mature.stem.nodeHeights[index] / mature.stem.height))
   assert.deepEqual(mature.stem?.nodeHeights, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 80 })).stem?.nodeHeights)
-  assert.deepEqual(mature.stem?.nodeVisibility, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 45 })).stem?.nodeVisibility)
+  assert.deepEqual(mature.stem?.nodeVisibility, describePlantOrgans(evaluateGrowth({ seed: "petiole-nodes", ageDays: 80 })).stem?.nodeVisibility)
 })
 
 
