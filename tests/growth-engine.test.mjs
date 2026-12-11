@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { evaluateGrowth, hashSeed, mulberry32 } from "../src/botanical/core/growth.ts"
+import { evaluateGrowth, hashSeed, mulberry32, calendarDayToGdd, gddToReferenceDay } from "../src/botanical/core/growth.ts"
 
 test("same seed and day always reconstruct the same state", () => {
   assert.deepEqual(evaluateGrowth({ seed: "sunflower-01", ageDays: 42 }), evaluateGrowth({ seed: "sunflower-01", ageDays: 42 }))
@@ -90,4 +90,31 @@ test("seed emergence starts from zero and reaches a visible sprout deterministic
     assert.ok(states[day].emergence >= states[day - 1].emergence)
     assert.ok(states[day].stemHeight >= states[day - 1].stemHeight)
   }
+})
+
+
+test("published GDD thresholds map to the North Dakota reference days", () => {
+  for (const [day, gdd] of [[10, 206], [20, 347], [28, 487], [46, 1048], [71, 1469], [84, 1889], [119, 2310]]) {
+    assert.ok(Math.abs(calendarDayToGdd(day) - gdd) < 1e-9)
+    assert.ok(Math.abs(gddToReferenceDay(gdd) - day) < 1e-9)
+  }
+})
+
+test("actual GDD drives phenology independently of elapsed calendar age", () => {
+  const byCalendar = evaluateGrowth({ seed: "gdd-vs-calendar", ageDays: 46 })
+  const byGdd = evaluateGrowth({ seed: "gdd-vs-calendar", ageDays: 0, thermalTimeGdd: 1048 })
+  assert.equal(byGdd.timeBasis, "gdd")
+  assert.equal(byCalendar.timeBasis, "regional-calendar-fallback")
+  assert.equal(byGdd.stage, "budding")
+  assert.equal(byGdd.biologicalAgeDays, byCalendar.biologicalAgeDays)
+  assert.equal(byGdd.budScale, byCalendar.budScale)
+  assert.equal(byGdd.flowerOpen, byCalendar.flowerOpen)
+})
+
+test("GDD values clamp at physiological maturity and never run a virtual clock", () => {
+  const mature = evaluateGrowth({ seed: "gdd-mature", ageDays: 1, thermalTimeGdd: 99999 })
+  assert.equal(mature.thermalTimeGdd, 2310)
+  assert.equal(mature.biologicalAgeDays, 119)
+  assert.equal(mature.stage, "fading")
+  assert.equal(mature.senescence, 1)
 })
