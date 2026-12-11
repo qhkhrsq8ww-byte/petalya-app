@@ -44,7 +44,7 @@ jobs:
         run: pnpm validate:sunflower-rig artifacts/sunflower-rig/rig-poses-v1.json
 
       - name: Validate provisional watercolor source-art registration
-        run: pnpm validate:sunflower-art-registration -- artifacts/sunflower-rig/rig-poses-v1.json assets-src/botanical/sunflower/SUN-004-watercolor-stage-06-registration-v1/registration.json
+        run: pnpm validate:sunflower-art-registration artifacts/sunflower-rig/rig-poses-v1.json assets-src/botanical/sunflower/SUN-004-watercolor-stage-06-registration-v1/registration.json
 
       - name: Upload rig bundle
         uses: actions/upload-artifact@v4
