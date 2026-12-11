@@ -194,7 +194,8 @@ Figmake must deliver:
 - A consistent asset-local pivot matching the engine pose contract.
 - Paint-under / overlap patches wherever a foreground organ hides the cut edge of a rear organ.
 - A source-canvas preview with all cut layers togglable.
-- A manifest containing `assetId`, `organId`, `sourceArtworkId`, `fileName`, `canvasSize`, `sourceBounds`, `pivot`, `attachmentNodeId`, `depth`, `occlusionGroup`, `posture`, `stageCheckpoint` and `reviewStatus`.
+- A manifest conforming to `ArtAssetManifest` in `src/botanical/core/art-manifest.ts`, with `assetId`, `organIds[]`, `sourceArtworkId`, `fileName`, `canvas`, `sourceBounds`, `cropOrigin`, asset-local pixel `pivot`, `attachmentId`, optional `parentNodeId`, `depth`, `occlusionGroup`, `posture`, `stageCheckpoint` and `reviewStatus`.
+- A manifest validation result from `validateArtAssetManifest(manifest, pose)`; unresolved issues block acceptance.
 
 Suggested file naming:
 
@@ -228,7 +229,7 @@ At minimum:
 - Paint-under patches must cover exposed cut edges during rotation / unfolding.
 - Depth ordering must be deterministic and must not be inferred from array order.
 
-The manifest and rig pose must both be able to identify the occlusion group / depth order.
+The manifest and rig pose must both be able to identify the occlusion group / depth order. A multi-organ cluster may use one shared transform only when all mapped organs share the same attachment and occlusion group; small depth variation is allowed within the validator's explicit cluster tolerance.
 
 ## 10. QA and acceptance gates
 
