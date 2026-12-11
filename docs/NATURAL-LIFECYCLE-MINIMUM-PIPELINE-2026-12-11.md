@@ -10,7 +10,7 @@
 - Keep one natural-reference lifecycle and one deterministic plant clock.
 - The first reference profile uses the North Dakota State University sunflower guide's regional planting-to-stage calendar example: VE 10d, V4 20d, V8 28d, R1 46d, R2 61d, R3 67d, R4 71d, R5.1 73d, R5.5 77d, R6 84d, R7 86d, R8 104d, R9 119d.
 - The 119-day figure is a regional reference, not a universal species constant. Cultivar, sowing conditions, temperature and season shift actual timing. The stage system (VE, V, R1-R9) is the biological reference; calendar days are only the first usable calibration profile.
-- The current implementation uses calendar days after planting for a minimum end-to-end test. A later data-backed iteration should use cultivar/location growing-degree-day thresholds, not arbitrary health-derived acceleration.
+- The engine now accepts accumulated GDD and maps published NDSU stage thresholds to phenology. The Growth Lab calendar slider is an explicit regional-calendar fallback; production fidelity requires feeding accumulated GDD derived from the plant's actual local daily temperature history. Do not use human rhythm proxies as ambient temperature.
 
 ## Human rhythm boundary
 
@@ -18,7 +18,7 @@ Movement, sleep and heart-rate trend are symbolic presentation cues only. They m
 
 ## Minimum pipeline
 
-1. One deterministic natural clock: seed + elapsed age + regional profile.
+1. One deterministic natural clock: seed + accumulated GDD (preferred), with elapsed calendar age as a clearly labelled regional fallback.
 2. One canonical state: phenology + stable organ descriptors + renderer-neutral anchors/channels.
 3. One organ model: stem internodes, roots, cotyledons, leaves, flower head, ray florets and disc florets.
 4. One renderer contract: renderers consume canonical state and cannot calculate biology.
