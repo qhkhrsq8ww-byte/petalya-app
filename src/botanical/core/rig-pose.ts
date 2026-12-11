@@ -263,6 +263,7 @@ export function evaluatePlantRigPose(
     const headScale = flower.scale * (0.15 + 0.85 * flower.budScale) * (1 + flower.openness * 0.18)
     const headDroop = clamp(flower.headDroop + Math.max(0, -postureDelta) * 0.045 - Math.max(0, postureDelta) * 0.025)
     const headPosition = { ...flowerAnchor, x: flowerAnchor.x + headDroop * 0.025, y: flowerAnchor.y + headScale * 0.12 }
+    anchors.push(anchorRecord("flower.head.center", headPosition))
     organs.push(makePose({
       organId: "flower.head",
       organType: "flower-head",
@@ -312,7 +313,7 @@ export function evaluatePlantRigPose(
       organs.push(makePose({
         organId: `flower.ray.${String(index).padStart(2, "0")}`,
         organType: "ray-floret",
-        attachmentId: "flower.head",
+        attachmentId: "flower.head.center",
         attachment: headPosition,
         position,
         rotation: angle + Math.PI / 2 - headDroop * 0.2,
