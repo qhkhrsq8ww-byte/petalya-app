@@ -96,3 +96,39 @@ test("all exported coordinates, transforms and opacities are finite and bounded"
     }
   }
 })
+
+test("requested posture is absolute and not relative to the environment-derived source posture", () => {
+  const neutral = evaluateCanonicalPlant({
+    seed: SEED,
+    ageDays: 0,
+    thermalTimeGdd: 1048,
+    environment: { light: 0.5, water: 0.5, temperature: 0.5 },
+  })
+  const highRhythm = evaluateCanonicalPlant({
+    seed: SEED,
+    ageDays: 0,
+    thermalTimeGdd: 1048,
+    environment: { light: 1, water: 1, temperature: 1 },
+  })
+  assert.notEqual(neutral.growth.posture, highRhythm.growth.posture)
+  const neutralPoised = evaluatePlantRigPose(neutral, "poised")
+  const highRhythmPoised = evaluatePlantRigPose(highRhythm, "poised")
+  const nodePoints = (pose) => pose.anchors
+    .filter((anchor) => anchor.anchorId.startsWith("stem.node."))
+    .map((anchor) => [anchor.position.x, anchor.position.y])
+  assert.deepEqual(nodePoints(neutralPoised), nodePoints(highRhythmPoised))
+})
+
+test("three requested postures produce distinct stem poses while retaining the same biological state", () => {
+  const state = evaluateCanonicalPlant({ seed: SEED, ageDays: 0, thermalTimeGdd: 1469 })
+  const poses = ["flourishing", "poised", "resting"].map((posture) => evaluatePlantRigPose(state, posture))
+  const stemNodeCoordinates = (pose) => pose.anchors
+    .filter((anchor) => anchor.anchorId.startsWith("stem.node."))
+    .map((anchor) => [anchor.position.x, anchor.position.y])
+  assert.notDeepEqual(stemNodeCoordinates(poses[0]), stemNodeCoordinates(poses[1]))
+  assert.notDeepEqual(stemNodeCoordinates(poses[1]), stemNodeCoordinates(poses[2]))
+  for (const pose of poses) {
+    assert.equal(pose.thermalTimeGdd, state.growth.thermalTimeGdd)
+    assert.equal(pose.phenologyStage, state.growth.stage)
+  }
+})
