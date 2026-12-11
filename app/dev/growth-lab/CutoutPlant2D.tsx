@@ -22,7 +22,6 @@ export default function CutoutPlant2D({ state, wind = 0.35, lineReveal = true }:
   lineReveal?: boolean
 }) {
   const growth = state.growth
-  const stem = state.organs.stem
   const topAnchor = state.visualRig.stem?.nodeAnchors.at(-1)
   const topX = 240 + (topAnchor?.x ?? 0) * 900
   const topY = 560 - (topAnchor?.y ?? 0.15) * 240
@@ -101,11 +100,11 @@ export default function CutoutPlant2D({ state, wind = 0.35, lineReveal = true }:
                   const length = clamp(leaf.length * 190, 24, 102)
                   const visible = clamp(leaf.visibility, 0, 1)
                   const unfold = clamp(leaf.unfold, 0, 1)
-                  const swayStyle: CSSProperties = { transformOrigin: '0px 0px', animation: `petalya-leaf-sway ${3.8 + leaf.id % 4 * 0.45}s ease-in-out infinite alternate`, animationDelay: `${leaf.id * -0.31}s` }
+                  const swayStyle: CSSProperties = { transformOrigin: '0px 0px', animation: `petalya-leaf-sway ${5.5 - wind * 3.5 + leaf.id % 4 * 0.35}s ease-in-out infinite alternate`, animationDelay: `${leaf.id * -0.31}s` }
                   return (
                     <g key={`leaf-${leaf.id}`} transform={`translate(${x} ${y}) scale(${visible})`}>
                       <g transform={`rotate(${tilt}) scale(${side * (0.72 + unfold * 0.28)} 1)`} style={swayStyle}>
-                        <path d={`M0 0 Q${length * .22} -${length * .34} ${length * .62} -${length * .28} Q${length * .95} -${length * .08} ${length} 0 Q${length * .63} ${length * .2} ${length * .18} ${length * .08}Z`} fill="url(#leafWash)" stroke="#617951" strokeWidth="1.7" opacity={0.92 - leaf.senescence * .25} />
+                        <path d={`M0 0 Q${length * .22} -${length * .34} ${length * .62} -${length * .28} Q${length * .95} -${length * .08} ${length} 0 Q${length * .63} ${length * .2} ${length * .18} ${length * .08}Z`} fill="url(#leafWash)" fillOpacity={lineReveal ? 0.12 + unfold * 0.88 : 1} stroke="#617951" strokeWidth="1.7" strokeDasharray="1" strokeDashoffset={lineReveal ? 1 - unfold : 0} pathLength="1" opacity={0.92 - leaf.senescence * .25} />
                         <path d={`M0 0 Q${length * .48} -${length * .05} ${length} 0`} fill="none" stroke="#d4d2a7" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="1" strokeDashoffset={lineReveal ? 1 - unfold : 0} pathLength="1" />
                         <path d={`M${length * .35} -${length * .035} l${length * .15} -${length * .12} M${length * .55} -${length * .025} l${length * .15} -${length * .12} M${length * .7} 0 l${length * .12} ${length * .08}`} fill="none" stroke="#c8c99e" strokeWidth="1" opacity=".62" />
                       </g>
