@@ -13,12 +13,13 @@ test("different seeds create stable individual variation", () => {
   assert.equal(a.variation.stemLean, evaluateGrowth({ seed: "a", ageDays: 60 }).variation.stemLean)
 })
 
-test("age is clamped, non-finite input is safe, and stages follow the lab-only profile", () => {
+test("age remains uncompressed, non-finite input is safe, and stages follow the regional natural reference", () => {
   assert.equal(evaluateGrowth({ seed: "x", ageDays: -10 }).ageDays, 0)
-  assert.equal(evaluateGrowth({ seed: "x", ageDays: 999 }).ageDays, 80)
+  assert.equal(evaluateGrowth({ seed: "x", ageDays: 999 }).ageDays, 999)
+  assert.equal(evaluateGrowth({ seed: "x", ageDays: 999 }).biologicalAgeDays, 119)
   assert.equal(evaluateGrowth({ seed: "x", ageDays: Number.NaN }).ageDays, 0)
   assert.equal(evaluateGrowth({ seed: "x", ageDays: Number.POSITIVE_INFINITY }).ageDays, 0)
-  assert.equal(evaluateGrowth({ seed: "x", ageDays: 60 }).stage, "blooming")
+  assert.equal(evaluateGrowth({ seed: "x", ageDays: 83 }).stage, "blooming")
 })
 
 test("seed hash and PRNG are deterministic", () => {
@@ -28,19 +29,19 @@ test("seed hash and PRNG are deterministic", () => {
   assert.deepEqual([first(), first(), first()], [second(), second(), second()])
 })
 
-test("all lifecycle boundaries map to the intended lab stage", () => {
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 6 }).stage, "germination")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 7 }).stage, "seedling")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 25 }).stage, "seedling")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 26 }).stage, "budding")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 55 }).stage, "budding")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 56 }).stage, "blooming")
+test("regional VE/R1/R4/R6 stage boundaries map consistently", () => {
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 9 }).stage, "germination")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 10 }).stage, "seedling")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 45 }).stage, "seedling")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 46 }).stage, "budding")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 70 }).stage, "budding")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 71 }).stage, "blooming")
   assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 75 }).stage, "blooming")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 76 }).stage, "fading")
+  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 84 }).stage, "fading")
 })
 
 test("growth parameters remain finite and bounded across the whole lab timeline", () => {
-  for (let day = 0; day <= 80; day += 1) {
+  for (let day = 0; day <= 119; day += 1) {
     const state = evaluateGrowth({ seed: "timeline-check", ageDays: day })
     for (const value of [state.stemHeight, state.emergence, state.leafUnfold, state.budScale, state.flowerOpen, state.variation.stemLean, state.variation.leafSpread, state.variation.bloomScale, state.senescence]) {
       assert.ok(Number.isFinite(value), `non-finite parameter on day ${day}`)
@@ -56,35 +57,35 @@ test("growth parameters remain finite and bounded across the whole lab timeline"
 
 
 test("senescence begins after peak bloom and progresses monotonically", () => {
-  const states = Array.from({ length: 81 }, (_, ageDays) => evaluateGrowth({ seed: "senescence", ageDays }))
-  assert.equal(states[75].senescence, 0)
-  assert.equal(states[76].senescence, 0)
-  assert.equal(states[80].senescence, 1)
-  for (let day = 1; day <= 80; day += 1) {
+  const states = Array.from({ length: 120 }, (_, ageDays) => evaluateGrowth({ seed: "senescence", ageDays }))
+  assert.equal(states[83].senescence, 0)
+  assert.equal(states[84].senescence, 0)
+  assert.equal(states[119].senescence, 1)
+  for (let day = 1; day <= 119; day += 1) {
     assert.ok(states[day].senescence >= states[day - 1].senescence, `senescence regressed on day ${day}`)
   }
-  assert.equal(states[80].stage, "fading")
-  assert.equal(states[80].budScale, 1)
+  assert.equal(states[119].stage, "fading")
+  assert.equal(states[119].budScale, 1)
 })
 
 
 test("vegetative growth is monotonic and flowering opens progressively", () => {
   const states = Array.from({ length: 81 }, (_, ageDays) => evaluateGrowth({ seed: "continuity", ageDays }))
-  for (let day = 1; day <= 55; day += 1) {
+  for (let day = 1; day <= 70; day += 1) {
     assert.ok(states[day].stemHeight >= states[day - 1].stemHeight, `stem height regressed on day ${day}`)
     assert.ok(states[day].leafCount >= states[day - 1].leafCount, `leaf count regressed on day ${day}`)
   }
-  assert.ok(states[56].flowerOpen < states[60].flowerOpen)
-  assert.ok(states[60].flowerOpen < states[75].flowerOpen)
-  assert.equal(states[75].flowerOpen, 1)
+  assert.ok(states[72].flowerOpen < states[78].flowerOpen)
+  assert.ok(states[78].flowerOpen < states[84].flowerOpen)
+  assert.equal(states[84].flowerOpen, 1)
 })
 
 
 test("seed emergence starts from zero and reaches a visible sprout deterministically", () => {
-  const states = Array.from({ length: 9 }, (_, ageDays) => evaluateGrowth({ seed: "emergence", ageDays }))
+  const states = Array.from({ length: 12 }, (_, ageDays) => evaluateGrowth({ seed: "emergence", ageDays }))
   assert.equal(states[0].emergence, 0)
   assert.equal(states[1].emergence, 0)
-  assert.equal(states[5].emergence, 1)
+  assert.equal(states[10].emergence, 1)
   for (let day = 1; day < states.length; day += 1) {
     assert.ok(states[day].emergence >= states[day - 1].emergence)
     assert.ok(states[day].stemHeight >= states[day - 1].stemHeight)
