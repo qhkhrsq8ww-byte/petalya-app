@@ -25,6 +25,8 @@ pnpm export:sunflower-rig artifacts/sunflower-rig/rig-poses-v1.json petalya-figm
 
 The exporter writes a JSON bundle containing 17 GDD samples × 3 posture states = 51 rig poses. The 17 samples are 14 biological reference checkpoints (including emergence baseline) plus three deliberately selected in-between samples. This is a calibration set, not a claim that only these times exist: the engine evaluates arbitrary GDD continuously.
 
+The engine also provides `src/botanical/core/art-manifest.ts`. Its `validateArtAssetManifest(manifest, pose)` function checks Figmake's measured manifest against a specific exported pose: canvas registration, organ IDs, attachment / parent references, source bounds, crop origin, local pivot, depth, occlusion group and posture. The automated tests include both a valid manifest and deliberately broken examples.
+
 Each pose includes:
 - canonical seed, GDD, biological age, phenology stage and posture;
 - plant-local Y-up anchors and 1024×1024 canvas projections;
