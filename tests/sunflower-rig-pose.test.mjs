@@ -218,3 +218,32 @@ test("Figmake manifest validator catches missing anchors, crop offsets and inval
   assert.ok(codes.includes("CROP_ORIGIN_MISMATCH"))
   assert.ok(codes.includes("INVALID_PIVOT"))
 })
+
+test("strict Figmake manifest validation reports every unmapped rig organ", () => {
+  const { pose } = poseAt(487, "poised")
+  const leaf = pose.organs.find((organ) => organ.organId === "leaf.00")
+  const manifest = {
+    manifestSchemaVersion: 1,
+    speciesId: "helianthus-annuus",
+    sourceArtworkId: "sunflower-v8-poised-master",
+    canvas: { width: 1024, height: 1024 },
+    stageCheckpoint: "V8",
+    posture: "poised",
+    assets: [{
+      assetId: "sunflower.V8.poised.leaf.00",
+      organIds: ["leaf.00"],
+      fileName: "leaf.00.png",
+      sourceBounds: { x: 100, y: 100, width: 240, height: 180 },
+      cropOrigin: { x: 100, y: 100 },
+      pivot: { x: 18, y: 90, space: "asset-local-pixels" },
+      attachmentId: leaf.attachmentId,
+      parentNodeId: leaf.parentNodeId,
+      depth: leaf.depth,
+      occlusionGroup: leaf.occlusionGroup,
+      reviewStatus: "needs-review",
+    }],
+  }
+  const issues = validateArtAssetManifest(manifest, pose, { requireCompleteCoverage: true })
+  assert.ok(issues.some((item) => item.code === "MISSING_ORGAN_ASSET"))
+  assert.ok(issues.some((item) => item.message.includes("flower.head")))
+})
