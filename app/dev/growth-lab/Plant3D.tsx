@@ -256,7 +256,7 @@ function FlowerHead({ open, budScale, scale, senescence, rayFloretCount, rayFlor
     return new THREE.ShapeGeometry(shape, 12)
   }, [])
   return <group rotation={[-0.34, 0, 0.12]} scale={0.62 + scale * 0.38}>
-    <mesh position={[0, 0, -0.006]} scale={[0.07 + budScale * 0.075, 0.07 + budScale * 0.075, (0.05 + budScale * 0.035) * (1 - open * 0.88)]} castShadow>
+    <mesh position={[0, 0, -0.006]} scale={[0.07 + budScale * 0.075, 0.07 + budScale * 0.075, (0.05 + budScale * 0.035)]} castShadow>
       <sphereGeometry args={[1, 24, 16]} />
       <meshStandardMaterial color="#71864b" roughness={0.94} transparent opacity={1 - open * 0.9} />
     </mesh>
@@ -267,7 +267,7 @@ function FlowerHead({ open, budScale, scale, senescence, rayFloretCount, rayFlor
     {[0, 1, 2].map((row) => Array.from({ length: 24 }, (_, index) => {
       const angle = (index + row * 0.5) * Math.PI * 2 / 24
       const radial = 0.072 + row * 0.032 + open * (0.018 + row * 0.006)
-      const spread = bractScale * (0.58 + open * 0.42)
+      const spread = bractScale
       return <mesh key={row + '-' + index} geometry={bractGeometry} position={[Math.cos(angle) * radial, Math.sin(angle) * radial, -0.035 + row * 0.006]} rotation={[0, 0, angle - Math.PI / 2]} scale={[0.7 * spread, 0.8 * spread, 1]} castShadow>
         <meshStandardMaterial color={row === 0 ? "#71864b" : "#829657"} roughness={0.95} side={THREE.DoubleSide} />
       </mesh>
@@ -275,7 +275,7 @@ function FlowerHead({ open, budScale, scale, senescence, rayFloretCount, rayFlor
     {[0, 1].map((row) => Array.from({ length: petalCount }, (_, index) => {
       const angle = (index + row * 0.5) * Math.PI * 2 / petalCount
       const petalScale = open * rayFloretScale * (1 - rayFloretAbscission) * (1 - senescence * 0.28) * (0.88 + 0.12 * Math.sin(index * 2.4 + row))
-      return <mesh key={row + '-' + index} geometry={petalGeometry} position={[Math.cos(angle) * (petalRadius + row * 0.018), Math.sin(angle) * (petalRadius + row * 0.018), 0.004 + row * 0.002]} rotation={[0, 0, angle - Math.PI / 2]} scale={[petalScale * 0.9, petalScale * 0.94, 1]} castShadow>
+      return <mesh key={row + '-' + index} geometry={petalGeometry} position={[Math.cos(angle) * (petalRadius + row * 0.018), Math.sin(angle) * (petalRadius + row * 0.018), 0.004 + row * 0.002]} rotation={[0, 0, angle - Math.PI / 2 + open * 0.48 + senescence * 0.12]} scale={[petalScale * 0.9, petalScale * 0.94, 1]} castShadow>
         <meshPhysicalMaterial color={petalColor.clone().lerp(new THREE.Color('#9b8656'), senescence * 0.62)} roughness={0.62 + senescence * 0.28} sheen={0.35 * (1 - senescence)} sheenRoughness={0.8} side={THREE.DoubleSide} />
       </mesh>
     }))}
