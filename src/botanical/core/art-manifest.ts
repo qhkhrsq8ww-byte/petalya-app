@@ -93,8 +93,8 @@ export function validateArtAssetManifest(
     if (!anchorIds.has(asset.attachmentId)) {
       issue("UNKNOWN_ATTACHMENT", `${path}.attachmentId`, `Attachment anchor ${asset.attachmentId} does not exist in this rig pose.`)
     }
-    if (asset.parentNodeId && !anchorIds.has(asset.parentNodeId)) {
-      issue("UNKNOWN_PARENT_NODE", `${path}.parentNodeId`, `Parent node ${asset.parentNodeId} does not exist in this rig pose.`)
+    if (asset.parentNodeId && !anchorIds.has(asset.parentNodeId) && !organById.has(asset.parentNodeId)) {
+      issue("UNKNOWN_PARENT_NODE", `${path}.parentNodeId`, `Parent node or parent organ ${asset.parentNodeId} does not exist in this rig pose.`)
     }
 
     const bounds = asset.sourceBounds
@@ -119,8 +119,9 @@ export function validateArtAssetManifest(
     }
 
     for (const organ of mapped) {
-      if (Math.abs(organ.depth - asset.depth) > 0.000001) {
-        issue("DEPTH_MISMATCH", `${path}.depth`, `Asset depth does not match rig depth for organ ${organ.organId}.`)
+      const depthTolerance = asset.organIds.length > 1 ? 0.01 : 0.000001
+      if (Math.abs(organ.depth - asset.depth) > depthTolerance) {
+        issue("DEPTH_MISMATCH", `${path}.depth`, `Asset depth does not match rig depth for organ ${organ.organId} within the allowed cluster tolerance.`)
       }
       if (organ.occlusionGroup !== asset.occlusionGroup) {
         issue("OCCLUSION_MISMATCH", `${path}.occlusionGroup`, `Asset occlusion group does not match rig organ ${organ.organId}.`)
