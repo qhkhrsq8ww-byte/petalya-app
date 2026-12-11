@@ -70,7 +70,7 @@ test("senescence begins after peak bloom and progresses monotonically", () => {
 
 
 test("vegetative growth is monotonic and flowering opens progressively", () => {
-  const states = Array.from({ length: 81 }, (_, ageDays) => evaluateGrowth({ seed: "continuity", ageDays }))
+  const states = Array.from({ length: 120 }, (_, ageDays) => evaluateGrowth({ seed: "continuity", ageDays }))
   for (let day = 1; day <= 70; day += 1) {
     assert.ok(states[day].stemHeight >= states[day - 1].stemHeight, `stem height regressed on day ${day}`)
     assert.ok(states[day].leafCount >= states[day - 1].leafCount, `leaf count regressed on day ${day}`)
