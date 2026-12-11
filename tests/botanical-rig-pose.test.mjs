@@ -11,6 +11,8 @@ test("rig pose exports stable IDs, shared stem attachments and canvas coordinate
   const pose = evaluatePlantRigPose(state)
   const ids = pose.organs.map((organ) => organ.organId)
   assert.equal(new Set(ids).size, ids.length)
+  const anchorIds = new Set(pose.anchors.map((anchor) => anchor.anchorId))
+  assert.ok(pose.organs.every((organ) => anchorIds.has(organ.attachmentId)), "every organ must reference an explicit engine anchor")
   assert.equal(pose.organs.filter((organ) => organ.organType === "stem-segment").length, 12)
   assert.equal(pose.organs.filter((organ) => organ.organType === "leaf").length, 12)
   assert.equal(pose.organs.filter((organ) => organ.organType === "disc-floret").length, 420)
