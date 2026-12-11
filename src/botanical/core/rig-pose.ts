@@ -38,6 +38,10 @@ export interface PlantRigPose {
   biologicalAgeDays: number
   thermalTimeGdd: number
   phenologyStage: string
+  referenceProfileId: string
+  phenologyStatus: string
+  keyframe: { index: number; progress: number }
+  sourcePosture: PlantPosture
   posture: PlantPosture
   postureDelta: number
   coordinateSpace: "plant-local-y-up"
@@ -284,6 +288,14 @@ export function evaluatePlantRigPose(
         headDroop,
         receptacleScale: flower.receptacleScale,
         bractScale: flower.bractScale,
+        colorHue: flower.colorHue,
+        colorSaturation: flower.colorSaturation,
+        rayFloretScale: flower.rayFloretScale,
+        rayFloretCount: flower.rayFloretCount,
+        rayFloretAbscission: flower.rayFloretAbscission,
+        anthesisProgress: flower.anthesisProgress,
+        discMaturity: flower.discMaturity,
+        seedFill: flower.seedFill,
       },
     }))
     organs.push(makePose({
@@ -359,6 +371,10 @@ export function evaluatePlantRigPose(
     biologicalAgeDays: state.growth.biologicalAgeDays,
     thermalTimeGdd: state.growth.thermalTimeGdd,
     phenologyStage: state.growth.stage,
+    referenceProfileId: state.referenceProfileId,
+    phenologyStatus: state.phenologyStatus,
+    keyframe: state.keyframe,
+    sourcePosture: state.growth.posture,
     posture,
     postureDelta,
     coordinateSpace: "plant-local-y-up" as const,
