@@ -79,8 +79,8 @@ for (const sample of bundle.samples) {
 }
 
 if (errors.length) {
-  process.stderr.write(`Sunflower rig validation failed ( ${errors.length} issue(s) ):\\n${errors.map((item) => `- ${item}`).join("\\n")}\\n`)
+  process.stderr.write(`Sunflower rig validation failed ( ${errors.length} issue(s) ):\n${errors.map((item) => `- ${item}`).join("\n")}\n`)
   process.exitCode = 1
 } else {
-  process.stdout.write(`Validated ${bundle.poses.length} poses / ${bundle.samples.length} samples / 3 postures; all IDs, references, finite transforms, occlusion orders and posture invariants pass.\\n`)
+  process.stdout.write(`Validated ${bundle.poses.length} poses / ${bundle.samples.length} samples / 3 postures; all IDs, references, finite transforms, occlusion orders and posture invariants pass.\n`)
 }
