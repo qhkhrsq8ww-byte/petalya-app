@@ -1,36 +1,60 @@
 {
   "schemaVersion": 1,
   "speciesId": "helianthus-annuus",
-  "sourceArtworkId": "SUN-006-FIGMAKE-WATERCOLOR-MASTER",
+  "sourceArtworkId": "SUN-006-F8F28-RGB-MASTER",
   "sourceStage": "06-blooming",
-  "sourceCanvas": { "width": 960, "height": 1280, "colorMode": "RGBA" },
-  "rigCanvas": { "width": 1024, "height": 1024, "coordinateSpace": "plant-local-y-up projected to canvas-y-down" },
-  "calibrationPose": { "gdd": 1749, "posture": "poised", "phenologyStage": "blooming" },
+  "sourceCanvas": {
+    "width": 960,
+    "height": 1280,
+    "colorMode": "RGBA"
+  },
+  "rigCanvas": {
+    "width": 1024,
+    "height": 1024,
+    "coordinateSpace": "plant-local-y-up projected to canvas-y-down"
+  },
+  "calibrationPose": {
+    "gdd": 1749,
+    "posture": "poised",
+    "phenologyStage": "blooming"
+  },
   "transform": {
     "type": "uniform-similarity",
     "formula": "target = scale * R(rotationRad) * source + translation",
     "scale": 0.6541924212257725,
     "rotationRad": -0.03868353941297409,
-    "translation": { "x": 183.13822127, "y": 82.59085903 }
+    "translation": {
+      "x": 183.13822127,
+      "y": 82.59085903
+    }
   },
   "landmarks": [
     {
       "id": "plant-base",
-      "source": { "x": 454, "y": 1268 },
+      "source": {
+        "x": 454,
+        "y": 1268
+      },
       "targetAnchorId": "plant.base",
       "role": "fit",
       "measurement": "approximate source-art measurement from continuity audit"
     },
     {
       "id": "main-peduncle-attachment",
-      "source": { "x": 480, "y": 399 },
+      "source": {
+        "x": 480,
+        "y": 399
+      },
       "targetAnchorId": "flower.head.peduncle",
       "role": "fit",
       "measurement": "approximate source-art measurement from continuity audit"
     },
     {
       "id": "upper-main-stem-axis",
-      "source": { "x": 471, "y": 430 },
+      "source": {
+        "x": 471,
+        "y": 430
+      },
       "targetAnchorId": "stem.node.11",
       "role": "validation",
       "measurement": "approximate source-art measurement from continuity audit",
@@ -41,14 +65,20 @@
   "unmappedStructure": [
     {
       "id": "lateral-branch-origin",
-      "source": { "x": 443, "y": 573 },
+      "source": {
+        "x": 443,
+        "y": 573
+      },
       "nearestCurrentRigAnchorId": "leaf.08.attachment",
       "nearestResidualPx": 21.2643,
       "status": "missing-dedicated-branch-topology"
     },
     {
       "id": "lateral-flower-head-center",
-      "source": { "x": 306, "y": 375 },
+      "source": {
+        "x": 306,
+        "y": 375
+      },
       "status": "missing-lateral-flower-organ"
     }
   ],
