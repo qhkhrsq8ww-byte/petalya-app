@@ -129,6 +129,23 @@ jobs:
               raise SystemExit(f"Engine day captures are duplicated: {duplicates}")
           print("Verified six distinct engine day renders:", ", ".join(digests))
           PY
+          for family in growth-engine growth-rig; do
+            FAMILY="$family" python - <<'PY'
+          import os
+          from hashlib import sha256
+          from pathlib import Path
+
+          family = os.environ["FAMILY"]
+          renders = sorted(Path("artifacts").glob(f"{family}-day-*.png"))
+          digests = {path.name: sha256(path.read_bytes()).hexdigest() for path in renders}
+          if len(renders) != 6:
+              raise SystemExit(f"Expected 6 {family} renders, found {len(renders)}")
+          if len(set(digests.values())) != len(renders):
+              duplicates = [name for name, digest in digests.items() if list(digests.values()).count(digest) > 1]
+              raise SystemExit(f"{family} captures are duplicated: {duplicates}")
+          print(f"Verified six distinct {family} renders")
+          PY
+          done
           for profile in "neutral:0.5:0.5:0.5" "low:0.15:0.15:0.15" "high:0.85:0.85:0.85" "movement-low:0.15:0.5:0.5" "sleep-low:0.5:0.15:0.5" "heart-rate-low:0.5:0.5:0.15"; do
             IFS=: read -r name movement sleep heartRateTrend <<< "$profile"
             echo "Rendering rhythm profile $name at day 60"
