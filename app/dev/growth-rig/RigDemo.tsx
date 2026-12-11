@@ -72,6 +72,14 @@ export default function RigDemo() {
   const [playing, setPlaying] = useState(false)
   const [layers, setLayers] = useState({ roots: true, stem: true, leaves: true, flower: true })
 
+  // CI and deep links can request an exact biological day for visual review.
+  useEffect(() => {
+    const requestedDay = Number(new URLSearchParams(window.location.search).get('day'))
+    if (window.location.search.includes('day=') && Number.isFinite(requestedDay)) {
+      setDay(Math.max(0, Math.min(MAX_DAY, Math.floor(requestedDay))))
+    }
+  }, [])
+
   useEffect(() => {
     if (!playing) return
     const id = window.setInterval(() => setDay((d) => (d >= MAX_DAY ? 0 : d + 1)), 500)
