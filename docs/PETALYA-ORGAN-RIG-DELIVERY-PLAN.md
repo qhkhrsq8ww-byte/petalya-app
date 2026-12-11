@@ -58,9 +58,9 @@ The current sunflower topology and many numeric shape values remain prototype ar
 ## Current status
 
 - P0: documented.
-- P1: first implementation in progress; rig pose exporter added.
-- P2: explicit posture override implemented in rig pose.
-- P3: exporter script added.
-- P4: initial automated tests added; execution still required in the repository runtime.
-- P5: Figmake handoff specification added.
-- P6: blocked on real cut-out assets and source-art review; not falsely marked complete.
+- P1: first implementation added: per-organ pose transforms, exact petiole anchors, shared stem centerline, segment start/end joints, canvas-space coordinates and deterministic pose hash.
+- P2: explicit flourishing / poised / resting override added without changing biological metadata.
+- P3: fixture exporter added for all 16 botanical checkpoints plus 15 midpoint samples × three postures; CI publishes the generated JSON artifact.
+- P4: automated tests added for stable IDs, coordinate conversion, posture independence, deterministic replay, finite values, continuity samples and internode joint alignment; awaiting the latest CI run.
+- P5: Figmake handoff specification added with asset naming, alpha, pivot, crop-offset, parent-node, paint-under and manifest rules.
+- P6: blocked on actual Figmake cut-out assets and source-art review; this is an explicit external dependency, not marked complete.
