@@ -10,6 +10,24 @@ export interface SpeciesStageDefinition {
   endDay: number
 }
 
+export interface SpeciesPhenologyDefinition {
+  emergenceStartDay: number
+  emergenceDurationDays: number
+  vegetativeStartDay: number
+  vegetativeDurationDays: number
+  budStartDay: number
+  budDurationDays: number
+  bloomStartDay: number
+  bloomDurationDays: number
+  fadeStartDay: number
+  fadeDurationDays: number
+  senescenceStartOffsetDays: number
+  senescenceDurationDays: number
+  leafCountStartDay: number
+  leafCountBase: number
+  leafCountMax: number
+}
+
 export interface SpeciesDefinition<Morphology = unknown> {
   id: string
   version: string
