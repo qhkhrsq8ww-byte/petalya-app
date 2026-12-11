@@ -1,5 +1,8 @@
 /**
- * Growth Clock: deterministic whole-day age from explicit planting and observation instants.
+ * Growth Clock contract: one growth day is exactly 24 elapsed hours from plantedAt.
+ * This is intentionally NOT a user-local calendar-day clock; timezone and DST do
+ * not alter the boundary. A future local-natural-day product mode must persist an
+ * IANA timezone and use a separate, explicitly versioned clock policy.
  * No timers or hidden wall-clock reads; safe to replay after offline periods.
  */
 export const GROWTH_DAY_MS = 24 * 60 * 60 * 1000
