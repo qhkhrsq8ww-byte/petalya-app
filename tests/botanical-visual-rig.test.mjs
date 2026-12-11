@@ -17,7 +17,7 @@ test("stem anchors share the exact renderer centerline at every organ height", (
 test("stem anchor clamps ratios and remains finite for invalid dimensions", () => {
   assert.deepEqual(stemAnchorAt(1, 2, -4), { x: 0, y: 0, z: 0 })
   assert.deepEqual(stemAnchorAt(1, 2, 4), { x: 0.016, y: 1, z: 0 })
-  assert.ok(Number.isFinite(stemAnchorAt(Number.NaN, Number.NaN, 0.5).x) === false)
+  assert.deepEqual(stemAnchorAt(Number.NaN, Number.NaN, 0.5), { x: 0, y: 0, z: 0 })
 })
 
 test("leaf droop and turgor do not change independent length and width channels", () => {
