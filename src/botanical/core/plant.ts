@@ -1,4 +1,4 @@
-import { evaluateGrowth, type GrowthState } from "./growth.ts"
+import { evaluateGrowth, type GrowthState, type GrowthTimeScale } from "./growth.ts"
 import { evaluateGrowthClock, type ClockInstant, type GrowthClockSnapshot } from "./clock.ts"
 import type { SpeciesDefinition } from "../species/definition.ts"
 import { SUNFLOWER_SPECIES } from "../species/sunflower.ts"
@@ -8,6 +8,7 @@ export interface PlantEvaluationInput {
   plantedAt: ClockInstant
   observedAt: ClockInstant
   species?: SpeciesDefinition
+  timeScale?: Exclude<GrowthTimeScale, "lab-fixture">
 }
 
 export interface PlantEvaluation {
@@ -23,6 +24,6 @@ export function evaluatePlantAt(input: PlantEvaluationInput): PlantEvaluation {
   const clock = evaluateGrowthClock(input.plantedAt, input.observedAt)
   return {
     clock,
-    growth: evaluateGrowth({ seed: input.seed, ageDays: clock.ageDays, species: input.species ?? SUNFLOWER_SPECIES }),
+    growth: evaluateGrowth({ seed: input.seed, ageDays: clock.ageDays, species: input.species ?? SUNFLOWER_SPECIES, timeScale: input.timeScale ?? "virtual-cycle" }),
   }
 }
