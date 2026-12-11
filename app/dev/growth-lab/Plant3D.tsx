@@ -274,12 +274,12 @@ function Sunflower({ state }: { state: CanonicalPlantState }) {
     <group position={[0, -0.9, 0]}>
       <group scale={[1.28, 1.28, 1.28]}>
         <RootSystem roots={organs.roots} />
-        {organs.stem === null ? <Seed /> : <><Stem segments={state.visualRig.stem?.segments ?? []} /><StemNodes anchors={state.visualRig.stem?.nodeAnchors ?? []} visibility={organs.stem.nodeVisibility} /></>}
+        {plant.emergence < 0.04 ? <Seed /> : <><Stem segments={state.visualRig.stem?.segments ?? []} /><StemNodes anchors={state.visualRig.stem?.nodeAnchors ?? []} visibility={organs.stem.nodeVisibility} /></>}
         {plant.emergence >= 0.04 && (
           <group ref={windRef}>
             <Cotyledons organs={organs.cotyledons} anchor={state.visualRig.cotyledonAnchor} />
             <Leaves organs={organs.leaves} visuals={state.visualRig.leaves} />
-            {organs.flower && (
+            {organs.flower.visibility > 0.001 && (
               <group position={[state.visualRig.flowerAnchor?.x ?? 0, state.visualRig.flowerAnchor?.y ?? height, state.visualRig.flowerAnchor?.z ?? 0]} rotation={[0, 0, (flowerVisual?.headDroop ?? 0) * 0.52]} scale={0.35 + (flowerVisual?.visibility ?? 0) * 0.65}>
                 <FlowerHead open={flowerVisual?.rayOpening ?? 0} budScale={flowerVisual?.budVolume ?? 0} scale={organs.flower.scale} senescence={organs.flower.senescence} rayFloretCount={organs.flower.rayFloretCount} rayFloretScale={organs.flower.rayFloretScale} discFlorets={organs.discFlorets} colorHue={organs.flower.colorHue} colorSaturation={organs.flower.colorSaturation} receptacleScale={organs.flower.receptacleScale} bractScale={flowerVisual?.bractSpread ?? 0} rayFloretAbscission={flowerVisual?.rayAbscission ?? 0} rayOpeningAngle={flowerVisual?.rayOpeningAngle ?? 0} rayCurl={flowerVisual?.rayCurl ?? 0} rayDroop={flowerVisual?.rayDroop ?? 0}  />
               </group>
