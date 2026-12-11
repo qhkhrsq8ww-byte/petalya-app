@@ -34,3 +34,13 @@ test("numeric epoch and Date inputs are supported", () => {
   const start = Date.parse(plantedAt)
   assert.equal(resolveGrowthAgeDays(new Date(start), start + 5 * GROWTH_DAY_MS), 5)
 })
+
+
+test("growth day remains 24 elapsed hours across a daylight-saving offset change", () => {
+  const planted = "2026-03-07T12:00:00-05:00"
+  const beforeElapsedBoundary = "2026-03-08T11:59:59.999-04:00"
+  const exactElapsedBoundary = "2026-03-08T12:00:00-04:00"
+  assert.equal(resolveGrowthAgeDays(planted, beforeElapsedBoundary), 0)
+  assert.equal(resolveGrowthAgeDays(planted, exactElapsedBoundary), 1)
+  assert.equal(evaluateGrowthClock(planted, exactElapsedBoundary).nextDayAtMs, Date.parse(planted) + GROWTH_DAY_MS * 2)
+})
