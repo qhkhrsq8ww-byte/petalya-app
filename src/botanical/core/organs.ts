@@ -40,7 +40,7 @@ export interface FlowerOrgan {
   headDroop: number
 }
 export interface DiscFloretOrgan { id: number; x: number; y: number; radial: number; angle: number; anthesis: number; maturity: number; seedFill: number; visibility: number; sizeVariation: number }
-export interface PlantOrganModel { stem: StemOrgan; roots: RootSystemOrgan; cotyledons: CotyledonOrgan[]; leaves: LeafOrgan[]; flower: FlowerOrgan; discFlorets: DiscFloretOrgan[] }
+export interface PlantOrganModel { stem: StemOrgan | null; roots: RootSystemOrgan | null; cotyledons: CotyledonOrgan[]; leaves: LeafOrgan[]; flower: FlowerOrgan | null; discFlorets: DiscFloretOrgan[] }
 
 function clamp01(value: number): number { return Math.max(0, Math.min(1, value)) }
 function smoothstep(value: number): number {
@@ -49,7 +49,7 @@ function smoothstep(value: number): number {
 }
 
 /** Deterministic, renderer-neutral Helianthus annuus organ descriptors. */
-export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
+export function describePlantOrgans(growth: GrowthState, options: { includeDormant?: boolean } = {}): PlantOrganModel {\n  const includeDormant = options.includeDormant ?? false
   const targetStemHeight = (morphology.stem.baseHeight + growth.stemHeight * morphology.stem.growthHeight)
     * (0.2 + 0.8 * growth.emergence) * growth.variation.internodeScale
   // Each internode has its own elongation window. Lower internodes start first;
@@ -62,7 +62,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
   })
   const internodeTotal = internodes.reduce((sum, length) => sum + length, 0)
   const nodeHeights = internodes.map((_, index) => internodes.slice(0, index + 1).reduce((sum, length) => sum + length, 0))
-  const stem = {
+  const stemData = {
     height: internodeTotal, lean: growth.variation.stemLean + growth.response.postureLean,
     emergence: growth.emergence, internodes, nodeHeights,
     nodeVisibility: Array.from({ length: morphology.leaf.count }, (_, index) => smoothstep((growth.biologicalAgeDays - morphology.leaf.firstNodeAge - index * morphology.leaf.nodeIntervalDays) / morphology.leaf.unfoldDays)),
@@ -86,7 +86,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
 
   const cotyledonProgress = smoothstep((growth.biologicalAgeDays - 2.2) / 2.8)
   const cotyledonFade = 1 - smoothstep((growth.biologicalAgeDays - 14) / 8)
-  const cotyledons: CotyledonOrgan[] = [0, 1].map((id) => ({
+  const cotyledonData: CotyledonOrgan[] = [0, 1].map((id) => ({
     id,
     angle: growth.variation.phyllotaxisPhase + id * Math.PI,
     length: 0.13 + 0.08 * smoothstep((growth.biologicalAgeDays - 3) / 5),
@@ -121,7 +121,7 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
   })
 
   const budVisibility = smoothstep((growth.biologicalAgeDays - morphology.capitulum.initiationDay) / 7)
-  const flower = {
+  const flowerData = {
     visibility: budVisibility,
     budScale: growth.budScale,
     openness: growth.flowerOpen,
@@ -141,11 +141,11 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
     seedFill: smoothstep((growth.biologicalAgeDays - 64) / 14),
     headDroop: clamp01(growth.senescence * 0.72 + Math.max(0, -growth.response.rhythmScore + 0.35) * 0.06),
   }
-  const discFlorets: DiscFloretOrgan[] = Array.from({ length: morphology.capitulum.discFlorets }, (_, index) => {
+  const flower = includeDormant || budVisibility > 0.001 ? flowerData : null\n\n  const discFlorets: DiscFloretOrgan[] = Array.from({ length: morphology.capitulum.discFlorets }, (_, index) => {
     const radial = Math.sqrt((index + 0.5) / morphology.capitulum.discFlorets)
     const angle = index * Math.PI * (3 - Math.sqrt(5))
-    const anthesis = flower ? clamp01((flower.anthesisProgress - (1 - radial) * 0.78) / 0.22) : 0
-    const seedFill = flower ? flower.seedFill * (0.72 + 0.28 * radial) : 0
+    const anthesis = flowerData ? clamp01((flowerData.anthesisProgress - (1 - radial) * 0.78) / 0.22) : 0
+    const seedFill = flowerData.seedFill * (0.72 + 0.28 * radial)
     return {
       id: index,
       x: Math.cos(angle) * 0.158 * radial,
@@ -153,9 +153,9 @@ export function describePlantOrgans(growth: GrowthState): PlantOrganModel {
       radial,
       angle,
       anthesis,
-      maturity: flower?.discMaturity ?? 0,
+      maturity: flowerData.discMaturity,
       seedFill,
-      visibility: flower ? flower.visibility * (0.015 + anthesis * 0.985) : 0,
+      visibility: flowerData.visibility * (0.015 + anthesis * 0.985),
       sizeVariation: 0.72 + 0.28 * Math.sin(index * 12.9898),
     }
   })
