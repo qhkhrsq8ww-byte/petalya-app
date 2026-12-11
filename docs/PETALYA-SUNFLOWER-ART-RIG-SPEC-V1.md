@@ -125,7 +125,8 @@ The initial sunflower rig must expose the following stable IDs:
 - Bract groups: stable indexed IDs, not a renderer-created random list.
 - Ray florets: stable indexed IDs for the selected art topology.
 - Disc florets: `disc.000` through `disc.419` where individual disc detail is used; the renderer may batch them only if stable per-floret identity is retained in the canonical model.
-- Roots: `root.tap`, `root.lateral.00` through the declared lateral-root count.
+- Roots: `root.tap`, `root.lateral.00` through the declared lateral-root count. Every lateral root has its own attachment anchor on the taproot and declares `root.tap` as its parent; lateral roots must not all originate at the crown.
+- Cotyledons: `cotyledon.00` and `cotyledon.01` share the biological collar but each has an individual cutout attachment anchor.
 
 A leaf's identity must not change when it unfolds, changes posture or becomes senescent. A flower head must remain attached to the terminal stem axis while its bud / anthesis / maturity silhouette changes.
 
@@ -258,7 +259,7 @@ Acceptance tolerances for the first calibration pass:
 
 The existing prototype has useful foundations: deterministic seed variation, internode descriptors, phyllotaxis, stable leaf IDs, stem anchors, flower descriptors and canonical state hashing.
 
-The first deterministic rig-pose exporter and Figmake handoff have been added. Remaining work before production acceptance:
+The first deterministic rig-pose exporter, Figmake handoff, and automated rig contract tests have been added. The requested posture is evaluated as an absolute presentation state rather than a delta from the environment-derived source posture. Cotyledons now have individual attachment anchors and lateral roots branch from distinct points along the taproot. Remaining work before production acceptance:
 
 1. Calibrate the 420 px / model-unit canvas projection against the selected approved source artwork and baseline.
 2. Validate the current projected leaf-angle convention against the real two-dimensional illustration; 3D phyllotaxis is not automatically identical to a 2D painted pose.
