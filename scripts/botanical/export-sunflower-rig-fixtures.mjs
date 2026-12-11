@@ -12,10 +12,15 @@ const checkpoints = [
   { id: "R4", gdd: 1469 }, { id: "R5_1", gdd: 1609 }, { id: "R5_5", gdd: 1749 },
   { id: "R6", gdd: 1889 }, { id: "R7", gdd: 2030 }, { id: "R8", gdd: 2170 }, { id: "R9", gdd: 2310 },
 ]
+const interpolated = checkpoints.slice(0, -1).map((checkpoint, index) => ({
+  id: `${checkpoint.id}_to_${checkpoints[index + 1].id}_mid`,
+  gdd: Math.round((checkpoint.gdd + checkpoints[index + 1].gdd) / 2),
+}))
+const allSamples = [...checkpoints.map(({ id, gdd }) => ({ id, gdd })), ...interpolated].sort((a, b) => a.gdd - b.gdd)
 const postures = ["flourishing", "poised", "resting"]
 const seed = process.argv[2] ?? "petalya-figmake-reference-v1"
 const output = resolve(process.argv[3] ?? "artifacts/sunflower-rig-fixtures-v1.json")
-const fixtures = checkpoints.flatMap((checkpoint) => postures.map((posture) => {
+const fixtures = allSamples.flatMap((checkpoint) => postures.map((posture) => {
   const state = evaluateCanonicalPlant({
     seed,
     ageDays: 0,
@@ -37,6 +42,7 @@ const document = {
   referenceWarning: "North Dakota regional reference only; GDD base 44F / 6.7C. Not universal cultivar timing.",
   generatedAt: new Date().toISOString(),
   checkpoints,
+  interpolatedSamples: interpolated,
   postures,
   fixtureCount: fixtures.length,
   fixtures,
