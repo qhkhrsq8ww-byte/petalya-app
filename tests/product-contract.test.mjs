@@ -55,7 +55,7 @@ test('eight visual milestones map to the six V2.3 logical states', () => {
 test('logical lifecycle projection follows the single natural-reference timeline', () => {
   for (let i = 0; i < SUNFLOWER_VISUAL_STAGE_TO_LOGICAL.length; i += 1) {
     const progress = VISUAL_STAGE_BOUNDS.natural[i] + 0.0001
-    const now = progress * CYCLE_DAYS * DAY
+    const now = progress * CYCLE_DAYS.natural * DAY
     assert.equal(visualStageOf({ sownAt: 0 }, now), i)
     assert.equal(logicalStageOf({ sownAt: 0 }, now), SUNFLOWER_VISUAL_STAGE_TO_LOGICAL[i])
   }
