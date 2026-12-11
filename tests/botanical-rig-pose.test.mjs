@@ -70,8 +70,10 @@ test("three postures can be evaluated at the same age without changing biologica
   const restingLeaf = resting.organs.find((organ) => organ.organId === "leaf.00")
   assert.ok(restingLeaf.channels.droop - flourishingLeaf.channels.droop >= 0.25,
     "leaf droop must differ enough to read at normal display size")
-  assert.ok(restingLeaf.geometry.maximumWidth < flourishingLeaf.geometry.maximumWidth,
-    "resting posture should visibly relax leaf width")
+  const contourSpan = (leaf) => Math.max(...leaf.geometry.leftContour.map((point) => point.y)) -
+    Math.min(...leaf.geometry.rightContour.map((point) => point.y))
+  assert.ok(contourSpan(restingLeaf) < contourSpan(flourishingLeaf),
+    "resting posture should visibly relax leaf contour width")
   assert.ok(Math.abs(restingLeaf.rotation - flourishingLeaf.rotation) >= 0.2,
     "leaf orientation must visibly change between postures")
 })
