@@ -1,6 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { evaluateGrowth, hashSeed, mulberry32 } from "../src/botanical/core/growth.ts"
+import { SUNFLOWER_SPECIES } from "../src/botanical/species/sunflower.ts"
 
 test("same seed and day always reconstruct the same state", () => {
   assert.deepEqual(evaluateGrowth({ seed: "sunflower-01", ageDays: 42 }), evaluateGrowth({ seed: "sunflower-01", ageDays: 42 }))
@@ -28,15 +29,15 @@ test("seed hash and PRNG are deterministic", () => {
   assert.deepEqual([first(), first(), first()], [second(), second(), second()])
 })
 
-test("all lifecycle boundaries map to the intended lab stage", () => {
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 6 }).stage, "germination")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 7 }).stage, "seedling")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 25 }).stage, "seedling")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 26 }).stage, "budding")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 55 }).stage, "budding")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 56 }).stage, "blooming")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 75 }).stage, "blooming")
-  assert.equal(evaluateGrowth({ seed: "boundary", ageDays: 76 }).stage, "fading")
+test("all lifecycle boundaries are injected from the sunflower species definition", () => {
+  const seed = "boundary"
+  const devRate = evaluateGrowth({ seed, ageDays: 1 }).variation.devRate
+  for (const stage of SUNFLOWER_SPECIES.stages) {
+    const atStart = evaluateGrowth({ seed, ageDays: stage.startDay / devRate })
+    assert.equal(atStart.stage, stage.id)
+  }
+  assert.equal(evaluateGrowth({ seed, ageDays: 80 }).stage, "fading")
+  assert.deepEqual(SUNFLOWER_SPECIES.lifecycle, { labFixtureDays: 80, virtualCycleDays: 35, naturalReferenceDays: 85, cycleEndRule: "seed" })
 })
 
 test("growth parameters remain finite and bounded across the whole lab timeline", () => {
