@@ -274,3 +274,31 @@ Source checked: https://www.npmjs.com/package/@nbot/flowers
 
 - The verified run above predates the new Grab3D renderer, clock-to-engine adapter, Tevy fit correction and expanded screenshot. Their CI is pending and must be checked before calling this slice complete.
 - Garden remains untouched. No product lifecycle duration or persistence policy has been changed.
+
+
+## Progress update — 2026-12-11 (product-contract alignment)
+
+### Seed-level development rate
+- Added deterministic `devRate` derived from `seed + ":dev-rate"`, bounded to 0.92–1.08.
+- Biological age now applies `ageDays × environment pace × devRate` in the canonical lab-curve domain.
+- The value is exposed in `GrowthState.variation.devRate` and included in the canonical state hash.
+- Added a five-seed same-day regression test around the flowering transition. The test asserts deterministic replay and a flower-openness spread above 0.25.
+
+### Species definition and injected phenology
+- Added `SpeciesDefinition` with lifeform, version, lifecycle metadata, stage boundaries, phenology curves, morphology and organ-archetype identifiers.
+- Registered the sunflower as `helianthus-annuus@1.0.0`.
+- Moved the five current lab-stage boundaries and the principal emergence / vegetative / bud / bloom / senescence curves into the sunflower definition.
+- `evaluateGrowth` now accepts an injected species definition; `describePlantOrgans` accepts injected sunflower morphology. This is the first seam for a registry, not yet a completed multi-archetype plant engine: the organ builder still contains sunflower-specific stem, root, leaf and capitulum construction.
+
+### Product cycle mapping
+- Preserved the 80-day diagnostic curve as `lab-fixture` only.
+- Added explicit `virtual-cycle` (35 days) and `natural-reference` (85 days) input scales. Both map onto the same canonical 80-day curve; product reconstruction defaults to the 35-day virtual cycle.
+- The 85-day value is a selectable natural-reference calibration scale, not a second concurrent clock.
+- Current stage boundaries remain lab-curve calibration points. Their exact product-day equivalents must be reviewed against the approved eight visual milestones / six logical-stage contract before Garden integration.
+
+### Clock policy decision for the engine baseline
+- The current clock is explicitly defined as **24 elapsed hours from the planting instant**, not a user-local calendar day.
+- Added a regression case crossing a daylight-saving UTC-offset change. A future local-calendar-day policy must persist an IANA timezone and use a separately versioned clock mode; do not silently reinterpret existing timestamps.
+
+### Validation
+- Automated validation is being re-run on the latest branch head. Earlier runs exposed TypeScript issues from broadening stage IDs and incomplete organ output wiring; those issues have been corrected in follow-up commits. Do not mark this slice complete until the latest Growth Lab CI and repository quality checks pass.
