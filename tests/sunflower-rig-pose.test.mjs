@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { evaluateCanonicalPlant } from "../src/botanical/core/canonical-state.ts"
 import { evaluatePlantRigPose } from "../src/botanical/core/rig-pose.ts"
+import { validateArtAssetManifest } from "../src/botanical/core/art-manifest.ts"
 
 const SEED = "petalya-rig-contract-v1"
 const CHECKPOINTS = [0, 206, 347, 487, 1048, 1188, 1328, 1469, 1609, 1749, 1889, 2030, 2170, 2310]
@@ -159,4 +160,61 @@ test("organ IDs are unique and occlusion order covers every exported organ exact
     assert.equal(pose.occlusionOrder.length, ids.length)
     assert.deepEqual([...pose.occlusionOrder].sort(), [...ids].sort())
   }
+})
+
+test("Figmake manifest validator accepts a correctly registered cutout", () => {
+  const { pose } = poseAt(487, "poised")
+  const leaf = pose.organs.find((organ) => organ.organId === "leaf.00")
+  const manifest = {
+    manifestSchemaVersion: 1,
+    speciesId: "helianthus-annuus",
+    sourceArtworkId: "sunflower-v8-poised-master",
+    canvas: { width: 1024, height: 1024 },
+    stageCheckpoint: "V8",
+    posture: "poised",
+    assets: [{
+      assetId: "sunflower.V8.poised.leaf.00",
+      organIds: ["leaf.00"],
+      fileName: "leaf.00.png",
+      sourceBounds: { x: 100, y: 100, width: 240, height: 180 },
+      cropOrigin: { x: 100, y: 100 },
+      pivot: { x: 18, y: 90, space: "asset-local-pixels" },
+      attachmentId: leaf.attachmentId,
+      parentNodeId: leaf.parentNodeId,
+      depth: leaf.depth,
+      occlusionGroup: leaf.occlusionGroup,
+      reviewStatus: "needs-review",
+    }],
+  }
+  assert.deepEqual(validateArtAssetManifest(manifest, pose), [])
+})
+
+test("Figmake manifest validator catches missing anchors, crop offsets and invalid pivots", () => {
+  const { pose } = poseAt(487, "poised")
+  const leaf = pose.organs.find((organ) => organ.organId === "leaf.00")
+  const manifest = {
+    manifestSchemaVersion: 1,
+    speciesId: "helianthus-annuus",
+    sourceArtworkId: "sunflower-v8-poised-master",
+    canvas: { width: 1024, height: 1024 },
+    stageCheckpoint: "V8",
+    posture: "poised",
+    assets: [{
+      assetId: "sunflower.V8.poised.leaf.00",
+      organIds: ["leaf.00"],
+      fileName: "leaf.00.png",
+      sourceBounds: { x: 100, y: 100, width: 240, height: 180 },
+      cropOrigin: { x: 99, y: 100 },
+      pivot: { x: 300, y: -1, space: "asset-local-pixels" },
+      attachmentId: "leaf.missing.attachment",
+      parentNodeId: leaf.parentNodeId,
+      depth: leaf.depth,
+      occlusionGroup: leaf.occlusionGroup,
+      reviewStatus: "needs-review",
+    }],
+  }
+  const codes = validateArtAssetManifest(manifest, pose).map((item) => item.code)
+  assert.ok(codes.includes("UNKNOWN_ATTACHMENT"))
+  assert.ok(codes.includes("CROP_ORIGIN_MISMATCH"))
+  assert.ok(codes.includes("INVALID_PIVOT"))
 })
