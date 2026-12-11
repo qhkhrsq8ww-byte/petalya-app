@@ -82,8 +82,8 @@ jobs:
               cat /tmp/petalya-next.log
               exit 1
             fi
-            if curl --silent --show-error --fail http://127.0.0.1:3000/dev/growth-lab?day=60 -o /tmp/growth-lab-response.html; then
-              echo "Growth Lab route returned HTTP 200."
+            if curl --silent --show-error --fail http://127.0.0.1:3000/dev/growth-lab?day=60 -o /tmp/growth-lab-response.html && curl --silent --show-error --fail http://127.0.0.1:3000/dev/growth-lab/cutout -o /tmp/cutout-lab-response.html; then
+              echo "Growth Lab and Cut-out Lab routes returned HTTP 200."
               grep -o '<title>[^<]*</title>' /tmp/growth-lab-response.html | head -1 || true
               exit 0
             fi
@@ -103,6 +103,11 @@ jobs:
             echo "Rendering natural watercolor key pose at day $day"
             pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=$day&renderer=watercolor" "artifacts/growth-lab-watercolor-day-$day.png"
             test -s "artifacts/growth-lab-watercolor-day-$day.png"
+          done
+          for day in 0 10 28 46 71 86 119; do
+            echo "Rendering cut-out watercolor prototype at day $day"
+            pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab/cutout?day=$day" "artifacts/cutout-watercolor-day-$day.png"
+            test -s "artifacts/cutout-watercolor-day-$day.png"
           done
           for gdd in 206 487 1048 1469 1889 2170 2310; do
             echo "Rendering natural phenology GDD $gdd"
@@ -130,6 +135,7 @@ jobs:
             artifacts/helios/sunflower-leaf-optics.json
             artifacts/growth-lab-watercolor-day-*.png
             artifacts/growth-lab-gdd-*.png
+            artifacts/cutout-watercolor-day-*.png
             artifacts/growth-lab-rhythm-*.png
             artifacts/growth-lab-tevy-day-*.png
             artifacts/growth-lab-grab3d-stage-*.png
