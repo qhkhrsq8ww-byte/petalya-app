@@ -62,7 +62,10 @@ export function validateSourceArtRegistration(
     issues.push({ code, message, ...(landmarkId ? { landmarkId } : {}) })
   }
   const transform = registration.transform
-  if (!Number.isFinite(transform.scale) || transform.scale <= 0
+  if (transform.type !== "uniform-similarity"
+    || !Number.isFinite(registration.sourceCanvas.width) || registration.sourceCanvas.width <= 0
+    || !Number.isFinite(registration.sourceCanvas.height) || registration.sourceCanvas.height <= 0
+    || !Number.isFinite(transform.scale) || transform.scale <= 0
     || !Number.isFinite(transform.rotationRad)
     || !Number.isFinite(transform.translation.x)
     || !Number.isFinite(transform.translation.y)) {
