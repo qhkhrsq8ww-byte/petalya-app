@@ -6,16 +6,16 @@ export const SUNFLOWER_MORPHOLOGY = {
   stem: { baseHeight: 0.35, growthHeight: 1.35, internodeCount: 12, basalRadius: 0.032, taper: 0.48 },
   leaf: {
     count: 12,
-    firstNodeAge: 8,
-    nodeIntervalDays: 2.35,
-    unfoldDays: 4.8,
+    firstNodeAge: 20,
+    nodeIntervalDays: 4.5,
+    unfoldDays: 8,
     minLength: 0.26,
     maxLength: 0.50,
     lowerNodeScale: 0.78,
     upperNodeScale: 0.82,
     matureDroop: 0.12,
   },
-  capitulum: { initiationDay: 29, rayFlorets: 42, discFlorets: 420, budRadius: 0.12 },
+  capitulum: { initiationDay: 46, rayFlorets: 42, discFlorets: 420, budRadius: 0.12 },
 } as const
 
 
@@ -63,4 +63,20 @@ export const SUNFLOWER_PARAMETER_PROVENANCE = {
     { parameter: "stem.geometry", currentValue: "normalized geometry constants", source: null, conditions: "Renderer scale, not botanical units", uncertainty: "Not a measured cultivar morphology dataset", status: "art-direction-demo" },
     { parameter: "leaf.geometry", currentValue: "normalized geometry constants", source: null, conditions: "Renderer scale, not botanical units", uncertainty: "Not a measured cultivar morphology dataset", status: "art-direction-demo" },
   ],
+} as const
+
+
+/** Regional natural-reference profile, not a universal cultivar calendar. */
+export const SUNFLOWER_NATURAL_REFERENCE = {
+  id: "helianthus-annuus-ndsu-north-dakota-calendar-reference-v1",
+  region: "North Dakota, USA",
+  timeBasis: "calendar-days-after-planting",
+  referenceDays: {
+    VE: 10, V4: 20, V8: 28, R1: 46, R2: 61, R3: 67,
+    R4: 71, R5_1: 73, R5_5: 77, R6: 84, R7: 86, R8: 104, R9: 119,
+  },
+  totalReferenceDays: 119,
+  gddBaseFahrenheit: 44,
+  gddBaseCelsius: 6.7,
+  status: "regional-reference-not-universal",
 } as const
