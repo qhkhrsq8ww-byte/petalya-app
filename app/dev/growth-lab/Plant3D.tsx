@@ -115,7 +115,7 @@ function Leaves({ organs, height, lean }: { organs: LeafOrgan[]; height: number;
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
     return geometry
   }, [])
-  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, ...stemAnchorAt(height, lean, organ.heightRatio), length: organ.length, widthRatio: organ.widthRatio, petioleLength: organ.petioleLength, visibility: organ.visibility, unfold: organ.unfold, droop: organ.droop, senescence: organ.senescence }))
+  const leaves = organs.map((organ) => ({ key: organ.id, angle: organ.angle, ...stemAnchorAt(height, lean, organ.heightRatio), length: organ.length, widthRatio: organ.widthRatio, petioleLength: organ.petioleLength, visibility: organ.visibility, unfold: organ.unfold, droop: organ.droop, turgor: organ.turgor, senescence: organ.senescence }))
 
   return <group>
     {leaves.map((leaf) => {
