@@ -45,6 +45,5 @@ export type PlantPosture = (typeof PLANT_POSTURES)[number]
 export const DEFAULT_POSTURE: PlantPosture = 'poised'
 
 export const SUNFLOWER_CYCLES = {
-  virtual: 35,
-  naturalReference: 85,
+  naturalReference: 119,
 } as const

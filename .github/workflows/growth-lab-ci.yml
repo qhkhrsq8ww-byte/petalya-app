@@ -1,0 +1,156 @@
+name: Growth Lab CI
+
+on:
+  push:
+    branches:
+      - docs/petalya-botanical-engine-v1.1
+    paths:
+      - 'app/dev/growth-lab/**'
+      - 'src/botanical/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/growth-lab-ci.yml'
+  pull_request:
+    branches:
+      - main
+      - docs/petalya-botanical-engine-v1.1
+    paths:
+      - 'app/dev/growth-lab/**'
+      - 'src/botanical/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/growth-lab-ci.yml'
+
+concurrency:
+  group: growth-lab-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.3.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native graphics runtime for Helios
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libopengl0
+      - run: python -m pip install --upgrade pip pyhelios3d
+      - name: Export upstream Helios sunflower leaf-optics reference
+        run: python scripts/botanical/export_helios_sunflower_reference.py --output artifacts/helios/sunflower-leaf-optics.json
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch existing eight-stage sunflower art references from Git LFS
+        run: |
+          git lfs install
+          git lfs pull --include="recovery/figma-make-export-2026-12-07/art/sunflower/round-2-final/final/*.png"
+          mkdir -p public/botanical/sunflower/art-reference
+          cp recovery/figma-make-export-2026-12-07/art/sunflower/round-2-final/final/*.png public/botanical/sunflower/art-reference/
+          test "$(find public/botanical/sunflower/art-reference -maxdepth 1 -name '*.png' | wc -l)" -eq 8
+          test "$(find public/botanical/sunflower/art-reference -maxdepth 1 -type f -size +1k | wc -l)" -eq 8
+      - name: Download and inspect pinned Tevy sunflower GLB and local KTX2 decoders
+        run: node scripts/inspect-tevy-sunflower.mjs
+      - name: Download and inspect Grab3D four-stage sunflower GLB
+        run: node scripts/inspect-grab3d-sunflower-stages.mjs
+      - name: Export sunflower rig coordinates for Figmake (all checkpoints × three postures)
+        run: node --experimental-strip-types scripts/botanical/export-sunflower-rig-fixtures.mjs petalya-figmake-reference-v1 artifacts/sunflower-rig-fixtures-v1.json
+      - name: Publish Figmake coordinate pack immediately
+        uses: actions/upload-artifact@v4
+        with:
+          name: sunflower-rig-fixtures-v1
+          path: artifacts/sunflower-rig-fixtures-v1.json
+          if-no-files-found: error
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Install Chromium for browser rendering
+        run: pnpm dlx playwright install --with-deps chromium
+      - name: Start production server and verify route responses
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm exec next start --hostname 127.0.0.1 --port 3000 > /tmp/petalya-next.log 2>&1 &
+          SERVER_PID=$!
+          echo "Next.js production server PID: $SERVER_PID"
+          for attempt in $(seq 1 40); do
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              echo "Next.js server exited before becoming ready."
+              cat /tmp/petalya-next.log
+              exit 1
+            fi
+            if curl --silent --show-error --fail http://127.0.0.1:3000/dev/growth-lab?day=60 -o /tmp/growth-lab-response.html && curl --silent --show-error --fail http://127.0.0.1:3000/dev/growth-lab/cutout -o /tmp/cutout-lab-response.html; then
+              echo "Growth Lab and Cut-out Lab routes returned HTTP 200."
+              grep -o '<title>[^<]*</title>' /tmp/growth-lab-response.html | head -1 || true
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Timed out waiting for Growth Lab route."
+          ps -fp "$SERVER_PID" || true
+          cat /tmp/petalya-next.log
+          exit 1
+      - name: Capture production Chromium renders at representative growth ages
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for day in 0 10 20 28 46 71 84 104 119; do
+            echo "Rendering natural watercolor key pose at day $day"
+            pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=$day&renderer=watercolor" "artifacts/growth-lab-watercolor-day-$day.png"
+            test -s "artifacts/growth-lab-watercolor-day-$day.png"
+          done
+          for day in 0 10 28 46 71 86 119; do
+            echo "Rendering cut-out watercolor prototype at day $day"
+            pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab/cutout?day=$day" "artifacts/cutout-watercolor-day-$day.png"
+            test -s "artifacts/cutout-watercolor-day-$day.png"
+          done
+          echo "Rendering sunflower rig pose coordinate diagnostics"
+          pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 2500 --full-page "http://127.0.0.1:3000/dev/growth-lab/rig-pose" "artifacts/sunflower-rig-pose-lab.png"
+          test -s "artifacts/sunflower-rig-pose-lab.png"
+          for gdd in 206 487 1048 1469 1889 2170 2310; do
+            echo "Rendering natural phenology GDD $gdd"
+            pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?gdd=$gdd&renderer=watercolor" "artifacts/growth-lab-gdd-$gdd.png"
+            test -s "artifacts/growth-lab-gdd-$gdd.png"
+          done
+          for profile in "neutral:0.5:0.5:0.5" "low:0.15:0.15:0.15" "high:0.85:0.85:0.85" "movement-low:0.15:0.5:0.5" "sleep-low:0.5:0.15:0.5" "heart-rate-low:0.5:0.5:0.15"; do
+            IFS=: read -r name movement sleep heartRateTrend <<< "$profile"
+            echo "Rendering rhythm profile $name at day 60"
+            pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 5000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=60&movement=$movement&sleep=$sleep&heartRateTrend=$heartRateTrend" "artifacts/growth-lab-rhythm-$name-day-60.png"
+            test -s "artifacts/growth-lab-rhythm-$name-day-60.png"
+          done
+          echo "Rendering pinned Tevy GLB benchmark"
+          pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 12000 --full-page "http://127.0.0.1:3000/dev/growth-lab?day=60&renderer=tevy" "artifacts/growth-lab-tevy-day-60.png"
+          test -s "artifacts/growth-lab-tevy-day-60.png"
+          for stage in 1 2 3 4; do
+            echo "Rendering Grab3D reference stage $stage"
+            pnpm dlx playwright screenshot --browser chromium --wait-for-timeout 9000 --full-page "http://127.0.0.1:3000/dev/growth-lab?renderer=grab3d&stage=$stage" "artifacts/growth-lab-grab3d-stage-$stage.png"
+            test -s "artifacts/growth-lab-grab3d-stage-$stage.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: growth-lab-browser-renders-and-asset-audit
+          path: |
+            artifacts/helios/sunflower-leaf-optics.json
+            artifacts/growth-lab-watercolor-day-*.png
+            artifacts/growth-lab-gdd-*.png
+            artifacts/cutout-watercolor-day-*.png
+            artifacts/sunflower-rig-pose-lab.png
+            artifacts/growth-lab-rhythm-*.png
+            artifacts/growth-lab-tevy-day-*.png
+            artifacts/growth-lab-grab3d-stage-*.png
+            artifacts/asset-audit/tevy-sunflower-v1/**
+            artifacts/asset-audit/grab3d-sunflower-crop-stages/**
+          if-no-files-found: error

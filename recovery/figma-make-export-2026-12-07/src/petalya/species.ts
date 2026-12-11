@@ -47,19 +47,19 @@ export type Species = {
   /** for repeat bloomers: after this stage, the plant returns to `loopTo` for another flush */
   loop?: { from: number; to: number }
   /** example cycle lengths. Only the sunflower has confirmed numbers. */
-  days?: { virtual: number; natural: number }
+  days?: { natural: number }
   /** close-up details inside an artwork that show part of another stage (labelled as such) */
   details?: Partial<Record<number, { x: number; y: number; zoom: number }>>
   /** first-release availability marker */
   firstRelease?: boolean
   intro: Text
   /** how each growth mode feels for this species — never borrowed from another */
-  modes: Record<'virtual' | 'natural', Text>
+  modes: Record<'natural', Text>
   /**
    * Proportions of one life drawn over the same span of screen time:
    * when it is fully grown, and when it begins to fade (seed / leaf fall / petal fall).
    */
-  rhythm: Record<'virtual' | 'natural', { grownAt: number; fadeAt: number }>
+  rhythm: Record<'natural', { grownAt: number; fadeAt: number }>
 }
 
 const s = (id: string, zh: string, en: string, lineZh: string, lineEn: string): Stage => ({
@@ -133,17 +133,16 @@ export const SPECIES: Record<SpeciesId, Species> = {
     /* eight final approved stages · Poised */
     stageArt: SUNFLOWER_STAGES,
     postureArt: { flourishing: { 5: SUNFLOWER_BLOOM_POSTURES.flourishing }, poised: { 5: SUNFLOWER_BLOOM_POSTURES.poised }, resting: { 5: SUNFLOWER_BLOOM_POSTURES.resting } },
-    days: { virtual: 35, natural: 85 },
+    days: { natural: 119 },
     /* the side bud inside the Blooming painting — a close-up only, not a whole-plant Bud Formation picture */
     details: { 4: { x: 0.3, y: 0.29, zoom: 3.4 } },
     firstRelease: true,
     intro: { zh: '一季的光，一生追随。', en: 'A whole season, spent following the sun.' },
     modes: {
-      virtual: { zh: '加快种子萌发、早期生长和成熟阶段，让你更快看到植物盛放，并有更多时间欣赏花期。', en: 'Germination, early growth and maturation move faster, so you can reach the bloom sooner and spend more time enjoying it.' },
-      natural: { zh: '从种子萌发开始，按完整生命周期缓慢生长，约 85 天走完一生。', en: 'Grow at a natural pace from seed through every stage, completing the cycle in about 85 days.' },
+      natural: { zh: '从种子萌发开始，依照向日葵自然生育阶段缓慢生长；当前以北达科他地区约 119 天参考数据呈现。', en: 'Grow through the sunflower’s natural stages, using a North Dakota regional reference of about 119 days.' },
     },
     /* unused for the sunflower: its rhythm is the eight-stage timing in lifecycle.ts */
-    rhythm: { virtual: { grownAt: 0.3, fadeAt: 0.8 }, natural: { grownAt: 0.65, fadeAt: 0.8 } },
+    rhythm: { natural: { grownAt: 0.65, fadeAt: 0.8 } },
   },
   cosmos: {
     id: 'cosmos',
@@ -165,11 +164,8 @@ export const SPECIES: Record<SpeciesId, Species> = {
       s('seed-set', '结籽', 'Setting seed', '花谢处，留下新的种子。', 'Where flowers fall, new seeds remain.'),
     ],
     intro: { zh: '轻盈细碎，开满一整个秋天。', en: 'Light and airy, flowering into autumn.' },
-    modes: {
-      virtual: { zh: '加速萌发与抽枝，让花一朵接一朵开得更久。', en: 'Early growth passes quickly; flowers keep coming for longer.' },
-      natural: { zh: '从一粒细长的种子开始，循季节开过一季。', en: 'From a slender seed, flowering through one full season.' },
-    },
-    rhythm: { virtual: { grownAt: 0.22, fadeAt: 0.9 }, natural: { grownAt: 0.5, fadeAt: 0.85 } },
+    modes: { natural: { zh: '从一粒细长的种子开始，循季节开过一季。', en: 'From a slender seed, flowering through one full season.' } },
+    rhythm: { natural: { grownAt: 0.5, fadeAt: 0.85 } },
   },
   ginkgo: {
     id: 'ginkgo',
@@ -192,11 +188,8 @@ export const SPECIES: Record<SpeciesId, Species> = {
       s('rest', '冬眠', 'Winter rest', '静静休眠，等待下一个春天。', 'Resting, waiting for another spring.'),
     ],
     intro: { zh: '一年一轮，岁岁相见。', en: 'A ring of seasons, year after year.' },
-    modes: {
-      virtual: { zh: '一轮四季在更短的时光里走过，金黄停留得更久。', en: 'A year of seasons in a shorter span, with the gold lingering longer.' },
-      natural: { zh: '随真实的四季轮转，一年一轮，岁岁相见。', en: 'Turning with the real seasons, one ring each year.' },
-    },
-    rhythm: { virtual: { grownAt: 0.18, fadeAt: 0.8 }, natural: { grownAt: 0.4, fadeAt: 0.68 } },
+    modes: { natural: { zh: '随真实的四季轮转，一年一轮，岁岁相见。', en: 'Turning with the real seasons, one ring each year.' } },
+    rhythm: { natural: { grownAt: 0.4, fadeAt: 0.68 } },
   },
   rose: {
     id: 'rose',
@@ -221,11 +214,8 @@ export const SPECIES: Record<SpeciesId, Species> = {
     loop: { from: 4, to: 1 },
     details: { 2: { x: 0.79, y: 0.25, zoom: 4 } },
     intro: { zh: '一季之中，可以再开一次。', en: 'In one season, it can bloom again.' },
-    modes: {
-      virtual: { zh: '萌芽与抽枝加快，花期更常回来。', en: 'Waking and new canes come sooner; blooms return more often.' },
-      natural: { zh: '随真实的季节萌芽、开花，花后再积蓄一季。', en: 'Waking and flowering with the real seasons, gathering again after each bloom.' },
-    },
-    rhythm: { virtual: { grownAt: 0.2, fadeAt: 0.9 }, natural: { grownAt: 0.45, fadeAt: 0.8 } },
+    modes: { natural: { zh: '随真实的季节萌芽、开花，花后再积蓄一季。', en: 'Waking and flowering with the real seasons, gathering again after each bloom.' } },
+    rhythm: { natural: { grownAt: 0.45, fadeAt: 0.8 } },
   },
 }
 
@@ -247,10 +237,10 @@ export const stageCountText = (sp: Species): Text => ({
 })
 
 /** Day counts exist only where they are confirmed (the sunflower). */
-export function daysText(sp: Species, mode: 'virtual' | 'natural'): Text | null {
+export function daysText(sp: Species, mode: 'natural'): Text | null {
   if (!sp.days) return null
   const n = sp.days[mode]
-  const zh = n === 35 ? '约三十五日' : n === 85 ? '约八十五日' : `约${n}日`
+  const zh = `约${n}日`
   return { zh: `${sp.name.zh}${zh}一生`, en: `About ${n} days for the ${sp.name.en.toLowerCase()}` }
 }
 

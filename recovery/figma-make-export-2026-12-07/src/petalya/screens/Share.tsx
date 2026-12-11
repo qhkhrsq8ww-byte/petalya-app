@@ -21,7 +21,7 @@ export function Composer({ id }: { id: string }) {
   const [recipient, setRecipient] = useState('')
   const [giftPlace, setGiftPlace] = useState(false)
   const plant = s.plants.find((p) => p.id === id)
-  const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' }, plant?.giftPending?.sentAt)
+  const life = useLife(plant ?? { sownAt: 0, mode: 'natural' }, plant?.giftPending?.sentAt)
   if (!plant || plant.giftPending) return null
   const sp = SPECIES[plant.species]
   return (

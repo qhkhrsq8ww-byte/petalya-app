@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "speciesId": "helianthus-annuus",
+  "sourceArtworkId": "SUN-006-F8F28-RGB-MASTER",
+  "sourceStage": "06-blooming",
+  "sourceCanvas": {
+    "width": 960,
+    "height": 1280,
+    "colorMode": "RGBA"
+  },
+  "rigCanvas": {
+    "width": 1024,
+    "height": 1024,
+    "coordinateSpace": "plant-local-y-up projected to canvas-y-down"
+  },
+  "calibrationPose": {
+    "gdd": 1749,
+    "posture": "poised",
+    "phenologyStage": "blooming"
+  },
+  "transform": {
+    "type": "uniform-similarity",
+    "formula": "target = scale * R(rotationRad) * source + translation",
+    "scale": 0.6541924212257725,
+    "rotationRad": -0.03868353941297409,
+    "translation": {
+      "x": 183.13822127,
+      "y": 82.59085903
+    }
+  },
+  "landmarks": [
+    {
+      "id": "plant-base",
+      "source": {
+        "x": 454,
+        "y": 1268
+      },
+      "targetAnchorId": "plant.base",
+      "role": "fit",
+      "measurement": "approximate source-art measurement from continuity audit"
+    },
+    {
+      "id": "main-peduncle-attachment",
+      "source": {
+        "x": 480,
+        "y": 399
+      },
+      "targetAnchorId": "flower.head.peduncle",
+      "role": "fit",
+      "measurement": "approximate source-art measurement from continuity audit"
+    },
+    {
+      "id": "upper-main-stem-axis",
+      "source": {
+        "x": 471,
+        "y": 430
+      },
+      "targetAnchorId": "stem.node.11",
+      "role": "validation",
+      "measurement": "approximate source-art measurement from continuity audit",
+      "expectedResidualPx": 8.1743,
+      "tolerancePx": 10
+    }
+  ],
+  "unmappedStructure": [
+    {
+      "id": "lateral-branch-origin",
+      "source": {
+        "x": 443,
+        "y": 573
+      },
+      "nearestCurrentRigAnchorId": "leaf.08.attachment",
+      "nearestResidualPx": 21.2643,
+      "status": "missing-dedicated-branch-topology"
+    },
+    {
+      "id": "lateral-flower-head-center",
+      "source": {
+        "x": 306,
+        "y": 375
+      },
+      "status": "missing-lateral-flower-organ"
+    }
+  ],
+  "status": "provisional-registration-only",
+  "limitations": [
+    "Source landmark coordinates are approximate measurements, not pixel-perfect segmentation pivots.",
+    "The transform aligns the ground/base and main peduncle attachment; it is not permission to stretch or crop the original watercolor artwork.",
+    "The current rig has no dedicated lateral branch or lateral flower-head organ, so the existing stage-06 artwork cannot be fully reconstructed from current organ IDs.",
+    "The whole-plant posture PNGs are separate 1200x1404 canvases and require their own registration audit."
+  ],
+  "sourceFile": "public/assets/f8f28.png",
+  "sourceSha256": "4a8e4678bf69a4e934c375756fdeaec850bb3e03f36aee4a0867de39003f8a0b"
+}

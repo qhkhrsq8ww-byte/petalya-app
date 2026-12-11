@@ -1,0 +1,26 @@
+{
+  "assetId": "SUN-001",
+  "name": "Tevy Sunflower v1 LOD0",
+  "sourcePage": "https://tevy.dev/models/sunflower",
+  "downloadUrl": "https://tevy.dev/models/sunflower/v1/lod0.glb",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "licenseEvidence": "The source model page declares CC0 1.0.",
+  "retrievedAt": "2026-12-10",
+  "originalFilename": "lod0.glb",
+  "format": "glb",
+  "bytes": 1102516,
+  "sha256": "e820b5dd445f4e3a5dde404d0611ed212a0320eae26521f3ae3d6908d9f52d98",
+  "modified": false,
+  "usage": "Isolated Growth Lab visual, material and wind-attribute benchmark",
+  "decision": "Approved for benchmark only; not suitable as an organ-level growth source because the GLB has one merged node and one mesh.",
+  "notes": [
+    "GLB 2.0",
+    "Required extensions: EXT_meshopt_compression, KHR_mesh_quantization, KHR_texture_basisu",
+    "One node and one mesh named single; two primitives and two materials",
+    "Four embedded KTX2 images",
+    "Custom _WIND vertex attribute is present",
+    "Foliage material uses alpha mask",
+    "Original binary is fetched by scripts/inspect-tevy-sunflower.mjs during CI and retained in the CI audit artifact; it is not committed to Git."
+  ]
+}

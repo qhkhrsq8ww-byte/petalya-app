@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "speciesId": "helianthus-annuus",
+  "referenceSetId": "SUN-POSTURE-06-TRIPTYCH-V1",
+  "stage": "06-blooming",
+  "sourceCanvas": { "width": 1200, "height": 1404 },
+  "registrationStatus": "pending-measured-landmarks",
+  "references": [
+    {
+      "posture": "flourishing",
+      "file": "public/art/sunflower/living-states/sunflower-06-flourishing.png",
+      "sha256GitBlob": "e6017fa1d5a8ac25efc1c942efdcf8460f83db97"
+    },
+    {
+      "posture": "poised",
+      "file": "public/art/sunflower/living-states/sunflower-06-poised.png",
+      "sha256GitBlob": "cbb9ab91b6dfde9b0dee6b09f35c25d77003a33b"
+    },
+    {
+      "posture": "resting",
+      "file": "public/art/sunflower/living-states/sunflower-06-resting.png",
+      "sha256GitBlob": "14cc21b865c2392f9f24833c7be0de95a536f633"
+    }
+  ],
+  "requiredLandmarks": [
+    "plant-base / ground baseline",
+    "main-stem centerline at lower, middle and upper nodes",
+    "primary flower-head peduncle pivot",
+    "primary flower-head center",
+    "lateral branch origin",
+    "lateral flower-head pivot",
+    "leaf petiole bases for at least three persistent leaf nodes"
+  ],
+  "rules": [
+    "All three source images must retain their original 1200x1404 canvas registration.",
+    "Do not align the three states by independently cropping or scaling the plant silhouettes.",
+    "Measure one shared baseline and corresponding anatomical landmarks in each source image.",
+    "Fit only a uniform similarity transform per source image; do not apply non-uniform X/Y stretch.",
+    "Keep the same biological checkpoint and organ identity across the three posture states.",
+    "Do not infer engine pivot pixels from the screenshot comparison; measure the original PNGs."
+  ]
+}

@@ -23,7 +23,7 @@ export function Lab() {
   const d = useLight()
   const [stage, setStage] = useState(5)
   const [posture, setPosture] = useState<PostureId>('poised')
-  const [mode, setMode] = useState<Mode>('virtual')
+  const [mode, setMode] = useState<Mode>('natural')
   const [day, setDay] = useState(1)
   const [playing, setPlaying] = useState(false)
   const [assetView, setAssetView] = useState<'source' | 'app'>('source')
@@ -37,7 +37,7 @@ export function Lab() {
         setStage(stageOf({ sownAt: 0, mode }, (next - 0.5) * DAY))
         return next
       })
-    }, mode === 'virtual' ? 260 : 120)
+    }, 120)
     return () => window.clearInterval(id)
   }, [playing, mode, days])
 
@@ -129,20 +129,7 @@ export function Lab() {
       {/* whole cycle */}
       <Section title={t('完整生命周期', 'Whole lifecycle')} className="mt-9">
         <div className="flex gap-2">
-          {(['virtual', 'natural'] as Mode[]).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => {
-                setMode(m)
-                setDay(1)
-                setStage(0)
-              }}
-              className={chip(mode === m)}
-            >
-              {m === 'virtual' ? t('虚拟 · 35 天', 'Virtual · 35 days') : t('自然 · 85 天', 'Natural · 85 days')}
-            </button>
-          ))}
+          <span className={chip(true)}>{t('自然参考 · 约 119 天', 'Natural reference · about 119 days')}</span>
           <button type="button" onClick={() => setPlaying((x) => !x)} className={`${chip(playing)} ml-auto`}>
             {playing ? t('暂停', 'Pause') : t('播放', 'Play')}
           </button>
@@ -169,21 +156,18 @@ export function Lab() {
           <thead>
             <tr className="text-[10.5px] text-ink-faint">
               <th className="py-1.5 font-light">{t('阶段', 'Stage')}</th>
-              <th className="py-1.5 font-light">{t('虚拟', 'Virtual')}</th>
-              <th className="py-1.5 font-light">{t('自然', 'Natural')}</th>
+              <th className="py-1.5 font-light">{t('自然参考', 'Natural reference')}</th>
               <th className="py-1.5 text-right font-light">{t('美术', 'Art')}</th>
             </tr>
           </thead>
           <tbody>
             {sp.stages.map((st, i) => {
-              const v = stageDays('virtual', i)
               const n = stageDays('natural', i)
               return (
                 <tr key={st.id} className="border-t border-ink/8">
                   <td className="py-2 text-ink">
                     {i + 1} {t(st.name)}
                   </td>
-                  <td className="py-2">{t(range(v), rangeEn(v))}</td>
                   <td className="py-2">{t(range(n), rangeEn(n))}</td>
                   <td className={`py-2 text-right ${artFor(sp, i) ? 'text-ink' : 'text-umber'}`}>{artFor(sp, i) ? t('正式', 'Formal') : t('缺', 'Missing')}</td>
                 </tr>

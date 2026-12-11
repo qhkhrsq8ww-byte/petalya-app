@@ -8,13 +8,18 @@
     "build": "pnpm typecheck && pnpm test && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "export:sunflower-rig": "node --experimental-strip-types scripts/export-sunflower-rig.mjs",
+    "validate:sunflower-rig": "node scripts/validate-sunflower-rig.mjs",
+    "validate:sunflower-art-registration": "node --experimental-strip-types scripts/botanical/validate-sunflower-art-registration.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
     "react": "^19",
     "react-dom": "^19",
-    "lucide-react": "^1.16.0"
+    "lucide-react": "^1.16.0",
+    "three": "^0.185.1",
+    "@react-three/fiber": "^9.8.2"
   },
   "devDependencies": {
     "@types/node": "^24",
@@ -22,7 +27,8 @@
     "@types/react-dom": "^19",
     "typescript": "5.7.3",
     "@tailwindcss/postcss": "^4.3.3",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "@types/three": "^0.185.4"
   },
   "engines": {
     "node": ">=22.6.0"

@@ -32,7 +32,7 @@ export function PlantDetail({ id }: { id: string }) {
   const { s, a } = useStore()
   const { t, lang } = useT()
   const plant = s.plants.find((p) => p.id === id)
-  const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' }, plant?.giftPending?.sentAt)
+  const life = useLife(plant ?? { sownAt: 0, mode: 'natural' }, plant?.giftPending?.sentAt)
   if (!plant) return null
   const sp = SPECIES[plant.species]
   const posture = postureOf(plant, s.health)
@@ -340,7 +340,7 @@ export function Sit({ id }: { id: string }) {
   const { s, a } = useStore()
   const { t } = useT()
   const plant = s.plants.find((p) => p.id === id)
-  const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' })
+  const life = useLife(plant ?? { sownAt: 0, mode: 'natural' })
   const [min, setMin] = useState(0)
   useEffect(() => {
     const iv = window.setInterval(() => setMin((m) => m + 1), 60000)
@@ -399,7 +399,7 @@ export function WindowPlantView({ id }: { id: string }) {
   const { s, a } = useStore()
   const { t, lang } = useT()
   const plant = s.window.find((w) => w.id === id)
-  const life = useLife(plant ?? { sownAt: 0, mode: 'virtual' })
+  const life = useLife(plant ?? { sownAt: 0, mode: 'natural' })
   if (!plant) return null
   const sp = SPECIES[plant.species]
   const updatedAt = plant.updatedAt ?? plant.placedAt

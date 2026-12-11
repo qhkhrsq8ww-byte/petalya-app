@@ -243,7 +243,7 @@ function Growth() {
   const d = useLight()
   const sp = SPECIES.sunflower
   const posture = s.draft.posture ?? 'poised'
-  const [mode, setMode] = useState<Mode | null>(s.draft.mode)
+  const [mode, setMode] = useState<Mode | null>(s.draft.mode ?? 'natural')
   const [p, setP] = useState(0)
   const raf = useRef(0)
 
@@ -279,7 +279,7 @@ function Growth() {
       <p className="pointer-events-none absolute right-8 top-[max(108px,12.8cqh)] text-[10px] font-light tracking-[0.2em] text-ink-faint [:lang(en)_&]:tracking-[0.04em]">{t(postureLabel.name, postureLabel.en)} · {t('八阶段演示', 'Eight-stage preview')}</p>
 
       <div className="pt-arrive-late absolute left-8 top-[max(112px,13.4cqh)]">
-        <VerticalTitle name={t('选择生长模式', 'Choose a growth mode')} lines={[t(sp.name)]} />
+        <VerticalTitle name={t('自然生长周期', 'Natural growth cycle')} lines={[t(sp.name)]} />
       </div>
 
       <div className="pt-arrive-late absolute left-[22px] right-[22px] top-[58cqh]">
@@ -299,7 +299,7 @@ function Growth() {
               <span className="text-ink-faint">{t(`第 ${day} 日 / ${CYCLE_DAYS[mode]} 日`, `Day ${day} of ${CYCLE_DAYS[mode]}`)}</span>
             </>
           ) : (
-            <span className="text-ink-faint">{t('八个阶段 · 轻触其一，看它如何度过一生', 'Eight stages · touch a mode to see its life unfold')}</span>
+            <span className="text-ink-faint">{t('八个阶段 · 植物依照自然参考周期生长', 'Eight stages · the plant follows its natural reference cycle')}</span>
           )}
         </div>
       </div>

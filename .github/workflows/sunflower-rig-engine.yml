@@ -1,0 +1,55 @@
+name: Sunflower Rig Engine
+
+on:
+  push:
+    branches:
+      - docs/petalya-botanical-engine-v1.1
+  pull_request:
+    branches:
+      - docs/petalya-botanical-engine-v1.1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rig-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: ""
+
+      - name: Install pnpm
+        run: npm install --global pnpm@12.3.4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Export deterministic Figmake rig bundle
+        run: pnpm export:sunflower-rig artifacts/sunflower-rig/rig-poses-v1.json petalya-figmake-reference-v1
+
+      - name: Validate exported rig bundle
+        run: pnpm validate:sunflower-rig artifacts/sunflower-rig/rig-poses-v1.json
+
+      - name: Validate provisional watercolor source-art registration
+        run: pnpm validate:sunflower-art-registration artifacts/sunflower-rig/rig-poses-v1.json assets-src/botanical/sunflower/SUN-004-watercolor-stage-06-registration-v1/registration.json
+
+      - name: Upload rig bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: petalya-sunflower-rig-poses-v1
+          path: artifacts/sunflower-rig/rig-poses-v1.json
+          if-no-files-found: error
+          retention-days: 30
