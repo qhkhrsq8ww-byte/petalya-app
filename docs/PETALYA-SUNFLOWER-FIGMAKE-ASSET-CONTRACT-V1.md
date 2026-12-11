@@ -132,3 +132,18 @@ The current geometric proxy preview is diagnostic only. It does not approve wate
 ## 8. Source of truth
 
 When this document and an exported bundle disagree, the versioned rig bundle is authoritative for coordinates and organ identity. This document is authoritative for the art-preparation workflow and acceptance requirements. Never modify the production Garden as part of this research handoff.
+
+
+## Existing watercolor source-art audit
+
+The repository already contains eight-stage full-plant watercolor masters, late-stage grouped layers, and three whole-plant posture references. These are not interchangeable asset types:
+
+- lifecycle masters preserve the complete painted plant for stage identity;
+- broad late-stage groups are useful composite / paint-under references but do not each have one organ pivot;
+- flourishing / poised / resting PNGs are whole-plant posture references and require their own registration.
+
+The stage-06 960×1280 source-art registration is provisional and recorded in `assets-src/botanical/sunflower/SUN-004-watercolor-stage-06-registration-v1/registration.json`. Use `docs/PETALYA-SUNFLOWER-SOURCE-ART-REGISTRATION-AUDIT-V1.md` as the current audit. Preserve the untouched source canvas; apply one global uniform transform to the registered composition. Do not crop/scale each group independently.
+
+The current audit found a missing lateral branch and secondary flower-head topology in the engine. Until those stable organs exist, the stage-06 illustration cannot be fully reconstructed from rig organs. Do not assign the branch to a nearby leaf anchor or mark the art pack complete.
+
+The asset manifest validator intentionally expects a single shared attachment / pivot / depth contract for every organ mapped to one cutout cluster. A broad layer containing unrelated stem and leaf transforms is not a valid rigid cluster. Keep such groups as static paint-under/composite references until Figmake supplies true organ cutouts or a documented rigid cluster.
