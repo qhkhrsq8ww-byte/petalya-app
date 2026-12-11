@@ -201,11 +201,11 @@ export default function RigDemo() {
                 organs.leaves.map((leaf) => {
                   const p = pt(leaf.heightRatio)
                   const L = Math.max(6, leaf.length * PX * 0.92 * (0.4 + 0.6 * leaf.unfold))
-                  const w = Math.max(4, L * leaf.widthRatio * 0.42)
+                  const w = Math.max(4, L * leaf.widthRatio * leaf.widthScale * 0.42)
                   const side = Math.sin(leaf.angle) >= 0 ? 1 : -1
                   return (
-                    <g key={leaf.id} transform={`translate(${p.x},${p.y}) scale(${side},1) rotate(${leaf.droop * 48})`} opacity={leaf.visibility}>
-                      <path d={leafOutline(L, w)} fill="none" stroke={INK_SOFT} strokeWidth={1.1} strokeLinejoin="round" />
+                    <g key={leaf.id} transform={`translate(${p.x},${p.y}) scale(${side},1) rotate(${leaf.droop * 48 + leaf.rotationOffset})`} opacity={leaf.visibility}>
+                      <path d={leafOutline(L, w * (1 + leaf.bladeCurvature * 0.08))} fill="none" stroke={INK_SOFT} strokeWidth={1.1} strokeLinejoin="round" />
                       {leafVeins(L, w).map((v, i) => (
                         <path key={i} d={v} fill="none" stroke={INK_SOFT} strokeWidth={0.5} opacity={0.6} />
                       ))}
